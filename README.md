@@ -1,8 +1,8 @@
 # Staff Club Website System
 
-**Customer:** Staff Club Systems  
-**Core Platform:** nopCommerce v4.9.4  
-**Project Hub:** `staffclubsystem/StaffClubWebsiteSystem`
+**Customer:** Staff Club Production  
+**Core Platform:** nopCommerce v4.9.8  
+**Project Hub:** `staffclubsystem/StaffClubWebsiteProduction`
 
 ---
 
@@ -21,7 +21,7 @@ staffclubsystem/StaffClubWebsiteSystem        ← This Repo (Project Hub)
 └── SelectSystemsInternational/staffclub.org.au  ← Final Production Website
 └── Development Production Website (see link below)
     └── nopCommerce v4.9.4 Core Platform
-        └── See nopCommerce_4.90.4 Repository for System Platform
+        └── See nopCommerce_4.90.8 Repository for System Platform
         └── See ARCHITECTURE.md for full structure
 ```
 
