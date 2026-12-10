@@ -12,9 +12,9 @@
     <PackageTags>nopCommerce, Staff Club</PackageTags>
     <RepositoryUrl>https://github.com/SelectSystemsInternational/Nop.Plugin.Apollo.ClubSystem</RepositoryUrl>
     <RepositoryType>Git</RepositoryType>
-    <Version>4.90.8.26</Version>
-    <AssemblyVersion>4.90.8.26</AssemblyVersion>
-    <FileVersion>4.90.8.26</FileVersion>
+    <Version>4.90.8.27</Version>
+    <AssemblyVersion>4.90.8.27</AssemblyVersion>
+    <FileVersion>4.90.8.27</FileVersion>
     <OutputPath>$(SolutionDir)\Presentation\Nop.Web\Plugins\SSI.Apollo.ClubSystem\</OutputPath>
     <OutDir>$(OutputPath)</OutDir>    
     <!--Set this parameter to true to get the dlls copied from the NuGet cache to the output of your project.

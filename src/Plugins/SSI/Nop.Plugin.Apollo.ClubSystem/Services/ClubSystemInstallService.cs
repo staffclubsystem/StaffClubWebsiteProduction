@@ -701,6 +701,8 @@ public class ClubSystemInstallService : ApolloInstallService, IClubSystemInstall
             ["Admin.ClubMembership.Pairing.SelectInactive"] = "Select one inactive member row.",
             ["Admin.ClubMembership.Pairing.EmailOverride"] = "Enter the email address for this member (leave blank to keep current):",
             ["Account.MemberServiceNumber"] = "Member service number",
+            ["Account.PasswordRecovery.MemberServiceNumber.Required"] = "Member service number is required.",
+            ["Account.PasswordRecovery.MemberServiceNumber.Mismatch"] = "The email address and member service number do not match our records.",
             ["Account.AccountActivation.Verify"] = "Verify",
             ["Account.AccountActivation.VerificationFailed"] = "Verification failed. Please check your member service number and date of birth.",
             ["Account.AccountActivation.VerificationSuccess"] = "Your account has been activated. You can now log in.",
