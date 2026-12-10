@@ -1,0 +1,51 @@
+﻿
+@media all and (min-width: 1025px) {
+
+/* SHOPPING CART & CHECKOUT */
+
+.shopping-cart-page .common-buttons {
+	text-align: right;
+}
+
+.shopping-cart-page .common-buttons button {
+	margin: 0 0 0 7px;
+	padding: 0 25px;
+	width: auto;
+}
+
+.shopping-cart-page .continue-shopping-button {
+	margin: 0 !important;
+	float: left;
+}
+
+.address-grid > div {
+	max-width: none;
+}
+
+/* SEARCH & SITEMAP */
+
+.search-page .page-title {
+	text-align: center;
+}
+
+.search-page .search-input form {
+	margin: 0 0 40px;
+}
+
+.search-page .search-input form .inputs {
+	text-align: center;
+}
+
+
+/* BLOG & NEWS */
+
+
+.news-item-page .inputs:first-child label {
+	display: inline-block;
+}
+.new-comment textarea {
+	display: block;
+	margin: auto;
+}
+
+}

@@ -1,0 +1,29 @@
+@model Nop.Web.Areas.Admin.Models.Customers.CustomerModel
+@using Nop.Plugin.Apollo.ClubSystem.Infrastructure
+@using Nop.Web.Framework
+
+<button type="button" class="btn btn-info" id="club-make-associate-btn" data-customer-id="@Model.Id">
+    <i class="fas fa-user-plus"></i>
+    @T("Admin.ClubMembership.MakeAssociate")
+</button>
+
+<script>
+    $(function () {
+        $('#club-make-associate-btn').on('click', function () {
+            if (!confirm('@T("Admin.Common.AreYouSure")'))
+                return;
+
+            var postData = { id: $(this).data('customer-id') };
+            addAntiForgeryToken(postData);
+            $.ajax({
+                cache: false,
+                type: 'POST',
+                url: '@Url.Action("MakeAssociate", "ClubMembershipAdmin", new { area = AreaNames.ADMIN })',
+                data: postData,
+                complete: function () {
+                    location.reload();
+                }
+            });
+        });
+    });
+</script>

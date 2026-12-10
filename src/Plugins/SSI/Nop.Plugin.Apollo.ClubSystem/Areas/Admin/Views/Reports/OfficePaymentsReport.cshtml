@@ -1,0 +1,188 @@
+@model OfficePaymentsReportPageModel
+@using Nop.Plugin.Apollo.ClubSystem.Areas.Admin.Models.Reports
+@using Nop.Plugin.Apollo.ClubSystem.Infrastructure
+@using Nop.Web.Framework.Models.DataTables
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = T("Admin.ClubSystem.Reports.OfficePayments.Title").Text;
+    NopHtml.SetActiveMenuItemSystemName(ClubReportDefaults.OfficePaymentsMenuSystemName);
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">@T("Admin.ClubSystem.Reports.OfficePayments.Title")</h1>
+    <div class="float-right">
+        <button type="button" id="recalculate-office-payments" class="btn btn-primary">
+            <i class="fas fa-calculator"></i>
+            @T("Admin.ClubSystem.Reports.OfficePayments.Recalculate")
+        </button>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="cards-group">
+            <div class="card card-default card-search">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchModel.SearchFromDate" />
+                            <nop-editor asp-for="SearchModel.SearchFromDate" />
+                        </div>
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchModel.SearchToDate" />
+                            <nop-editor asp-for="SearchModel.SearchToDate" />
+                        </div>
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchModel.SearchStoreId" />
+                            <nop-select asp-for="SearchModel.SearchStoreId" asp-items="Model.SearchModel.AvailableStores" />
+                        </div>
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchModel.SearchPaymentFilter" />
+                            <nop-select asp-for="SearchModel.SearchPaymentFilter" asp-items="Model.SearchModel.AvailablePaymentFilters" />
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-12">
+                            <button type="button" id="search-office-payments" class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                                @T("Admin.Common.Search")
+                            </button>
+                            <button type="button" id="export-office-payments" class="btn btn-success">
+                                <i class="fas fa-file-excel"></i>
+                                @T("Admin.Common.ExportToExcel")
+                            </button>
+                            <span id="office-payments-total" class="ml-3 text-muted"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-default">
+                <div class="card-body">
+                    @await Html.PartialAsync("Table", new DataTablesModel
+                    {
+                        Name = "office-payments-grid",
+                        UrlRead = new DataUrl("List", "OfficePaymentsReport", new RouteValueDictionary { ["area"] = AreaNames.ADMIN }),
+                        SearchButtonId = "search-office-payments",
+                        Length = Model.SearchModel.PageSize,
+                        LengthMenu = Model.SearchModel.AvailablePageSizes,
+                        Filters = new List<FilterParameter>
+                        {
+                            new(nameof(OfficePaymentsReportSearchModel.SearchFromDate), nameof(Model.SearchModel)),
+                            new(nameof(OfficePaymentsReportSearchModel.SearchToDate), nameof(Model.SearchModel)),
+                            new(nameof(OfficePaymentsReportSearchModel.SearchStoreId), nameof(Model.SearchModel)),
+                            new(nameof(OfficePaymentsReportSearchModel.SearchPaymentFilter), nameof(Model.SearchModel))
+                        },
+                        ColumnCollection = new List<ColumnProperty>
+                        {
+                            new(nameof(OfficePaymentsReportModel.OrderId))
+                            {
+                                Title = T("Admin.Common.Select").Text,
+                                Width = "50",
+                                ClassName = NopColumnClassDefaults.CenterAll,
+                                Render = new RenderCustom("renderSelectOrder")
+                            },
+                            new(nameof(OfficePaymentsReportModel.OrderId))
+                            {
+                                Title = T("Admin.Common.Id").Text,
+                                Width = "70"
+                            },
+                            new(nameof(OfficePaymentsReportModel.OrderNumber))
+                            {
+                                Title = T("Admin.Orders.Fields.CustomOrderNumber").Text
+                            },
+                            new(nameof(OfficePaymentsReportModel.CustomerFullName))
+                            {
+                                Title = T("Admin.Orders.Fields.BillingFullName").Text
+                            },
+                            new(nameof(OfficePaymentsReportModel.CustomerEmail))
+                            {
+                                Title = T("Admin.Orders.Fields.BillingEmail").Text
+                            },
+                            new(nameof(OfficePaymentsReportModel.PaymentMethod))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.OfficePayments.Fields.PaymentMethod").Text
+                            },
+                            new(nameof(OfficePaymentsReportModel.PaidDate))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.OfficePayments.Fields.PaidDate").Text,
+                                Render = new RenderDate()
+                            },
+                            new(nameof(OfficePaymentsReportModel.OrderTotal))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.OfficePayments.Fields.OrderTotal").Text
+                            }
+                        }
+                    })
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form id="office-payments-export-form"
+      asp-action="ExportExcel"
+      asp-controller="OfficePaymentsReport"
+      asp-area="@AreaNames.ADMIN"
+      method="post"
+      style="display:none;">
+    <input type="hidden" asp-for="SearchModel.SearchFromDate" />
+    <input type="hidden" asp-for="SearchModel.SearchToDate" />
+    <input type="hidden" asp-for="SearchModel.SearchStoreId" />
+    <input type="hidden" asp-for="SearchModel.SearchPaymentFilter" />
+</form>
+
+<script asp-location="Footer">
+    function renderSelectOrder(data, type, row, meta) {
+        return '<input type="checkbox" class="office-payment-select" value="' + row.OrderId + '" />';
+    }
+
+    function getSelectedOrderIds() {
+        var ids = [];
+        $('#office-payments-grid tbody .office-payment-select:checked').each(function () {
+            ids.push(parseInt($(this).val(), 10));
+        });
+        return ids;
+    }
+
+    function updateExportFormFields() {
+        $('#office-payments-export-form input[name="SearchModel.SearchFromDate"]').val($('#@Html.IdFor(m => m.SearchModel.SearchFromDate)').val());
+        $('#office-payments-export-form input[name="SearchModel.SearchToDate"]').val($('#@Html.IdFor(m => m.SearchModel.SearchToDate)').val());
+        $('#office-payments-export-form input[name="SearchModel.SearchStoreId"]').val($('#@Html.IdFor(m => m.SearchModel.SearchStoreId)').val());
+        $('#office-payments-export-form input[name="SearchModel.SearchPaymentFilter"]').val($('#@Html.IdFor(m => m.SearchModel.SearchPaymentFilter)').val());
+    }
+
+    $(function () {
+        $('#export-office-payments').on('click', function () {
+            updateExportFormFields();
+            $('#office-payments-export-form').submit();
+        });
+
+        $('#recalculate-office-payments').on('click', function () {
+            var payload = {
+                SearchFromDate: $('#@Html.IdFor(m => m.SearchModel.SearchFromDate)').val(),
+                SearchToDate: $('#@Html.IdFor(m => m.SearchModel.SearchToDate)').val(),
+                SearchStoreId: parseInt($('#@Html.IdFor(m => m.SearchModel.SearchStoreId)').val() || '0', 10),
+                SearchPaymentFilter: $('#@Html.IdFor(m => m.SearchModel.SearchPaymentFilter)').val(),
+                SelectedOrderIds: getSelectedOrderIds()
+            };
+
+            var postData = {};
+            addAntiForgeryToken(postData);
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Recalculate", "OfficePaymentsReport", new { area = AreaNames.ADMIN })',
+                data: JSON.stringify(payload),
+                contentType: 'application/json; charset=utf-8',
+                headers: {
+                    'RequestVerificationToken': postData.__RequestVerificationToken
+                },
+                success: function (result) {
+                    $('#office-payments-total').text('@T("Admin.ClubSystem.Reports.OfficePayments.Total").Text: ' + (result.total || 0));
+                }
+            });
+        });
+    });
+</script>

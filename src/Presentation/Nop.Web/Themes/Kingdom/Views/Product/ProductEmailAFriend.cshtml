@@ -1,0 +1,84 @@
+﻿@model ProductEmailAFriendModel
+
+@using Nop.Core.Domain.Catalog
+
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(Model.ProductName);
+    //page class
+    NopHtml.AddTitleParts(T("PageTitle.ProductEmailAFriend").Text);
+    NopHtml.AppendPageCssClassParts("html-email-a-friend-page");
+}
+@section Breadcrumb
+{
+    <div class="breadcrumb">
+       <div class="page-title">
+        <h1>@T("Products.EmailAFriend.Title")</h1>
+       </div>
+       <ul itemscope="" itemtype="http://schema.org/BreadcrumbList">
+          <li><a href="@Url.RouteUrl("Homepage")" title="Home">@T("Products.Breadcrumb.Top")</a> <span class="delimiter">/</span></li>
+          <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+             <strong class="current-item" itemprop="name">@T("Products.EmailAFriend.Title")</strong> <span itemprop="item" itemscope="" itemtype="http://schema.org/Thing" id="/software"> </span>
+             <meta itemprop="position" content="2">
+          </li>
+       </ul>
+    </div>
+}
+<div class="page email-a-friend-page">
+    <div class="page-body">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-xl-4 col-md-8 col-12">
+
+                    <div class="card my-4">
+                        <div class="title">
+            <h2><a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.ProductSeName }))" class="product">@Model.ProductName</a></h2>
+                        </div>
+                        @if (Model.SuccessfullySent)
+                        {
+                            <div class="result">
+                                <h3> @Model.Result</h3>
+                            </div>
+                        }
+                        else
+                        {
+                            <form asp-route="@NopRouteNames.Standard.PRODUCT_EMAIL_FRIEND" method="post">
+                                <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                                <div class="fieldset">
+                                    <div class="form-fields">
+                                        <div class="inputs">
+                                            <label asp-for="FriendEmail" asp-postfix=":"></label>
+                                            <input asp-for="FriendEmail" class="friend-email" placeholder="@T("Products.EmailAFriend.FriendEmail.Hint")" />
+                                            <nop-required />
+                                            <span asp-validation-for="FriendEmail"></span>
+                                        </div>
+                                        <div class="inputs">
+                                            <label asp-for="YourEmailAddress" asp-postfix=":"></label>
+                                            <input asp-for="YourEmailAddress" class="your-email" placeholder="@T("Products.EmailAFriend.YourEmailAddress.Hint")" />
+                                            <nop-required />
+                                            <span asp-validation-for="YourEmailAddress"></span>
+                                        </div>
+                                        <div class="inputs">
+                                            <label asp-for="PersonalMessage" asp-postfix=":"></label>
+                                            <textarea asp-for="PersonalMessage" class="your-email" placeholder="@T("Products.EmailAFriend.PersonalMessage.Hint")"></textarea>
+                                            <span asp-validation-for="PersonalMessage"></span>
+                                        </div>
+                                        @if (Model.DisplayCaptcha)
+                                        {
+                                            <nop-captcha />
+                                        }
+                                    </div>
+                                </div>
+                                <div class="buttons">
+                                    <button type="submit" name="send-email" class="button-1 send-email-a-friend-button">@T("Products.EmailAFriend.Button")</button>
+                                </div>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

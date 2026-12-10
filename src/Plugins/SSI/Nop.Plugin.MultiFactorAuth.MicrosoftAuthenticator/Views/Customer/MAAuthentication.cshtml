@@ -1,0 +1,53 @@
+﻿@model AuthModel
+<link href="~/Plugins/SSI.MultiFactorAuth.MicrosoftAuthenticator/Content/css/styles.css" rel="stylesheet">
+<div class="Microsoft-authenticator-conteiner">
+    <div class="instruction">
+        @Html.Raw(T("Plugins.MultiFactorAuth.MicrosoftAuthenticator.Customer.Instruction"))
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <tbody>
+                <tr @(Html.Raw(" class=\"ever\""))>
+                    <td class="qr-code">
+                        <div class="qr-code-conteiner">
+                            <div class="qr-code-image">
+                                <img src="@(Model.QrCodeImageUrl)" />
+                            </div>
+                        </div>
+                    </td>
+                    <td class="manual-code">
+                        <div class="manual-code-setup">
+                            <ul class="instruction" style="margin-bottom:20px">
+                                <li>@Html.Raw(T("Plugins.MultiFactorAuth.MicrosoftAuthenticator.Customer.InstructionManual"))</li>
+                            </ul>
+                            <ul class="account-info">
+                                <li>@T("Plugins.MultiFactorAuth.MicrosoftAuthenticator.Customer.Account") @(Model.Account)</li>
+                                <li>@T("Plugins.MultiFactorAuth.MicrosoftAuthenticator.Customer.Key") @(Model.ManualEntryQrCode)</li>
+                                <li>@T("Plugins.MultiFactorAuth.MicrosoftAuthenticator.Customer.TypeKey")</li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <form asp-controller="Authentication" asp-action="RegisterMicrosoftAuthenticator" method="post">
+        <div>
+            <input asp-for="SecretKey" type="hidden" />
+        </div>
+        <p>@T("Plugins.MultiFactorAuth.MicrosoftAuthenticator.Message")</p>
+        <div class="card-body">
+            <div class="inputs">
+                <label asp-for="Code" asp-postfix=":" style="white-space: nowrap;"></label>
+                <input asp-for="Code" class="username" autofocus="autofocus" style="flex: 1;" />
+                <span asp-validation-for="Code"></span>
+                <span style="font-weight: bold; white-space: nowrap;">
+                    @Model.ManualEntryQrCode
+                </span>
+            </div>
+            <div class="buttons">
+                <button type="submit" name="save-info-button" class="button-1 save-customer-info-button">@T("Plugins.MultiFactorAuth.MicrosoftAuthenticator.Customer.SendCode")</button>
+            </div>
+        </div>
+    </form>
+</div>

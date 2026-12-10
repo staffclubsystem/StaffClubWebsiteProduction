@@ -1,0 +1,190 @@
+﻿@model Nop.Plugin.Apollo.ClubSystem.Models.ConfigureModel
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/Shared/_AdminLayout.cshtml";
+
+    //page title
+    ViewBag.Title = T("Plugin.Apollo.ClubSystem.Configure").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.ClubSystem.Configure");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T("Plugin.Apollo.ClubSystem.Configure") -  @T("Plugin.Apollo.ClubSystem.Menu")
+    </h1>
+</div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            @await Component.InvokeAsync(typeof(StoreScopeConfigurationViewComponent))
+            <div class="card card-default">
+                <div class="card-body">
+                    <form asp-controller="ApolloClubSystem" asp-action="Configure" method="post">
+                        <nop-tabs id="apollo-configure">
+                            <nop-tab asp-name="apollo-operation-settings" asp-title="@T("Plugin.Apollo.ClubSystem.Operations.Settings")" asp-default="true">
+                                <div>
+                                    <b>@T("Plugin.Apollo.ClubSystem.Note.Restart")</b><br />
+                                </div>
+                                <div class="cards-group">
+                                    <div class="card card-default">
+                                        <div class="card-header">
+                                            @T("Plugin.Apollo.ClubSystem.FamilyRegistration.Title")
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>@T("Plugin.Apollo.ClubSystem.FamilyRegistration.Subheading")</strong></p>
+                                            <div class="form-group row">
+                                                <div class="col-md-3">
+                                                    <nop-label asp-for="FamilyChildCutoffYears" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <nop-editor asp-for="FamilyChildCutoffYears" />
+                                                    <span asp-validation-for="FamilyChildCutoffYears"></span>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <div class="col-md-3">
+                                                    <nop-label asp-for="FamilyPartyCutOffDate" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <nop-editor asp-for="FamilyPartyCutOffDate" />
+                                                    <span asp-validation-for="FamilyPartyCutOffDate"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                            <nop-tab asp-name="apollo-configure-settings" asp-title="@T("Plugin.Apollo.ClubSystem.Configure.Settings")" asp-default="false">
+                                <div>
+                                    @T("Plugin.Apollo.ClubSystem.Operations.Note")
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="Enabled_OverrideForStore"
+                                                                     asp-input="Enabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="Enabled" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="Enabled" />
+                                        <span asp-validation-for="Enabled"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="PublicKey" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="PublicKey" />
+                                        <span asp-validation-for="PublicKey"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="TestMode" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <nop-editor asp-for="TestMode" />
+                                        <span asp-validation-for="TestMode"></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <b>@T("Plugin.Apollo.ClubSystem.Settings.Note")</b>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DeleteTablesOnUninstall" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DeleteTablesOnUninstall" />
+                                                <span asp-validation-for="DeleteTablesOnUninstall"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DeleteConfigurationDataOnUninstall" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DeleteConfigurationDataOnUninstall" />
+                                                <span asp-validation-for="DeleteConfigurationDataOnUninstall"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="generate" class="btn bg-primary" value="@T("Plugin.Apollo.ClubSystem.Generate.LanguagePack")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                            <nop-tab asp-name="apollo-evoucher-settings" asp-title="@T("Plugin.Apollo.ClubSystem.EVoucher.Tab")" asp-default="false">
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="AutoAllocate_OverrideForStore"
+                                                                     asp-input="AutoAllocate" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="AutoAllocate" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="AutoAllocate" />
+                                        <span asp-validation-for="AutoAllocate"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="EVoucherSkuList_OverrideForStore"
+                                                                     asp-input="EVoucherProductIds" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="EVoucherProductIds" />
+                                    </div>
+                                    <div class="col-md-7">
+                                        <nop-select asp-for="EVoucherProductIds" asp-items="Model.AvailableEVoucherProducts" asp-multiple="true" />
+                                        <script>
+                                            $(function() {
+                                                $('#@Html.IdFor(model => model.EVoucherProductIds)').select2({
+                                                    closeOnSelect: false,
+                                                    @if (!Model.AvailableEVoucherProducts.Any())
+                                                    {
+                                                        <text>
+                                                            disabled: true,
+                                                            placeholder: '@T("Admin.Catalog.Products.Fields.Categories.NoCategoriesAvailable")',
+                                                        </text>
+                                                    }
+                                                });
+                                            });
+                                        </script>
+                                        <span asp-validation-for="EVoucherProductIds"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                        </nop-tabs>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@*save selected tab name*@
+<input type="hidden" id="selected-tab-name" name="selected-tab-name" value="@(Html.GetSelectedTabName())">
+<script>
+    $(document).ready(function () {
+        bindBootstrapTabSelectEvent('apollo-configure');
+    });
+</script>

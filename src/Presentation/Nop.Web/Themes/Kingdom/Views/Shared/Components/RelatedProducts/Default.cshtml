@@ -1,0 +1,73 @@
+﻿@model IList<ProductOverviewModel>
+@using Nop.Services.Cms
+@using Nop.Core
+@using Nop.Services.Configuration
+
+
+@inject IWidgetPluginManager widgetPluginManager
+@inject ISettingService settingService
+@inject IStoreContext storeContext
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var entityCarouselsEnabled = false;
+    var entityCarouselNavigationEnabled = false;
+    var entityCarouselPaginationEnabled = false;
+    if (await widgetPluginManager.IsPluginActiveAsync("NopStation.Plugin.Theme.Kingdom"))
+    {
+        entityCarouselsEnabled = await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.EnableCarouselsForDefaultEntityLists", storeId: store.Id, loadSharedValueIfNotFound: true);
+        entityCarouselNavigationEnabled = await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.EnableCarouselNavigation", storeId: store.Id, loadSharedValueIfNotFound: true);
+        entityCarouselPaginationEnabled = await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.EnableCarouselPagination", storeId: store.Id, loadSharedValueIfNotFound: true);
+    }
+}
+@if (Model.Count > 0)
+{
+    @if (entityCarouselsEnabled)
+    {
+
+        <div class="related-products-grid product-grid product-swiper tt">
+                <div class="title">
+                    <strong>@T("Products.RelatedProducts")</strong>
+                @if (entityCarouselPaginationEnabled)
+                {
+                    <div class="swiper-pagination"></div>
+                }
+                @if (entityCarouselNavigationEnabled)
+                {
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                }
+                </div>
+               <div class="related-product swiper" >
+                    <div class="swiper-wrapper">
+                    @foreach (var item in Model)
+                    {
+                        <div class="swiper-slide col-6 col-md-3  col-lg-2_5 col-xl-2">
+                            @await Html.PartialAsync("_ProductBox", item)
+                        </div>
+                    }
+                    </div>
+
+                </div>
+        </div>
+    } else
+    {
+
+        <div class="related-products-grid product-grid">
+            <div class="title">
+                <strong>@T("Products.RelatedProducts")</strong>
+            </div>
+            <div class="related-product row">
+                    @foreach (var item in Model)
+                    {
+                        <div class="item-box col-6 col-md-3  col-lg-2_5 col-xl-2">
+                            @await Html.PartialAsync("_ProductBox", item)
+                        </div>
+                    }
+
+            </div>
+        </div>
+    }
+
+
+}
+

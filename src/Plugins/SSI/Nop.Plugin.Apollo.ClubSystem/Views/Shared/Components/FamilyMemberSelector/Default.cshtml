@@ -1,0 +1,102 @@
+@model Nop.Plugin.Apollo.ClubSystem.Components.FamilyMemberSelectorModel
+
+@{
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.ClubSystem/Content/css/family-member-selector.css");
+}
+
+<div class="family-member-selector"
+     id="family-member-selector-@Model.ProductId"
+     data-attribute-id="@Model.AttributeInputId"
+     data-adult-format="@Model.AdultFormat"
+     data-add-child-url="@Url.Action("AddChild", "FamilyRegistration")"
+     data-add-me-url="@Url.Action("AddMe", "FamilyRegistration")"
+     data-name-label="Name"
+     data-gender-label="@Model.GenderLabel"
+     data-age-label="Age"
+     data-boy-label="@Model.GenderMaleLabel"
+     data-girl-label="@Model.GenderFemaleLabel">
+    <div class="family-member-selector__header">
+        <h2 class="family-member-selector__title">@Model.SectionTitle</h2>
+        <p class="family-member-selector__hint">@Model.SectionHint</p>
+    </div>
+
+    <div class="family-member-selector__body">
+        <div class="family-field">
+            <span class="family-field__label">@Model.TypeLabel</span>
+            <div class="family-segment" role="radiogroup" aria-label="@Model.TypeLabel">
+                <label class="family-segment__option">
+                    <input type="radio" name="family-member-type-@Model.ProductId" value="adult" checked="checked" class="family-type-adult" />
+                    <span>@Model.AdultLabel</span>
+                </label>
+                <label class="family-segment__option">
+                    <input type="radio" name="family-member-type-@Model.ProductId" value="child" class="family-type-child" />
+                    <span>@Model.ChildLabel</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="family-field family-member-gender" style="display:none;">
+            <span class="family-field__label">@Model.GenderLabel</span>
+            <div class="family-segment" role="radiogroup" aria-label="@Model.GenderLabel">
+                <label class="family-segment__option">
+                    <input type="radio" name="family-member-gender-@Model.ProductId" value="M" checked="checked" />
+                    <span>@Model.GenderMaleLabel</span>
+                </label>
+                <label class="family-segment__option">
+                    <input type="radio" name="family-member-gender-@Model.ProductId" value="F" />
+                    <span>@Model.GenderFemaleLabel</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="family-name-and-actions">
+            <div class="family-field family-member-name">
+                <label class="family-field__label" for="family-member-name-@Model.ProductId">@Model.NameLabel</label>
+                <input type="text" id="family-member-name-@Model.ProductId" class="family-member-name-input form-control" maxlength="100" autocomplete="name" />
+            </div>
+
+            <div class="family-field family-member-dob" style="display:none;">
+                <span class="family-field__label">@Model.DobLabel</span>
+                <div class="family-dob-row">
+                    <select class="family-dob-day form-control" aria-label="Day">
+                        <option value="">Day</option>
+                        @for (var day = 1; day <= 31; day++)
+                        {
+                            <option value="@day">@day</option>
+                        }
+                    </select>
+                    <select class="family-dob-month form-control" aria-label="Month">
+                        <option value="">Month</option>
+                        @for (var month = 1; month <= 12; month++)
+                        {
+                            <option value="@month">@CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(month)</option>
+                        }
+                    </select>
+                    <select class="family-dob-year form-control" aria-label="Year">
+                        <option value="">Year</option>
+                        @foreach (var year in Model.DobYears)
+                        {
+                            <option value="@year">@year</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="family-member-actions">
+                <button type="button" class="button-1 family-add-btn">@Model.AddLabel</button>
+                <button type="button" class="button-2 family-add-me-btn">@Model.AddMeLabel</button>
+                <button type="button" class="button-2 family-reset-btn">@Model.ResetLabel</button>
+            </div>
+        </div>
+
+        <div class="family-member-list">
+            <div class="family-member-list__head">
+                <h3 class="family-member-list__title">@Model.ListTitle</h3>
+                <span class="family-attendee-count"></span>
+            </div>
+            <p class="family-attendee-empty">@Model.ListEmpty</p>
+            <ul class="family-attendee-items" aria-live="polite"></ul>
+            <textarea class="family-member-list-display" rows="1" readonly="readonly" tabindex="-1" aria-hidden="true"></textarea>
+        </div>
+    </div>
+</div>

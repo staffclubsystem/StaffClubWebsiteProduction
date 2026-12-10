@@ -1,0 +1,102 @@
+@model ProductDetailsModel
+
+@*
+    Multi-SKU grid for "Variants in Grid".
+    Columns: picture | product info | attribute selection | shipping/price/qty
+    Uses dedicated _MultiVariantQuantity / _MultiVariantAddToCart partials
+    so Kingdom _AddToCart (and AdvanceCart Buy Now) never render per row.
+*@
+
+@{
+    var purchasableVariants = Model.AssociatedProducts
+        .Where(variant => !variant.AddToCart.DisableBuyButton)
+        .ToList();
+}
+
+<div class="product-variant-list multi-variant-select">
+    @if (!purchasableVariants.Any())
+    {
+        <div class="no-associated-products">
+            @T("Plugin.Apollo.ClubSystem.MultiVariantSelect.NoItemsAvailable")
+        </div>
+    }
+    @foreach (var variant in purchasableVariants)
+    {
+        <div class="product-variant-line" data-productid="@variant.Id">
+            @if (!string.IsNullOrWhiteSpace(variant.DefaultPictureModel.ImageUrl))
+            {
+                <div class="variant-picture">
+                    <img alt="@variant.DefaultPictureModel.AlternateText" src="@variant.DefaultPictureModel.ImageUrl"
+                         title="@variant.DefaultPictureModel.Title" id="main-product-img-@variant.Id" />
+                </div>
+            }
+            <div class="variant-overview">
+                @* Product info: name, description, availability, SKU, etc. *@
+                <div class="varient-info">
+                    @if (!string.IsNullOrWhiteSpace(variant.Name))
+                    {
+                        <div class="variant-name">
+                            @variant.Name
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(variant.ShortDescription))
+                    {
+                        <div class="variant-description">
+                            @Html.Raw(variant.ShortDescription)
+                        </div>
+                    }
+                    @await Html.PartialAsync("_Availability", variant)
+                    @await Html.PartialAsync("_SKU_Man_GTIN_Ven", variant)
+                    @await Html.PartialAsync("_DeliveryInfo", variant)
+                    @await Html.PartialAsync("_DownloadSample", variant)
+                </div>
+
+                @* Attribute selection only *@
+                <div class="variant-attribute-selection">
+                    @{
+                        var dataDictAttributes = new ViewDataDictionary(ViewData);
+                        dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{variant.Id}";
+                        @await Html.PartialAsync("_ProductAttributes", variant, dataDictAttributes)
+                    }
+                    @{
+                        var dataDictGiftCard = new ViewDataDictionary(ViewData);
+                        dataDictGiftCard.TemplateInfo.HtmlFieldPrefix = $"giftcard_{variant.Id}";
+                        @await Html.PartialAsync("_GiftCardInfo", variant.GiftCard, dataDictGiftCard)
+                    }
+                    @{
+                        var dataDictRental = new ViewDataDictionary(ViewData);
+                        dataDictRental.TemplateInfo.HtmlFieldPrefix = $"rental_{variant.Id}";
+                        @await Html.PartialAsync("_RentalInfo", variant, dataDictRental)
+                    }
+                </div>
+
+                @* Shipping / price / qty *@
+                <div class="variant-add-to-cart">
+                    @{
+                        var dataDictEstimateShipping = new ViewDataDictionary(ViewData);
+                        dataDictEstimateShipping.TemplateInfo.HtmlFieldPrefix = $"estimate_shipping_{variant.Id}";
+                        @await Html.PartialAsync("_ProductEstimateShipping", variant.ProductEstimateShipping, dataDictEstimateShipping)
+                    }
+                    <div class="variant-price-qty-row">
+                        @{
+                            var dataDictPrice = new ViewDataDictionary(ViewData);
+                            dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{variant.Id}";
+                            @await Html.PartialAsync("_ProductPrice", variant.ProductPrice, dataDictPrice)
+                        }
+                        @{
+                            var dataDictQty = new ViewDataDictionary(ViewData);
+                            dataDictQty.TemplateInfo.HtmlFieldPrefix = $"addtocart_{variant.Id}";
+                            @await Html.PartialAsync("~/Plugins/SSI.Apollo.Core/Views/FrontView/Shared/Themes/Kingdom/_MultiVariantQuantity.cshtml", variant.AddToCart, dataDictQty)
+                        }
+                    </div>
+                    @await Html.PartialAsync("_ProductTierPrices", variant.TierPrices)
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (purchasableVariants.Any())
+{
+    @await Html.PartialAsync("~/Plugins/SSI.Apollo.Core/Views/FrontView/Shared/Themes/Kingdom/_MultiVariantAddToCart.cshtml", Model)
+}

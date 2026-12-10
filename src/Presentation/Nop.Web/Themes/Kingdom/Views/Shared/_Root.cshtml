@@ -1,0 +1,55 @@
+﻿@{
+    Layout = "_Root.Head";
+}
+@using Nop.Core
+@using Nop.Services.Configuration
+
+@inject IStoreContext storeContext
+@{ var storeId = (await storeContext.GetCurrentStoreAsync()).Id; }
+@inject ISettingService settings
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+
+<div class="master-wrapper-page">
+    <div class="master-header">
+        @{ await Html.RenderPartialAsync("_Header"); }
+        <script asp-location="Footer">
+            var localized_data = {
+                AjaxCartFailure: "@T("AjaxCart.Failure")"
+            };
+            AjaxCart.init(false, '.header-links .cart-qty', '.header-links .wishlist-qty', '#flyout-cart', localized_data);
+        </script>
+        <div class="header-menu">
+            <div class="mobile-menu-close">&times;</div>
+            <div class="container">
+                @await Component.InvokeAsync(typeof(MainMenuViewComponent))
+
+                <div class="megamenu-wrapper">
+                    <div class="header-left-menu-dropdown">
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "left_category_menu" })
+                    </div>
+
+                    <div class="header-right-menu">
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "right_header_link" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="master-wrapper-content">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+
+        @if (IsSectionDefined("Breadcrumb"))
+        { @RenderSection("Breadcrumb") }
+
+        <div class="master-column-wrapper">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </div>
+    @await Component.InvokeAsync(typeof(FooterViewComponent))
+</div>
+
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

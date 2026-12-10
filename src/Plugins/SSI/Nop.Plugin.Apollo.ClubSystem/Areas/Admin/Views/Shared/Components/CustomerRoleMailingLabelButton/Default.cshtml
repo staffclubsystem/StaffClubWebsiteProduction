@@ -1,0 +1,7 @@
+@model int
+@using Nop.Web.Framework
+
+<a class="btn btn-info" href="@Url.Action("PrintRoleMailingLabels", "CustomerRoleMailingLabel", new { area = AreaNames.ADMIN, customerRoleId = Model })">
+    <i class="far fa-file-pdf"></i>
+    @T("Plugin.Apollo.ClubSystem.MailingLabels.Print")
+</a>

@@ -1,0 +1,144 @@
+﻿@model Nop.Plugin.Misc.MyRewardsPointsProgram.Models.MyRewardsPointsProgramModel
+@{
+    Layout = "_AdminLayout";
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugins.Misc.MyRewardsPointsProgram.Manage");
+}
+
+<div class="content">
+    <div class="form-horizontal">
+
+        <div class="content-header clearfix">
+            <h1 class="pull-left">
+                @T("Plugins.Misc.MyRewardsPointsProgram.Manage") - @T("Plugins.Misc.MyRewardsPointsProgram.Menu")
+            </h1>
+        </div>
+
+        @await Component.InvokeAsync("StoreScopeConfiguration")
+
+        <br />
+
+        <form asp-controller="MyRewardsPointsProgram" asp-action="ManageMyRewards" method="post">
+            <script>
+                $(document).ready(function () {
+                    bindBootstrapTabSelectEvent('my-rewards-points-settings-configure');
+                });
+            </script>
+
+            <nop-tabs id="my-rewards-points-settings-configure">
+                <nop-tab asp-name="my-rewards-points-settings-customer" asp-title="@T("Plugins.Misc.MyRewardsPointsProgram.Customer")" asp-default="true"> 
+                    <div class="panel-group"> 
+                        @{
+                            var dataDictForRegistration = new ViewDataDictionary(ViewData);
+                            dataDictForRegistration.TemplateInfo.HtmlFieldPrefix = "ForRegistration";
+
+                            var dataDictForBirthday = new ViewDataDictionary(ViewData);
+                            dataDictForBirthday.TemplateInfo.HtmlFieldPrefix = "ForBirthday";
+                        }
+
+                        @*Reward points for the registration*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                            Model.ForRegistration, dataDictForRegistration)
+
+                        @*Reward points for the birthday*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                        Model.ForBirthday, dataDictForBirthday)
+
+                        <div class="form-group" style="margin-top: 10px">
+                            <div class="col-md-9 col-md-offset-3">
+                                <input type="submit" name="save" class="btn bg-blue" value="@T("Admin.Common.Save")" />
+                            </div>
+                        </div>
+                    </div>
+                </nop-tab>
+                <nop-tab asp-name="my-rewards-points-settings-product" asp-title="@T("Plugins.Misc.MyRewardsPointsProgram.Product")" asp-default="false">
+                    <div class="panel-group">
+                        @{
+                            var dataDictForProductReviews = new ViewDataDictionary(ViewData);
+                            dataDictForProductReviews.TemplateInfo.HtmlFieldPrefix = "ForProductReviews";
+                        }
+
+                        @*Reward points for product reviews*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                                 Model.ForProductReviews, dataDictForProductReviews)
+
+                        <div class="form-group" style="margin-top: 10px">
+                            <div class="col-md-9 col-md-offset-3">
+                                <input type="submit" name="save" class="btn bg-blue" value="@T("Admin.Common.Save")" />
+                            </div>
+                        </div>
+                    </div>
+                </nop-tab>
+                <nop-tab asp-name="my-rewards-points-settings-order" asp-title="@T("Plugins.Misc.MyRewardsPointsProgram.Order")" asp-default="false">
+                    <div class="panel-group">
+                        @{
+                            var dataDictForFirstPurchase = new ViewDataDictionary(ViewData);
+                            dataDictForFirstPurchase.TemplateInfo.HtmlFieldPrefix = "ForFirstPurchase";
+
+                            var dataDictForFastPurchase = new ViewDataDictionary(ViewData);
+                            dataDictForFastPurchase.TemplateInfo.HtmlFieldPrefix = "ForFastPurchase";
+
+                            var dataDictForShipment = new ViewDataDictionary(ViewData);
+                            dataDictForShipment.TemplateInfo.HtmlFieldPrefix = "ForShipment";
+                        }
+
+                        @*Reward points for the first purchase*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                                 Model.ForFirstPurchase, dataDictForFirstPurchase)
+
+                        @*Reward points for the fast purchase*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                                 Model.ForFastPurchase, dataDictForFastPurchase)
+
+                        @*Reward points for the shipment*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                                 Model.ForShipment, dataDictForShipment)
+
+                        <div class="form-group" style="margin-top: 10px">
+                            <div class="col-md-9 col-md-offset-3">
+                                <input type="submit" name="save" class="btn bg-blue" value="@T("Admin.Common.Save")" />
+                            </div>
+                        </div>
+                    </div>
+                </nop-tab>
+                <nop-tab asp-name="my-rewards-points-settings-function" asp-title="@T("Plugins.Misc.MyRewardsPointsProgram.Function")" asp-default="false">
+                    <div class="panel-group">
+                        @{
+                            var dataDictForBlogComments = new ViewDataDictionary(ViewData);
+                            dataDictForBlogComments.TemplateInfo.HtmlFieldPrefix = "ForBlogComments";
+
+                            var dataDictForNewsComments = new ViewDataDictionary(ViewData);
+                            dataDictForNewsComments.TemplateInfo.HtmlFieldPrefix = "ForNewsComments";
+
+                            var dataDictForNewsletterSubscriptions = new ViewDataDictionary(ViewData);
+                            dataDictForNewsletterSubscriptions.TemplateInfo.HtmlFieldPrefix = "ForNewsletterSubscriptions";
+                        }
+
+                        @*Reward points for blog post comments*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                                 Model.ForBlogComments, dataDictForBlogComments)
+
+                        @*Reward points for news comments*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                                 Model.ForNewsComments, dataDictForNewsComments)
+
+                        @*Reward points for newsletter subscriptions*@
+                        @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsFor.cshtml",
+                                 Model.ForNewsletterSubscriptions, dataDictForNewsletterSubscriptions)
+
+                        <div class="form-group" style="margin-top: 10px">
+                            <div class="col-md-9 col-md-offset-3">
+                                <input type="submit" name="save" class="btn bg-blue" value="@T("Admin.Common.Save")" />
+                            </div>
+                        </div>
+                    </div>
+                </nop-tab>
+                <nop-tab asp-name="reward-points-on-dates-settings" asp-title="@T("Plugins.Misc.MyRewardsPointsProgram.RewardPointsOnDate")">
+                    @*Reward points on the specific dates*@
+                    @await Html.PartialAsync("~/Plugins/SSI.Misc.MyRewardsPointsProgram/Views/_RewardPointsOnDatesSettings.cshtml", Model.SearchModel)
+                </nop-tab>
+            </nop-tabs>
+        </form>
+    </div>
+</div>
+@*save selected tab name*@
+<input type="hidden" id="selected-tab-name" name="selected-tab-name" value="@(Html.GetSelectedTabName())">

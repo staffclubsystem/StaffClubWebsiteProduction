@@ -1,0 +1,473 @@
+@model Nop.Plugin.Apollo.OrderWorkflow.Models.OrderWorkflowSalesSearchModel
+
+@using Nop.Core.Domain.Common;
+@using Nop.Web.Framework.Models.DataTables;
+@using Nop.Plugin.Apollo.OrderWorkflow.Models;
+@using Nop.Plugin.Apollo.OrderWorkflow.Services;
+
+@inject Nop.Services.Catalog.IProductService _productService
+@inject AdminAreaSettings adminAreaSettings
+
+@using Nop.Plugin.Apollo.Core.Services
+
+@inject AdminAreaSettings adminAreaSettings
+@inject IApolloCoreService apolloCoreService
+
+@{
+
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/Shared/_AdminLayout.cshtml";
+
+    var defaultGridPageSize = adminAreaSettings.DefaultGridPageSize;
+    var gridPageSizes = adminAreaSettings.GridPageSizes;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.OrderWorkflow.ReservationSales");
+
+    //Global script variables
+    string momentToYearFormat = "DD-MM-YYYY";
+    string momentToShortFormat = await apolloCoreService.GetLocalisedLongDateFormatAsync();
+    string kendoToStringFormat = await apolloCoreService.GetLocalisedDisplayLongDateFormatAsync();
+
+    var GroupProductsInUse = "none";
+    var AssociatedProductsInUse = "none";
+    var NameSearchInUse = string.Empty;
+    var AllowPaymentFunction = string.Empty;
+}
+
+<script src="~/Plugins/SSI.Apollo.Core/Content/Scripts/moment.min.js"></script>
+
+<style>
+    thead.k-grid-header tr th:nth-child(2) {
+        min-width: 250px !important;
+    }
+</style>
+
+<form asp-controller="OrderWorkflow" asp-action="ReservationSales" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugin.Apollo.OrderWorkflow.ReservationSales")
+        </h1>
+        <div class="float-right">
+            <div class="btn-group">
+                <button type="button" class="btn bg-purple">
+                    <i class="fa fa-file-pdf-o"></i>
+                    @T("Plugin.Apollo.OrderWorkflow.Admin.PdfReport")
+                </button>
+                <button type="button" class="btn bg-purple dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <span class="caret"></span>
+                    <span class="sr-only">&nbsp;</span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li>
+                        <button type="submit" name="pdf-report-all-family-events-sales">
+                            @T("Plugin.Apollo.OrderWorkflow.Admin.PdfReport.All")
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" id="pdf-report-selected-family-events-sales">
+                            @T("Plugin.Apollo.OrderWorkflow.Admin.PdfReport.Selected")
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-success">
+                    <i class="fa fa-download"></i>
+                    @T("Admin.Common.Export")
+                </button>
+                <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <span class="caret"></span>
+                    <span class="sr-only">&nbsp;</span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li>
+                        <button type="submit" name="exportexcel-all-family-events-sales">
+                            <i class="fa fa-file-excel-o"></i>
+                            @T("Admin.Common.ExportToExcel.All")
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" id="exportexcel-selected-family-events-sales">
+                            <i class="fa fa-file-excel-o"></i>
+                            @T("Admin.Common.ExportToExcel.Selected")
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="btn-group" style="display:@AllowPaymentFunction">
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myReservationMarkAsPaidModal">
+                    @T("Plugin.Apollo.OrderWorkflow.Sales.SetOrdersAsPaid")
+                </button>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myReservationMarkAsApprovedModal">
+                    @T("Plugin.Apollo.OrderWorkflow.Sales.SetOrdersAsApproved")
+                </button>
+            </div>
+
+        </div>
+    </div>
+    <div class="content">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                <div class="card card-default cardsearch">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row" style="display:@GroupProductsInUse">
+                                    <div class="col-md-6">
+                                        <nop-label asp-for="GroupProductId" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-select asp-for="GroupProductId" asp-items="Model.AvailableGroupProducts" />
+                                    </div>
+                                </div>
+                                <div class="form-group row" style="display:@AssociatedProductsInUse">
+                                    <div class="col-md-6">
+                                        <nop-label asp-for="AssociatedProductId" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <nop-select asp-for="AssociatedProductId" asp-items="Model.AvailableAssociatedProducts" />
+                                    </div>
+                                </div>
+                                <div class="form-group row" style="display:@NameSearchInUse">
+                                    <div class="col-md-5">
+                                        <nop-label asp-for="SearchProductName" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="SearchProductName" value="@Model.SearchProductName" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-5">
+                                        <nop-label asp-for="FromDate" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" name="@Model.FromDate" id="FromDate" value="@Model.FDate" />
+                                        <input type="hidden" name="@Model.FDate" id="FDate" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-5">
+                                        <nop-label asp-for="ToDate" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" name="@Model.ToDate" id="ToDate" value="@Model.TDate" />
+                                        <input type="hidden" name="@Model.TDate" id="TDate" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="PaymentMethod" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <nop-select asp-for="PaymentMethod" asp-items="@Model.AvailablePaymentMethods" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="OrderbyName" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <nop-editor asp-for="OrderbyName" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="IsPaid" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <nop-editor asp-for="IsPaid" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="text-center col-12">
+                                <button type="button" id="Search-ReservationSales" class="btn btn-primary btn-search" style="margin-top:0px;">
+                                    <i class="fa fa-search"></i>
+                                    @T("Admin.Common.Search")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-default">
+                    <div class="card-body">
+                        @await Html.PartialAsync("Table", new DataTablesModel
+                        {
+                        Name = "ReservationSales-Grid",
+                        UrlRead = new DataUrl("ReservationSalesList", "OrderWorkflow", null),
+                        UrlDelete = new DataUrl("ReservationSalesListDelete", "OrderWorkflow", null),
+                        SearchButtonId = "Search-ReservationSales",
+                        Length = Model.PageSize,
+                        LengthMenu = Model.AvailablePageSizes,
+                        Filters = new List<FilterParameter>
+                        {
+                        new FilterParameter(nameof(Model.SearchProductName)),
+                        new FilterParameter(nameof(Model.GroupProductId)),
+                        new FilterParameter(nameof(Model.AssociatedProductId)),
+                        new FilterParameter(nameof(Model.FDate)),
+                        new FilterParameter(nameof(Model.TDate)),
+                        new FilterParameter(nameof(Model.PaymentMethod)),
+                        new FilterParameter(nameof(Model.OrderbyName), typeof(bool)),
+                        new FilterParameter(nameof(Model.IsPaid), typeof(bool)),
+                        },
+                        ColumnCollection = new List<ColumnProperty>
+                        {
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.Id))
+                        {
+                        IsMasterCheckBox = true,
+                        Render = new RenderCheckBox("checkbox_Accproducts"),
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "30",
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.OrderId))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.OrderId").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "40",
+                        Render = new RenderLink(new DataUrl("~/Admin/Order/Edit/", nameof(OrderWorkflowSalesModel.OrderId)))
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.Name))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.Name").Text,
+                        Width = "200",
+                        Render = new RenderLink(new DataUrl("~/Admin/Product/Edit/", nameof(OrderWorkflowSalesModel.ProductId)))
+
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.Warehouse))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.Warehouse").Text,
+                        Width = "100",
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.AttributeDescription))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.AttributeDescription").Text,
+                        Width = "150",
+                        Encode = false
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.Quantity))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.Quantity").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "50"
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.CustomerEmail))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.CustomerEmail").Text,
+                        Width = "200"
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.TotalPrice))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.TotalPrice").Text,
+                        Width = "60"
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.PaymentStatus))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.PaymentStatus").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "50"
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.PaymentDate))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.PaymentDate").Text,
+                        Width = "75"
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.PaymentMethodSystemName))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Sales.Values.Fields.PaymentMethod").Text,
+                        Width = "150"
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.OrderId))
+                        {
+                        Title = T("Plugin.Apollo.OrderWorkflow.Delivery.Shipment").Text,
+                        Width = "50",
+                        ClassName =  NopColumnClassDefaults.Button,
+                        Render = new RenderCustom("renderShipmentUrl")
+                        },
+                        new ColumnProperty(nameof(OrderWorkflowSalesModel.DisplayUrl))
+                        {
+                        Title = T("Admin.Common.View").Text,
+                        Width = "60",
+                        ClassName =  NopColumnClassDefaults.Button,
+                        Render = new RenderCustom("renderColumnDisplay")
+                        }
+                        }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        $('#@Html.IdFor(model=>model.GroupProductId)').change(function () {
+            var Selecteditem = $(this).val();
+            var ddlAssociatedProducts = $('#@Html.IdFor(model=>model.AssociatedProductId)');
+            $.ajax({
+                cache: false,
+                type: "GET",
+                url: "@(Url.Action("GetAssociatedProductsByGroupId", "OrderWorkflow"))",
+                data: { GroupProductId: Selecteditem },
+                success: function (data) {
+                    ddlAssociatedProducts.html('');
+                    ddlAssociatedProducts.append($('<option></option').val(0).html('--Select--'));
+                    if (data != null) {
+                        $.each(data, function (id, option) {
+                            ddlAssociatedProducts.append($('<option></option>').val(option.id).html(option.name));
+                        });
+                    }
+                },
+                error: function (xhr, ajaxOptions, thrownError) {
+                    alert('Failed to retrieve associatedProducts.');
+                }
+            });
+        });
+        function renderColumnDisplay(data, type, row, meta) {
+            if (row.DisplayUrl && row.DisplayUrl.length > 0) {
+                return '<a target="_blank" class="btn btn-default" href="' + row.DisplayUrl + '"><i class="fa fa-cog"></i>@T("Admin.Common.View")</a>';
+            } else {
+                return '';
+            }
+        }
+        function renderShipmentUrl(data, type, row, meta) {
+            if (row.ShipmentUrl && row.ShipmentUrl.length > 0) {
+                return '<button onclick=\"javascript:OpenWindow(\'@Url.RouteUrl("Nop.Plugin.Apollo.OrderWorkflow.AddShipment")?Id='
+                    + data + '&btnId=btnRefreshReservationSales\', 700, 650, true); return false;\" class="btn btn-default"><i class="fa fa-pencil"></i>@T("Plugin.Apollo.OrderWorkflow.Sales.AddShipment")</button>';
+            } else {
+                return '';
+            }
+        }
+        $(document).ready(function () {
+            $('#btnRefreshReservationSales').click(function () {
+                //refresh grid
+                updateTable('#ReservationSales-Grid');
+
+                //return false to don't reload a page
+                return false;
+            });
+        });
+    </script>
+</form>
+
+<form asp-controller="OrderWorkflow" asp-action="ExportReservationSalesExcelSelected" method="post" id="export-family-events-sales-excel-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+    <input type="submit" id="btnRefreshReservationSales" style="display: none" />
+</form>
+
+<script>
+    $(document).ready(function () {
+        $('#exportexcel-selected-family-events-sales').click(function (e) {
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            $('#export-family-events-sales-excel-selected-form #selectedIds').val(ids);
+            $('#export-family-events-sales-excel-selected-form').submit();
+            return false;
+        });
+    });
+</script>
+
+<form asp-controller="OrderWorkflow" asp-action="PdfReservationSalesReportSelected" method="post" id="pdf-report-selected-family-events-sales-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+
+<form asp-controller="OrderWorkflow" asp-action="MarkReservationOrderAsPaid" method="post" id="MarkReservationOrderAsPaid-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+
+<form asp-controller="OrderWorkflow" asp-action="MarkReservationOrderAsApproved" method="post" id="MarkReservationOrderAsApproved-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+
+<script>
+    $(document).ready(function () {
+        $('#pdf-report-selected-family-events-sales').click(function (e) {
+            debugger;
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            $('#pdf-report-selected-family-events-sales-form #selectedIds').val(ids);
+            $('#pdf-report-selected-family-events-sales-form').submit();
+            return false;
+        });
+        $('#reservationmarkorderaspaid').click(function (e) {
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            $('#MarkReservationOrderAsPaid-selected-form #selectedIds').val(ids);
+            $('#MarkReservationOrderAsPaid-selected-form').submit();
+            return false;
+        });
+
+        $('#reservationmarkorderasapproved').click(function (e) {
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            $('#MarkReservationOrderAsApproved-selected-form #selectedIds').val(ids);
+            $('#MarkReservationOrderAsApproved-selected-form').submit();
+            return false;
+        });
+
+    });
+</script>
+
+<div id="myReservationMarkAsPaidModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Are you sure?</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to perform this action?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">No, Cancel</button>
+                <button type="button" class="btn btn-primary" name="reservationmarkorderaspaid" id="reservationmarkorderaspaid">Yes</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="myReservationMarkAsApprovedModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Are you sure?</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to perform this action?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">No, Cancel</button>
+                <button type="button" class="btn btn-primary" name="reservationmarkorderasapproved" id="reservationmarkorderasapproved">Yes</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $("#FromDate").kendoDatePicker({
+            format: "@kendoToStringFormat"
+        });
+        $('#FromDate').change(function () {
+            var eventStartDateTimeUtc = $('#@Html.IdFor(model => model.FromDate)').val();
+            var startDate = moment(eventStartDateTimeUtc, "@momentToShortFormat");
+            var Sdate = startDate.format("@momentToYearFormat")
+            $("#FDate").val(Sdate);
+        });
+        $("#ToDate").kendoDatePicker({
+            format: "@kendoToStringFormat"
+        });
+        $('#ToDate').change(function () {
+            var eventToDateTimeUtc = $('#@Html.IdFor(model => model.ToDate)').val()
+            var endDate = moment(eventToDateTimeUtc, "@momentToShortFormat");
+            var Edate = endDate.format("@momentToYearFormat")
+            $("#TDate").val(Edate);
+        });
+    });
+</script>

@@ -1,0 +1,322 @@
+@model ClubMembershipListModel
+@using Nop.Plugin.Apollo.ClubSystem.Areas.Admin.Models
+@using Nop.Plugin.Apollo.ClubSystem.Infrastructure
+@using Nop.Web.Framework.Models.DataTables
+@using Nop.Web.Framework.UI
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = T("Admin.ClubMembership.Title").Text;
+    NopHtml.SetActiveMenuItemSystemName("ClubMembership.Portal");
+}
+
+<div id="club-membership-form">
+    <div class="content-header clearfix">
+        <h1 class="float-left">@T("Admin.ClubMembership.Title")</h1>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="cards-group">
+                <div class="card card-default card-search">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="SearchModel.SearchFirstName" />
+                                <nop-editor asp-for="SearchModel.SearchFirstName" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-label asp-for="SearchModel.SearchLastName" />
+                                <nop-editor asp-for="SearchModel.SearchLastName" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-label asp-for="SearchModel.SearchMemberServiceNumber" />
+                                <nop-editor asp-for="SearchModel.SearchMemberServiceNumber" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-label asp-for="SearchModel.SearchEmail" />
+                                <nop-editor asp-for="SearchModel.SearchEmail" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <button type="button" id="search-membership" class="btn btn-primary">
+                                    <i class="fas fa-search"></i>
+                                    @T("Admin.Common.Search")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Admin.ClubMembership.Pairing.Title")</div>
+                    <div class="card-body">
+                        <p class="text-muted">@T("Admin.ClubMembership.Pairing.Hint")</p>
+                        <button type="button" id="resolve-member-pair" class="btn btn-primary margin-r-5">
+                            <i class="fas fa-user-check"></i>
+                            @T("Admin.ClubMembership.ResolveMember")
+                        </button>
+                        <button type="button" id="resolve-associate-pair" class="btn btn-info">
+                            <i class="fas fa-user-tag"></i>
+                            @T("Admin.ClubMembership.ResolveAssociate")
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Plugin.Apollo.ClubSystem.HrImport.Title")</div>
+                    <div class="card-body">
+                        <form asp-action="ImportHrActivity" asp-controller="ClubMembershipAdmin" asp-area="@AreaNames.ADMIN" method="post" enctype="multipart/form-data" autocomplete="off">
+                            <p class="text-muted">@T("Plugin.Apollo.ClubSystem.HrImport.ColumnsHint")</p>
+                            <div class="form-group row">
+                                <div class="col-md-6">
+                                    <div class="label-wrapper">
+                                        <label class="col-form-label">@T("Plugin.Apollo.ClubSystem.HrImport.File")</label>
+                                    </div>
+                                    <input type="file" id="hr-import-file" name="importexcelfile" accept=".xlsx,.xls" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mt-4">
+                                        <input type="checkbox" class="form-check-input" id="import-customer-details" name="importCustomerDetails" value="true" />
+                                        <label class="form-check-label" for="import-customer-details">@T("Plugin.Apollo.ClubSystem.HrImport.UseDetailsSheet")</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i>
+                                @T("Plugin.Apollo.ClubSystem.HrImport.Submit")
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Admin.ClubMembership.Requests")</div>
+                    <div class="card-body">
+                        @await Html.PartialAsync("Table", new DataTablesModel
+                        {
+                            Name = "membership-requests-grid",
+                            UrlRead = new DataUrl("RequestList", "ClubMembershipAdmin", new RouteValueDictionary { ["area"] = AreaNames.ADMIN }),
+                            Length = 10,
+                            Filters = new List<FilterParameter>
+                            {
+                                new(nameof(ClubMembershipSearchModel.SearchFirstName), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchLastName), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchMemberServiceNumber), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchEmail), nameof(ClubMembershipListModel.SearchModel))
+                            },
+                            ColumnCollection = new List<ColumnProperty>
+                            {
+                                new(nameof(ClubMembershipRowModel.Id))
+                                {
+                                    Width = "50",
+                                    ClassName = NopColumnClassDefaults.CenterAll,
+                                    Render = new RenderCheckBox("cb_request")
+                                },
+                                new(nameof(ClubMembershipRowModel.Email)) { Title = T("Admin.Customers.Customers.Fields.Email").Text },
+                                new(nameof(ClubMembershipRowModel.FullName)) { Title = T("Admin.Customers.Customers.Fields.FullName").Text },
+                                new(nameof(ClubMembershipRowModel.MemberServiceNumber)) { Title = T("Admin.ClubMembership.MSN").Text, Width = "120" },
+                                new(nameof(ClubMembershipRowModel.CreatedOn)) { Title = T("Admin.Customers.Customers.Fields.CreatedOn").Text, Width = "150", Render = new RenderDate() },
+                                new(nameof(ClubMembershipRowModel.Active)) { Title = T("Admin.Customers.Customers.Fields.Active").Text, Width = "80", Render = new RenderBoolean() },
+                                new(nameof(ClubMembershipRowModel.Id)) { Title = T("Admin.Common.Edit").Text, Width = "80", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonEdit(new DataUrl("~/Admin/Customer/Edit")) },
+                                new(nameof(ClubMembershipRowModel.Id)) { Title = T("Admin.ClubMembership.MakeMember").Text, Width = "120", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonCustom(NopButtonClassDefaults.Default, T("Admin.ClubMembership.MakeMember").Text) { OnClickFunctionName = "makeMember" } },
+                                new(nameof(ClubMembershipRowModel.Id)) { Title = T("Admin.ClubMembership.MakeAssociate").Text, Width = "140", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonCustom(NopButtonClassDefaults.Default, T("Admin.ClubMembership.MakeAssociate").Text) { OnClickFunctionName = "makeAssociate" } },
+                                new(nameof(ClubMembershipRowModel.Id)) { Title = T("Admin.Common.Delete").Text, Width = "80", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonCustom(NopButtonClassDefaults.Danger, T("Admin.Common.Delete").Text) { OnClickFunctionName = "deleteRequest" } }
+                            }
+                        })
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Admin.ClubMembership.Inactive")</div>
+                    <div class="card-body">
+                        @await Html.PartialAsync("Table", new DataTablesModel
+                        {
+                            Name = "membership-inactive-grid",
+                            UrlRead = new DataUrl("InactiveList", "ClubMembershipAdmin", new RouteValueDictionary { ["area"] = AreaNames.ADMIN }),
+                            Length = 10,
+                            Filters = new List<FilterParameter>
+                            {
+                                new(nameof(ClubMembershipSearchModel.SearchFirstName), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchLastName), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchMemberServiceNumber), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchEmail), nameof(ClubMembershipListModel.SearchModel))
+                            },
+                            ColumnCollection = new List<ColumnProperty>
+                            {
+                                new(nameof(ClubMembershipRowModel.Id))
+                                {
+                                    Width = "50",
+                                    ClassName = NopColumnClassDefaults.CenterAll,
+                                    Render = new RenderCheckBox("cb_inactive")
+                                },
+                                new(nameof(ClubMembershipRowModel.Email)) { Title = T("Admin.Customers.Customers.Fields.Email").Text },
+                                new(nameof(ClubMembershipRowModel.FullName)) { Title = T("Admin.Customers.Customers.Fields.FullName").Text },
+                                new(nameof(ClubMembershipRowModel.MemberServiceNumber)) { Title = T("Admin.ClubMembership.MSN").Text, Width = "120" },
+                                new(nameof(ClubMembershipRowModel.Active)) { Title = T("Admin.Customers.Customers.Fields.Active").Text, Width = "80", Render = new RenderBoolean() },
+                                new(nameof(ClubMembershipRowModel.CreatedOn)) { Title = T("Admin.Customers.Customers.Fields.CreatedOn").Text, Width = "150", Render = new RenderDate() },
+                                new(nameof(ClubMembershipRowModel.Id)) { Title = T("Admin.Common.Edit").Text, Width = "80", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonEdit(new DataUrl("~/Admin/Customer/Edit")) },
+                                new(nameof(ClubMembershipRowModel.Id)) { Title = T("Admin.ClubMembership.MakeMember").Text, Width = "120", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonCustom(NopButtonClassDefaults.Default, T("Admin.ClubMembership.MakeMember").Text) { OnClickFunctionName = "makeMember" } },
+                                new(nameof(ClubMembershipRowModel.Id)) { Title = T("Admin.ClubMembership.MakeAssociate").Text, Width = "140", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonCustom(NopButtonClassDefaults.Default, T("Admin.ClubMembership.MakeAssociate").Text) { OnClickFunctionName = "makeAssociate" } }
+                            }
+                        })
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header">@T("Admin.ClubMembership.Active")</div>
+                    <div class="card-body">
+                        @await Html.PartialAsync("Table", new DataTablesModel
+                        {
+                            Name = "membership-active-grid",
+                            UrlRead = new DataUrl("ActiveList", "ClubMembershipAdmin", new RouteValueDictionary { ["area"] = AreaNames.ADMIN }),
+                            Length = 10,
+                            Filters = new List<FilterParameter>
+                            {
+                                new(nameof(ClubMembershipSearchModel.SearchFirstName), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchLastName), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchMemberServiceNumber), nameof(ClubMembershipListModel.SearchModel)),
+                                new(nameof(ClubMembershipSearchModel.SearchEmail), nameof(ClubMembershipListModel.SearchModel))
+                            },
+                            ColumnCollection = new List<ColumnProperty>
+                            {
+                                new(nameof(ClubMembershipRowModel.Id))
+                                {
+                                    Width = "50",
+                                    ClassName = NopColumnClassDefaults.CenterAll,
+                                    Render = new RenderCheckBox("cb_active")
+                                },
+                                new(nameof(ClubMembershipRowModel.Email)) { Title = T("Admin.Customers.Customers.Fields.Email").Text },
+                                new(nameof(ClubMembershipRowModel.FullName)) { Title = T("Admin.Customers.Customers.Fields.FullName").Text },
+                                new(nameof(ClubMembershipRowModel.MemberServiceNumber)) { Title = T("Admin.ClubMembership.MSN").Text, Width = "120" },
+                                new(nameof(ClubMembershipRowModel.Active)) { Title = T("Admin.Customers.Customers.Fields.Active").Text, Width = "80", Render = new RenderBoolean() },
+                                new(nameof(ClubMembershipRowModel.CreatedOn)) { Title = T("Admin.Customers.Customers.Fields.CreatedOn").Text, Width = "150", Render = new RenderDate() },
+                                new(nameof(ClubMembershipRowModel.Id)) { Title = T("Admin.Common.Edit").Text, Width = "80", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonEdit(new DataUrl("~/Admin/Customer/Edit")) }
+                            }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    var selectedRequestId = null;
+    var selectedInactiveId = null;
+    var selectedActiveId = null;
+
+    $(function () {
+        $('#search-membership').click(function () {
+            updateTable('#membership-requests-grid');
+            updateTable('#membership-inactive-grid');
+            updateTable('#membership-active-grid');
+        });
+
+        $('#membership-requests-grid').on('change', 'input[name="cb_request"]', function () {
+            if (this.checked) {
+                $('#membership-requests-grid input[name="cb_request"]').not(this).prop('checked', false);
+                selectedRequestId = $(this).val();
+            } else if (selectedRequestId === $(this).val()) {
+                selectedRequestId = null;
+            }
+        });
+
+        $('#membership-inactive-grid').on('change', 'input[name="cb_inactive"]', function () {
+            if (this.checked) {
+                $('#membership-inactive-grid input[name="cb_inactive"]').not(this).prop('checked', false);
+                selectedInactiveId = $(this).val();
+            } else if (selectedInactiveId === $(this).val()) {
+                selectedInactiveId = null;
+            }
+        });
+
+        $('#membership-active-grid').on('change', 'input[name="cb_active"]', function () {
+            if (this.checked) {
+                $('#membership-active-grid input[name="cb_active"]').not(this).prop('checked', false);
+                selectedActiveId = $(this).val();
+            } else if (selectedActiveId === $(this).val()) {
+                selectedActiveId = null;
+            }
+        });
+
+        $('#resolve-member-pair').click(function () {
+            if (!selectedActiveId) {
+                alert('@T("Admin.ClubMembership.Pairing.SelectActive")');
+                return;
+            }
+            postPairingAction('@Url.Action("ResolveMember", "ClubMembershipAdmin", new { area = AreaNames.ADMIN })', selectedRequestId, selectedActiveId);
+        });
+
+        $('#resolve-associate-pair').click(function () {
+            if (!selectedInactiveId) {
+                alert('@T("Admin.ClubMembership.Pairing.SelectInactive")');
+                return;
+            }
+            postPairingAction('@Url.Action("ResolveAssociate", "ClubMembershipAdmin", new { area = AreaNames.ADMIN })', selectedRequestId, selectedInactiveId);
+        });
+    });
+
+    function postPairingAction(url, requestId, targetId) {
+        var emailOverride = null;
+        if (!requestId) {
+            emailOverride = prompt('@T("Admin.ClubMembership.Pairing.EmailOverride")');
+            if (emailOverride === null)
+                return;
+        }
+
+        if (!confirm('@T("Admin.Common.AreYouSure")'))
+            return;
+
+        var postData = {
+            requestId: requestId,
+            targetId: targetId,
+            emailOverride: emailOverride
+        };
+        addAntiForgeryToken(postData);
+        $.ajax({
+            cache: false,
+            type: 'POST',
+            url: url,
+            data: postData,
+            success: function () {
+                selectedRequestId = null;
+                selectedInactiveId = null;
+                selectedActiveId = null;
+                updateTable('#membership-requests-grid');
+                updateTable('#membership-inactive-grid');
+                updateTable('#membership-active-grid');
+            }
+        });
+    }
+
+    function postMembershipAction(url, id) {
+        var postData = { id: id };
+        addAntiForgeryToken(postData);
+        $.ajax({
+            cache: false,
+            type: 'POST',
+            url: url,
+            data: postData,
+            success: function () {
+                updateTable('#membership-requests-grid');
+                updateTable('#membership-inactive-grid');
+                updateTable('#membership-active-grid');
+            }
+        });
+    }
+
+    function makeMember(id) {
+        postMembershipAction('@Url.Action("MakeMember", "ClubMembershipAdmin", new { area = AreaNames.ADMIN })', id);
+    }
+
+    function makeAssociate(id) {
+        postMembershipAction('@Url.Action("MakeAssociate", "ClubMembershipAdmin", new { area = AreaNames.ADMIN })', id);
+    }
+
+    function deleteRequest(id) {
+        if (confirm('@T("Admin.Common.AreYouSure")'))
+            postMembershipAction('@Url.Action("DeleteRequest", "ClubMembershipAdmin", new { area = AreaNames.ADMIN })', id);
+    }
+</script>

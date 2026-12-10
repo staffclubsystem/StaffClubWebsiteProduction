@@ -1,0 +1,134 @@
+﻿@model RewardPointsOnDateModel
+
+@using Nop.Plugin.Misc.MyRewardsPointsProgram.Models
+@using Nop.Plugin.Misc.MyRewardsPointsProgram.Services
+
+@inject IMyRewardsPointsProgramService myRewardsPointsProgramService
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminPopupLayout.cshtml";
+
+    string kendoToStringFormat = await myRewardsPointsProgramService.GetLocalisedDisplayLongDateFormat();
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="content-header clearfix">
+        <h1 class="pull-left">
+            @(Model.Id > 0 ? T("Plugins.Misc.MyRewardsPointsProgram.RewardPointsOnDate.AddNew") : T("Plugins.Misc.MyRewardsPointsProgram.RewardPointsOnDate.Edit"))
+        </h1>
+        <div class="pull-right">
+            <button type="submit" name="save" class="btn bg-blue">
+                <i class="fa fa-floppy-o"></i>
+                @T("Admin.Common.Save")
+            </button>
+        </div>
+    </div>
+
+    @Html.ValidationSummary(false)
+    @Html.HiddenFor(model => model.Id)
+
+    if (ViewBag.RefreshPage == true)
+    {
+        <script type="text/javascript">
+            try
+            {
+                $("#@(ViewBag.btnId)", window.opener.document).click();
+            }
+            catch (e)
+            {
+                Console.log(e);
+            }
+            window.close();
+        </script>
+    }
+
+    <div class="content">
+        <div class="form-horizontal">
+            <div class="card-group">
+                <div class="card card-default">
+                    <div class="card-body">
+                        <div class="form-group form-inline">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="AwardingDateUtc" />
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="text" id="AwardingDateUtc" value="@Model.AwardingDateUtc" asp-for="AwardingDateUtc" />
+                                <div><span class="dateError" style="display:none; color: red;" /> Invalid Date : Date slected must be in the future</div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="Points" />
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="text" id="Points" value="@Model.Points" asp-for="Points" />
+                                <span asp-validation-for="Points"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row" @(Model.AvailableStores.SelectionIsNotPossible() ? Html.Raw("style=\"display:none\"") : null)>
+                            <div class="col-sm-3">
+                                <nop-label asp-for="StoreId" />
+                            </div>
+                            <div class="col-sm-6">
+                                <nop-select asp-for="StoreId" asp-items="Model.AvailableStores" />
+                                <span asp-validation-for="StoreId"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="CustomerRoleId" />
+                            </div>
+                            <div class="col-sm-6">
+                                <nop-select asp-for="CustomerRoleId" asp-items="Model.AvailableCustomerRoles" />
+                                <span asp-validation-for="CustomerRoleId"></span>
+                            </div>
+                        </div>
+                        @(await Html.LocalizedEditorAsync<RewardPointsOnDateModel, LocalizedModel>("settings-on-date-localized",
+                            @<div>
+                                <div class="form-group row">
+                                    <div class="col-sm-3">
+                                        <nop-label asp-for="@Model.Locales[item].Message" />
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <nop-textarea asp-for="@Model.Locales[item].Message"></nop-textarea>
+                                        <span asp-validation-for="@Model.Locales[item].Message"></span>
+                                    </div>
+                                </div>
+                                @Html.HiddenFor(model => model.Locales[item].LanguageId)
+                            </div>
+                            ,
+                            @<div>
+                                <div class="form-group row">
+                                    <div class="col-sm-3">
+                                        <nop-label asp-for="Message" />
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <nop-textarea asp-for="Message" />
+                                        <span asp-validation-for="Message"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    $(document).ready(function () {
+        $("#AwardingDateUtc").kendoDateTimePicker({
+            format: "@kendoToStringFormat"
+        });
+    });
+
+    $(document).ready(function () {
+        $("#Points").kendoNumericTextBox({
+            format: "n0",
+            min: 0
+        });
+    });
+</script>

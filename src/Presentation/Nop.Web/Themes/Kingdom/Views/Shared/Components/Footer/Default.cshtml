@@ -1,0 +1,225 @@
+﻿@model FooterModel
+
+
+@using Nop.Core.Domain.Tax
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Localization
+
+@inject IWorkContext workContext
+@inject ILocalizationService localizationService
+@inject IPictureService pictureService
+@inject ISettingService settingService
+@inject IStoreContext storeContext
+@inject IWidgetPluginManager widgetPluginManager
+
+@{
+    var language = await workContext.GetWorkingLanguageAsync();
+    var store = await storeContext.GetCurrentStoreAsync();
+    var storeName = await localizationService.GetLocalizedAsync(store, s => s.Name);
+
+    var columns = 1;
+    var hideDesignedByNopStation = false;
+    var showSupportedCards = false;
+    var supportedCardsImageUrl = "";
+    var showLogo = false;
+    var logoImageUrl = "";
+    var contactUsText = "";
+
+    if (await widgetPluginManager.IsPluginActiveAsync("NopStation.Plugin.Theme.Kingdom"))
+    {
+        if (await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.HideDesignedByNopStationAtFooter", storeId: store.Id, loadSharedValueIfNotFound: true))
+        {
+            hideDesignedByNopStation = true;
+            columns++;
+        }
+        if (await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.ShowSupportedCardsAtFooter", storeId: store.Id, loadSharedValueIfNotFound: true))
+        {
+            showSupportedCards = true;
+            columns++;
+
+            var pictureId = await settingService.GetSettingByKeyAsync<int>("KingdomSettings.FooterSupportedCardsPictureId", storeId: store.Id, loadSharedValueIfNotFound: true);
+            supportedCardsImageUrl = await pictureService.GetPictureUrlAsync(pictureId);
+        }
+        if (await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.ShowLogoAtFooter", storeId: store.Id, loadSharedValueIfNotFound: true))
+        {
+            showLogo = true;
+            var pictureId = await settingService.GetSettingByKeyAsync<int>("KingdomSettings.FooterLogoPictureId", storeId: store.Id, loadSharedValueIfNotFound: true);
+            logoImageUrl = await pictureService.GetPictureUrlAsync(pictureId);
+        }
+
+        var contactUsTextSetting = await settingService.GetSettingAsync("KingdomSettings.FooterContactUsText", storeId: store.Id, loadSharedValueIfNotFound: true);
+        if (contactUsTextSetting != null)
+            contactUsText = await localizationService.GetLocalizedAsync(contactUsTextSetting, x => x.Value, language.Id);
+    }
+
+    if (!Model.HidePoweredByNopCommerce)
+        columns++;
+}
+
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "footer_before", additionalData = Model })
+
+<div class="footer">
+    <div class="footer-upper">
+        <div class="footer-block follow-us">
+            <div class="social">
+                @if (showLogo)
+                {
+                    <img src="@logoImageUrl" alt="@T("NopStation.Theme.Kingdom.FooterLogo.AlterText", storeName)" title="@T("NopStation.Theme.Kingdom.FooterLogo.Title", storeName)" class="footer-logo" />
+                }
+                @await Component.InvokeAsync(typeof(SocialButtonsViewComponent))
+            </div>
+            @await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))
+        </div>
+
+        @if (!string.IsNullOrEmpty(contactUsText))
+        {
+            <div class="footer-block contact-us">
+                <div class="title">
+                    <strong>@T("NopStation.Theme.Kingdom.Footer.ContactUs")</strong>
+                </div>
+
+                <div class="contact">
+                    @Html.Raw(contactUsText)
+                </div>
+            </div>
+        }
+
+
+
+        @await Component.InvokeAsync(typeof(FooterMenuViewComponent))
+
+    </div>
+    <div class="footer-lower">
+        <div class="container footer-lower-container">
+            <div class="footer-lower-contents">
+                @if (!Model.HidePoweredByNopCommerce)
+                {
+                    <div class="footer-info">
+                        <div class="footer-powered-by">
+                            @*Would you like to remove the "Powered by nopCommerce" link in the bottom of the footer?
+                        Please find more info at https://www.nopcommerce.com/nopcommerce-copyright-removal-key*@
+                            Powered by <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+                        </div>
+                    </div>
+                }
+
+                @if (!hideDesignedByNopStation)
+                {
+                    <div class="footer-info">
+                        <div class="footer-powered-by">
+                            Designed By  <img alt="Designed by nopStation" title="Designed by nopStation" src="/Themes/Kingdom/Content/images/designed_by_nopStation.png" width="89" height="17" />
+                        </div>
+                    </div>
+                }
+                @if (showSupportedCards == true)
+                {
+                    <div class="footer-cards">
+                        <div class="footer-info">
+                            <img src="@supportedCardsImageUrl" alt="@T("NopStation.Theme.Kingdom.FooterSupportedCards.AlterText", storeName)" title="@T("NopStation.Theme.Kingdom.FooterSupportedCards.Title", storeName)" />
+                        </div>
+                    </div>
+                }
+
+                <div class="footer-copyrights">
+                    <div class="footer-info">
+                        <span class="footer-disclaimer">@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+                        @if (Model.DisplayTaxShippingInfoFooter)
+                        {
+                            var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                            <span class="footer-tax-shipping">
+                                @T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                            </span>
+                        }
+                    </div>
+                </div>
+
+            </div>
+            @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+    </div>
+
+    <button id="go-to-top" class="icon icon-up-arrow"></button>
+
+    <script asp-location="Footer">
+        $(document).ready(function () {
+            var e = window, a = 'inner';
+            if (!('innerWidth' in window)) { a = 'client'; e = document.documentElement || document.body; }
+            var viewportWidth = e[a + 'Width'];
+
+            if (viewportWidth < 769) {
+                $('.footer-block').children('.list, .contact').hide();
+            }
+
+            $('.footer-block .title').on('click', function () {
+                var e = window, a = 'inner';
+                if (!('innerWidth' in window)) { a = 'client'; e = document.documentElement || document.body; }
+                var result = { width: e[a + 'Width'] };
+                if (result.width < 769) {
+                    $(this).siblings('.list, .contact').slideToggle('fast');
+                    $(this).toggleClass('ui-state-active');
+                }
+            });
+
+            $(window).on('resize', function () {
+                var w = $(this).width();
+                if (w >= 769) {
+                    $('.footer-block').children('.list, .contact').show();
+                    $('.footer-block > .title').removeClass('ui-state-active');
+                } else {
+                    $('.footer-block').children('.list, .contact').hide();
+                    $('.footer-block > .title').removeClass('ui-state-active');
+                }
+            });
+        });
+    </script>
+    <script asp-location="Footer">
+        $(document).ready(function () {
+            $('.side-2 .block .title').on('click', function () {
+                var e = window, a = 'inner';
+                if (!('innerWidth' in window)) {
+                    a = 'client';
+                    e = document.documentElement || document.body;
+                }
+                var result = { width: e[a + 'Width'], height: e[a + 'Height'] };
+                if (result.width < 1001) {
+                    $(this).siblings('.listbox').slideToggle('slow');
+                }
+            });
+        });
+    </script>
+
+
+    <script asp-location="Footer">
+        function qtyBoxUpdate(el) {
+            var dataId = $(el).data("id");
+            var quantityInput = $(el).siblings(".product-box-input-el");
+            var currentValue = parseInt(quantityInput.val());
+
+            if ($(el).hasClass("increament")) {
+                currentValue = currentValue + 1;
+            } else {
+                if (currentValue > 0) {
+                    currentValue = currentValue - 1;
+                }
+            }
+
+            quantityInput.val(currentValue);
+
+            AdvanceCart.changeQuantityInButtonUrl(quantityInput);
+        }
+    </script>
+</div>
+<style asp-location="Footer">
+    @@media (min-width: 769px) {
+        .footer .footer-upper .footer-block .toggle-state-icon
+    {
+        display: none;
+    }
+
+    }
+    .footer-navigation .footer-menu__title .ui-accordion-header-icon { display:none; }
+    @@media (max-width: 768px) {
+        .footer .footer-upper .footer-block > .title.ui-state-active { background-color: var(--grey-light, #f2f2f2); }
+    }
+</style>

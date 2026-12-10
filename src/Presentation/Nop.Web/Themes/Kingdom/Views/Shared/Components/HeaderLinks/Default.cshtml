@@ -1,0 +1,180 @@
+﻿@model HeaderLinksModel
+@using Nop.Core
+@using Microsoft.Extensions.Primitives
+@using Nop.Core.Domain.Customers
+@using Nop.Services.Configuration
+@using Nop.Web.Models.Common
+@using Nop.Services.Cms
+
+@inject IWidgetPluginManager widgetPluginManager
+@inject Nop.Core.IWebHelper webHelper
+@inject CustomerSettings customerSettings
+@inject ISettingService settingsService
+@inject IStoreContext storeContext
+@inject ISettingService settingService
+
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var registerUrl = Url.RouteUrl(NopRouteNames.Standard.REGISTER, new { returnUrl = this.Context.Request.Query["returnUrl"] }, webHelper.GetCurrentRequestProtocol());
+
+    var enableLoginBox = false;
+    var phoneNumber = "";
+
+    if (await widgetPluginManager.IsPluginActiveAsync("NopStation.Plugin.Theme.Kingdom"))
+    {
+        if (await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.EnableLoginBoxAtHeader", storeId: store.Id, loadSharedValueIfNotFound: true))
+            enableLoginBox = true;
+
+        phoneNumber = await settingService.GetSettingByKeyAsync<string>("KingdomSettings.PhoneNumber", storeId: store.Id, loadSharedValueIfNotFound: true);
+    }
+}
+
+<div class="header-links">
+    <ul>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderLinksBefore, additionalData = Model })
+
+        @if (!string.IsNullOrEmpty(phoneNumber))
+        {
+            <li>
+                <a class="help-link" href="tel:@phoneNumber">@phoneNumber</a>
+            </li>
+        }
+
+        @if (Model.AllowPrivateMessages)
+        {
+            <li>
+                <a href="@Url.RouteUrl(NopRouteNames.Standard.PRIVATE_MESSAGES, new { tab="" })" class="ico-inbox">
+                    <span class="inbox-label">@T("PrivateMessages.Inbox")</span>
+                    <span class="inbox-unread">@Model.UnreadPrivateMessages</span>
+                </a>
+            </li>
+        }
+        @if (Model.WishlistEnabled)
+        {
+            <li>
+                <a href="@Url.RouteUrl(NopRouteNames.General.WISHLIST)" class="ico-wishlist">
+                    <span class="wishlist-label">@T("Wishlist")</span>
+                    <span class="wishlist-qty">@T("Wishlist.HeaderQuantity", Model.WishlistItems)</span>
+                </a>
+            </li>
+        }
+        <li class="dropdown user-account @(Model.IsAuthenticated ? " is-loggedin" : "not-loggedin" )">
+            @if (Model.IsAuthenticated)
+            {
+                <a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)">@Model.CustomerName</a>
+            }
+            else
+            {
+                var returnUrl = Context.Request.Query.TryGetValue("returnUrl", out var url) && !StringValues.IsNullOrEmpty(url)
+                ? url.ToString()
+                : webHelper.GetRawUrl(Context.Request);
+                <a href="@Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl })">@T("NopStation.Theme.Kingdom.UserAccount")</a>
+            }
+
+            <ul class="dropdown-list @(Model.IsAuthenticated ? " " : " login-form-popup")">
+                @if (Model.IsAuthenticated)
+                {
+                    <li><a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)" class="ico-account">@T("Account.MyAccount")</a></li>
+                    <li><a href="@Url.RouteUrl(NopRouteNames.Standard.LOGOUT)" class="ico-logout">@T("Account.Logout")</a></li>
+                }
+                else if (enableLoginBox)
+                {
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "header_links_middle", additionalData = Model })
+                }
+                else
+                {
+                    var returnUrl = Context.Request.Query.TryGetValue("returnUrl", out var url) && !StringValues.IsNullOrEmpty(url)
+                    ? url.ToString()
+                    : webHelper.GetRawUrl(Context.Request);
+                    
+                    @if (Model.RegistrationType != UserRegistrationType.Disabled)
+                    {
+                        <li><a href="@Url.RouteUrl(NopRouteNames.Standard.REGISTER, new { returnUrl })" class="ico-register">@T("Account.Register")</a></li>
+                    }
+                    <li><a href="@Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl })" class="ico-login">@T("Account.Login")</a></li>
+                }
+            </ul>
+        </li>
+
+        @if (Model.ShoppingCartEnabled)
+        {
+            <li id="topcartlink">
+                <a href="@Url.RouteUrl(NopRouteNames.General.CART)" class="ico-cart">
+                    <span class="cart-label">@T("ShoppingCart")</span>
+
+                    <span class="cart-ammount"></span>
+                    <span class="cart-qty">@T("ShoppingCart.HeaderQuantity", Model.ShoppingCartItems)</span>
+                </a>
+            </li>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderLinksAfter, additionalData = Model })
+    </ul>
+    @if (Model.AllowPrivateMessages && !string.IsNullOrEmpty(Model.AlertMessage))
+    {
+        //new private message notification
+        <script asp-location="Footer">
+            $(document).ready(function () {
+                displayPopupNotification('@Html.Raw(JavaScriptEncoder.Default.Encode(Model.AlertMessage))', 'success', false);
+            });
+        </script>
+    }
+    @if (Model.ShoppingCartEnabled)
+    {
+        <script asp-location="Footer">
+            $(document).ready(function () {
+                $('#topcartlink a,.mobile-cart').on('click', function (e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    $('body').addClass('flyout-cart-open');
+                });
+
+                $(document).on('click', '.flyout-cart', function (e) {
+                    e.stopPropagation();
+                    $(this).off("click");
+
+                });
+
+                $(document).on('click', 'body,html, .close-flyout-cart', function () {
+                    $('body').removeClass('flyout-cart-open');
+                });
+
+                $('.cart-ammount').html($(".totals").children("strong").text());
+            });
+        </script>
+    }
+</div>
+
+<div class="mobile-bottom-navigation">
+    @if (Model.IsAuthenticated)
+    {
+        <a class="account customer-pupup-button" href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)">@Model.CustomerName</a>
+        <ul class="customer-popup">
+            <li><a href="@Url.RouteUrl(NopRouteNames.Standard.LOGOUT)" class="ico-logout">@T("Account.Logout")</a></li>
+            <li><a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)" class="ico-account">@T("Account.MyAccount")</a></li>
+        </ul>
+    }
+    else
+    {
+        var returnUrl = Context.Request.Query.TryGetValue("returnUrl", out var url) && !StringValues.IsNullOrEmpty(url)
+            ? url.ToString()
+            : webHelper.GetRawUrl(Context.Request);
+        <a class="account" href="@Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl = returnUrl })">@T("Account.Login")</a>
+    }
+
+    @if (Model.WishlistEnabled)
+    {
+        <a href="@Url.RouteUrl(NopRouteNames.General.WISHLIST)" class="wishlist">
+            <span class="wishlist-label">@T("Wishlist")</span>
+        </a>
+    }
+
+    <a class="mobile-search-button" href="#">@T("Search.Button")</a>
+
+    <a href="@Url.RouteUrl(NopRouteNames.General.CART)" class="mobile-cart">
+        <span class="cart-label">@T("NopStation.Theme.Kingdom.Mobile.ShoppingCart")</span>
+
+        <span class="cart-ammount"></span>
+        <span class="cart-qty">@T("ShoppingCart.HeaderQuantity", Model.ShoppingCartItems)</span>
+    </a>
+</div>
+

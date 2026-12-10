@@ -1,0 +1,1184 @@
+﻿@model Nop.Web.Models.Catalog.ProductDetailsModel
+
+@using System.Globalization
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Helpers
+@using System.Linq;
+
+@inject CatalogSettings catalogSettings
+@inject IUserAgentHelper userAgentHelper
+
+@using Nop.Plugin.Apollo.Core.Services
+@using Nop.Plugin.Apollo.Core.Domain
+
+@inject IApolloCoreService apolloCoreService
+@inject IProductAvailabilityService productAvailabilityService
+@inject IProductOrderMappingService productOrderMappingService
+
+@{
+    List<string> disableStartDate = new List<string>();
+    string startDate = string.Empty;
+    string endDate = string.Empty;
+    string currentKendoCulture = string.Empty;
+    int mainProductId = 0;
+    int optionProductId = 0;
+
+    if (await apolloCoreService.IsAppointmentAsync(Model.Id) ||
+        await apolloCoreService.IsAppointmentEventAsync(Model.Id) ||
+        await apolloCoreService.IsOptionBookingAsync(Model.Id) ||
+        await apolloCoreService.IsRentalAsync(Model.Id) ||
+        await apolloCoreService.IsGeneralEventAsync(Model.Id))
+    {
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/appointmentform.css");
+        if (await apolloCoreService.IsStoreTheme("Emporium"))
+            NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/appointmentform-emporium.css");
+        else if (await apolloCoreService.IsStoreTheme("Prisma"))
+            NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/appointmentform-prisma.css");
+        else if (await apolloCoreService.IsStoreTheme("Kingdom"))
+            NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/appointmentform-kingdom.css");
+
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/kendo.bootstrap-v4.min.css");
+        NopHtml.AppendScriptParts(ResourceLocation.Head, "~/lib_npm/jquery/jquery.min.js");
+
+        var kendoVersion = "2020.1.406";
+        currentKendoCulture = (await EngineContext.Current.Resolve<IWorkContext>().GetWorkingLanguageAsync()).LanguageCulture;
+        NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.rtl.min.css");
+        NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.default.min.css");
+        NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.common.min.css");
+
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/cultures/kendo.culture.{currentKendoCulture}.min.js");
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/messages/kendo.messages.{currentKendoCulture}.min.js");
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/kendo.ui.core.min.js");
+
+        if (await apolloCoreService.IsAppointmentAsync(Model.Id) || 
+            await apolloCoreService.IsGeneralEventAsync(Model.Id))
+        {
+            List<string> rentalEndDate = new List<string>();
+            var notAvailable = productAvailabilityService.GetAllAccommodationAvailabilities(Model.Id, null, ProductAvailabilityStatus.Closed);
+            foreach (var o in notAvailable)
+            {
+                for (DateTime appointmentDate = Convert.ToDateTime(o.RelatedDate); appointmentDate <= Convert.ToDateTime(o.EndDate); appointmentDate = appointmentDate.AddDays(1))
+                {
+                    disableStartDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+                    rentalEndDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+                }
+            }
+
+            startDate = string.Join(",", disableStartDate.ToArray());
+            endDate = string.Join(",", rentalEndDate.ToArray());
+        }
+        else if (await apolloCoreService.IsOptionBookingAsync(Model.Id))
+        {
+            List<string> rentalEndDate = new List<string>();
+            var notAvailable = productAvailabilityService.GetAllAccommodationAvailabilities(Model.Id, null, ProductAvailabilityStatus.Closed);
+            foreach (var o in notAvailable)
+            {
+                for (DateTime appointmentDate = Convert.ToDateTime(o.RelatedDate); appointmentDate <= Convert.ToDateTime(o.EndDate); appointmentDate = appointmentDate.AddDays(1))
+                {
+                    disableStartDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+                    rentalEndDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+                }
+            }
+
+            startDate = string.Join(",", disableStartDate.ToArray());
+            endDate = string.Join(",", rentalEndDate.ToArray());
+
+            mainProductId = Model.Id;
+            optionProductId = await apolloCoreService.GetApolloGetOptionBookingProductAsync(Model.Id);
+        }
+        else if (await apolloCoreService.IsAppointmentEventAsync(Model.Id))
+        {
+            List<string> rentalEndDate = new List<string>();
+            var notAvailable = productAvailabilityService.GetAllFutureAppointmentClosedDates(Model.Id);
+            foreach (var o in notAvailable)
+            {
+                for (DateTime appointmentDate = Convert.ToDateTime(o.RelatedDate); appointmentDate <= Convert.ToDateTime(o.EndDate); appointmentDate = appointmentDate.AddDays(1))
+                {
+                    disableStartDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+                    rentalEndDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+                }
+            }
+
+            startDate = string.Join(",", disableStartDate.ToArray());
+            endDate = string.Join(",", rentalEndDate.ToArray());
+        }
+        else if (!await apolloCoreService.IsAppointmentAsync(Model.Id))
+        {
+            List<string> rentalEndDate = new List<string>();
+            var notAvailable = productAvailabilityService.GetAllAccommodationAvailabilities(Model.Id, null, ProductAvailabilityStatus.Closed);
+            foreach (var o in notAvailable)
+            {
+                for (DateTime appointmentDate = Convert.ToDateTime(o.RelatedDate); appointmentDate <= Convert.ToDateTime(o.EndDate); appointmentDate = appointmentDate.AddDays(1))
+                {
+                    disableStartDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+                    rentalEndDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+                }
+            }
+
+            startDate = string.Join(",", disableStartDate.ToArray());
+            endDate = string.Join(",", rentalEndDate.ToArray());
+        }
+        else if (await apolloCoreService.IsRentalAsync(Model.Id))
+        {
+            List<string> appointmentEndDate = new List<string>();
+            var notAvailable = productAvailabilityService.GetAllAccommodationAvailabilities(Model.Id, null, ProductAvailabilityStatus.Closed);
+            foreach (var o in notAvailable)
+            {
+                for (DateTime rentalDate = Convert.ToDateTime(o.RelatedDate); rentalDate < Convert.ToDateTime(o.EndDate); rentalDate = rentalDate.AddDays(1))
+                {
+                    disableStartDate.Add(Convert.ToDateTime(rentalDate).ToString("yyyy-MM-dd"));
+                    appointmentEndDate.Add(Convert.ToDateTime(rentalDate).ToString("yyyy-MM-dd"));
+                }
+            }
+
+            startDate = string.Join(",", disableStartDate.ToArray());
+            endDate = string.Join(",", appointmentEndDate.ToArray());
+        }
+    }
+
+    var productId = Model.Id;
+}
+
+@if (await apolloCoreService.IsAppointmentAsync(Model.Id) || 
+     await apolloCoreService.IsAppointmentEventAsync(Model.Id))
+{
+
+    string datePickerFormat = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+    var isMobileDevice = userAgentHelper.IsMobileDevice();
+    var dateControlChangeHandlerFuncName1 = $"on_appointment_datepicker1_select_{Model.Id}";
+    var dateControlChangeHandlerFuncName2 = $"on_appointment_datepicker2_select_{Model.Id}";
+
+    <div class="attributes">
+        @{
+            var startDate1ControlId = $"appointment_date1_{Model.Id}";
+            var time1ControlId = $"appointment_time1_{Model.Id}";
+            var price1ControlId = $"appointment_price1_{Model.Id}";
+
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Plugin.Apollo.Core.ProductSelectStartDate"):
+                    </label>
+                </div>
+                <div class="attribute-data">
+
+                    <input id="@(startDate1ControlId)" name="@(startDate1ControlId)" type="text" />
+                    <input id="@(time1ControlId)" name="@(time1ControlId)" type="text" style="display:none" />
+                    <input id="@(price1ControlId)" name="@(price1ControlId)" type="text" style="display:none" />
+
+                    <div id="time1Select_@Model.Id" class="appointmentTimeSelect">
+                        <div class="attribute-label">
+                            <label class="text-prompt">
+                                @T("Plugin.Apollo.Core.ProductSelectTime"):
+                            </label>
+                        </div>
+                        <div id="select-period1_@Model.Id" class="appointmentSelectPeriod"></div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function () {
+                            function compareDates(date, dates) {
+                                for (var i = 0; i < dates.length; i++) {
+                                    if (dates[i].getDate() == date.getDate() &&
+                                        dates[i].getMonth() == date.getMonth() &&
+                                        dates[i].getYear() == date.getYear()) {
+                                        return true
+                                    }
+                                }
+                            }
+
+                            var startDate = '@(startDate)';
+                            var arr = startDate.split(',');
+                            var dates = [];
+                            var lastDate = new Date(1, 1, 2000);
+                            for (var i = 0; i < arr.length; i++) {
+                                var sdate = arr[i].split('-');
+                                var d = new Date(sdate[0], sdate[1] - 1, sdate[2]);
+                                if (d && !compareDates(d, dates)) {
+                                    dates.push(d);
+                                } else if (dates.length == 0) {
+                                    dates.push(d);
+                                }
+                            }
+
+                            kendo.culture("@currentKendoCulture");
+
+                            $("#@(startDate1ControlId)").kendoDatePicker({
+                                format: "@datePickerFormat",
+                                dateInput: true,
+                                min: new Date(),
+                                disableDates: dates,
+                                change: @(dateControlChangeHandlerFuncName1),
+                                culture: "@currentKendoCulture"
+                            });
+
+                            document.getElementById("time1Select_@Model.Id").style.visibility = "hidden";
+                        });
+                    </script>
+
+                </div>
+            </div>
+        }
+
+        <script>
+            function @(dateControlChangeHandlerFuncName1)() {
+                @{
+                    //almost the same implementation is used in the \Views\Product\_ProductAttributes.cshtml file
+                    var product1Id = productId;
+                    if (catalogSettings.AjaxProcessAttributeChange)
+                    {
+                        <text>
+                            $.ajax({
+                                cache: false,
+                                url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_Appointment", "CustomShoppingCart",
+                                   new
+                                   {
+                                       productId = product1Id,
+                                       validateAttributeConditions = false,
+                                       loadPicture = false
+                                   }))",
+                                data: $('#product-details-form').serialize(),
+                                type: "POST",
+                                success: function (data, textStatus, jqXHR) {
+                                    if (data.sku) {
+                                        $('#sku-@product1Id').text(data.sku);
+                                    }
+                                    if (data.mpn) {
+                                        $('#mpn-@product1Id').text(data.mpn);
+                                    }
+                                    if (data.gtin) {
+                                        $('#gtin-@product1Id').text(data.gtin);
+                                    }
+                                    if (data.priceStr) {
+                                        $('.price-value-@product1Id').text(data.priceStr);
+                                    }
+                                    if (data.customerEntersPrice) {
+                                        $("#@(price1ControlId)").val(data.customerEntersPrice.toString());
+                                    }
+                                    if (data.appointmentStartDate) {
+                                        var dateTimePicker = $("#@(startDate1ControlId)").data("kendoDatePicker");
+                                        dateTimePicker.value(new Date(data.appointmentStartDate));
+                                    }
+                                    if (data.appointmentEndDate) {
+                                    }
+                                    if (data.appointmentTimeOptions) {
+                                        if (data.appointmentTimeOptions == "clear") {
+                                            document.getElementById("time1Select_@product1Id").style.visibility = "hidden";
+                                            var dateTimePicker = $("#@(startDate1ControlId)").data("kendoDatePicker");
+                                            dateTimePicker.value(new Date("01/01/2000"));
+                                        }
+                                        else {
+                                            document.getElementById("select-period1_@product1Id").innerHTML = data.appointmentTimeOptions;
+                                            document.getElementById("time1Select_@product1Id").style.visibility = "visible";
+                                            $("#select-period1_@product1Id > .btn").click(function () {
+                                                $("#select-period1_@product1Id > .btn").addClass('btn-unselect')
+                                                $("#select-period1_@product1Id > .btn").removeClass('btn-select').css({"background-color": "lightgrey" });
+                                                $(this).removeClass('btn-unselect');
+                                                $(this).addClass('btn-select').css({"background-color": color_@product1Id });
+                                                $("#@(time1ControlId)").val(this.id.toString());
+
+                                                $.ajax({
+                                                    cache: false,
+                                                    url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_Appointment",
+                                                         "CustomShoppingCart", new { productId = product1Id, validateAttributeConditions = false, loadPicture = false }))",
+                                                    data: $('#product-details-form').serialize(),
+                                                    type: "POST",
+                                                    success: function (data, textStatus, jqXHR) {
+                                                        if (data.priceStr) {
+                                                            $('.price-value-@productId').text(data.priceStr);
+                                                        }
+                                                        if (data.customerEntersPrice) {
+                                                            $("#@(price1ControlId)").val(data.customerEntersPrice.toString());
+                                                        }
+                                                        if (data.appointmentTimeOptions == "clear") {
+                                                            document.getElementById("time1Select_@Model.Id").style.visibility = "hidden";
+                                                        }
+                                                        if (data.message) {
+                                                            alert(data.message);
+                                                        }
+                                                    }
+                                                });
+                                            });
+                                        }
+                                    }
+                                    if (data.appointmentColor) {
+                                        color_@product1Id = data.appointmentColor;
+                                    }
+                                    if (data.message) {
+                                        alert(data.message);
+                                    }
+                                }
+                            });
+                        </text>
+                    }
+                }
+            }
+        </script>
+
+    </div>
+}
+@if (await apolloCoreService.IsGeneralEventAsync(Model.Id))
+{
+
+    string datePickerFormat = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+    var isMobileDevice = userAgentHelper.IsMobileDevice();
+    var dateControlChangeHandlerFuncName1 = $"on_appointment_datepicker1_select_{Model.Id}";
+    var dateControlChangeHandlerFuncName2 = $"on_appointment_datepicker2_select_{Model.Id}";
+
+    <div class="attributes">
+        @{
+            var startDate1ControlId = $"appointment_date1_{Model.Id}";
+            var time1ControlId = $"appointment_time1_{Model.Id}";
+            var price1ControlId = $"appointment_price1_{Model.Id}";
+
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Plugin.Apollo.Core.ProductSelectStartDate"):
+                    </label>
+                </div>
+                <div class="attribute-data">
+
+                    <input id="@(startDate1ControlId)" name="@(startDate1ControlId)" type="text" />
+                    <input id="@(time1ControlId)" name="@(time1ControlId)" type="text" style="display:none" />
+                    <input id="@(price1ControlId)" name="@(price1ControlId)" type="text" style="display:none" />
+
+                    <div id="time1Select_@Model.Id" class="appointmentTimeSelect">
+                        <div class="attribute-label">
+                            <label class="text-prompt">
+                                @T("Plugin.Apollo.Core.ProductSelectTime"):
+                            </label>
+                        </div>
+                        <div id="select-period1_@Model.Id" class="appointmentSelectPeriod"></div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function () {
+                            function compareDates(date, dates) {
+                                for (var i = 0; i < dates.length; i++) {
+                                    if (dates[i].getDate() == date.getDate() &&
+                                        dates[i].getMonth() == date.getMonth() &&
+                                        dates[i].getYear() == date.getYear()) {
+                                        return true
+                                    }
+                                }
+                            }
+
+                            var startDate = '@(startDate)';
+                            var arr = startDate.split(',');
+                            var dates = [];
+                            var lastDate = new Date(1, 1, 2000);
+                            for (var i = 0; i < arr.length; i++) {
+                                var sdate = arr[i].split('-');
+                                var d = new Date(sdate[0], sdate[1] - 1, sdate[2]);
+                                if (d && !compareDates(d, dates)) {
+                                    dates.push(d);
+                                } else if (dates.length == 0) {
+                                    dates.push(d);
+                                }
+                            }
+
+                            kendo.culture("@currentKendoCulture");
+
+                            $("#@(startDate1ControlId)").kendoDatePicker({
+                                format: "@datePickerFormat",
+                                dateInput: true,
+                                min: new Date(),
+                                disableDates: dates,
+                                change: @(dateControlChangeHandlerFuncName1),
+                                culture: "@currentKendoCulture"
+                            });
+
+                            document.getElementById("time1Select_@Model.Id").style.visibility = "hidden";
+                        });
+                    </script>
+
+                </div>
+            </div>
+        }
+
+        <script>
+            function @(dateControlChangeHandlerFuncName1)() {
+                @{
+                    //almost the same implementation is used in the \Views\Product\_ProductAttributes.cshtml file
+                    var product1Id = productId;
+                    if (catalogSettings.AjaxProcessAttributeChange)
+                    {
+                        <text>
+                            $.ajax({
+                                cache: false,
+                                url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_GeneralEvent", "CustomShoppingCart",
+                                   new
+                                   {
+                                       productId = product1Id,
+                                       validateAttributeConditions = false,
+                                       loadPicture = false
+                                   }))",
+                                data: $('#product-details-form').serialize(),
+                                type: "POST",
+                                success: function (data, textStatus, jqXHR) {
+                                    if (data.sku) {
+                                        $('#sku-@product1Id').text(data.sku);
+                                    }
+                                    if (data.mpn) {
+                                        $('#mpn-@product1Id').text(data.mpn);
+                                    }
+                                    if (data.gtin) {
+                                        $('#gtin-@product1Id').text(data.gtin);
+                                    }
+                                    if (data.priceStr) {
+                                        $('.price-value-@product1Id').text(data.priceStr);
+                                    }
+                                    if (data.customerEntersPrice) {
+                                        $("#@(price1ControlId)").val(data.customerEntersPrice.toString());
+                                    }
+                                    if (data.appointmentStartDate) {
+                                        var dateTimePicker = $("#@(startDate1ControlId)").data("kendoDatePicker");
+                                        dateTimePicker.value(new Date(data.appointmentStartDate));
+                                    }
+                                    if (data.appointmentEndDate) {
+                                    }
+                                    if (data.appointmentTimeOptions) {
+                                        if (data.appointmentTimeOptions == "clear") {
+                                            document.getElementById("time1Select_@product1Id").style.visibility = "hidden";
+                                            var dateTimePicker = $("#@(startDate1ControlId)").data("kendoDatePicker");
+                                            dateTimePicker.value(new Date("01/01/2000"));
+                                        }
+                                        else {
+                                            document.getElementById("select-period1_@product1Id").innerHTML = data.appointmentTimeOptions;
+                                            document.getElementById("time1Select_@product1Id").style.visibility = "visible";
+                                            $("#select-period1_@product1Id > .btn").click(function () {
+                                                $("#select-period1_@product1Id > .btn").addClass('btn-unselect')
+                                                $("#select-period1_@product1Id > .btn").removeClass('btn-select').css({"background-color": "lightgrey" });
+                                                $(this).removeClass('btn-unselect');
+                                                $(this).addClass('btn-select').css({"background-color": color_@product1Id });
+                                                $("#@(time1ControlId)").val(this.id.toString());
+
+                                                $.ajax({
+                                                    cache: false,
+                                                    url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_GeneralEvent",
+                                                         "CustomShoppingCart", new { productId = product1Id, validateAttributeConditions = false, loadPicture = false }))",
+                                                    data: $('#product-details-form').serialize(),
+                                                    type: "POST",
+                                                    success: function (data, textStatus, jqXHR) {
+                                                        if (data.priceStr) {
+                                                            $('.price-value-@productId').text(data.priceStr);
+                                                        }
+                                                        if (data.customerEntersPrice) {
+                                                            $("#@(price1ControlId)").val(data.customerEntersPrice.toString());
+                                                        }
+                                                        if (data.appointmentTimeOptions == "clear") {
+                                                            document.getElementById("time1Select_@Model.Id").style.visibility = "hidden";
+                                                        }
+                                                        if (data.message) {
+                                                            alert(data.message);
+                                                        }
+                                                    }
+                                                });
+                                            });
+                                        }
+                                    }
+                                    if (data.appointmentColor) {
+                                        color_@product1Id = data.appointmentColor;
+                                    }
+                                    if (data.message) {
+                                        alert(data.message);
+                                    }
+                                }
+                            });
+                        </text>
+                    }
+                }
+            }
+        </script>
+
+    </div>
+}
+else if (await apolloCoreService.IsOptionBookingAsync(Model.Id))
+{
+    var changeHandlerFuncName = $"on_select_change{Model.Id}";
+
+    <div class="product-attribute" style="display:block">
+        <dt id="option_select_label_@productId" style="display:block">
+            <b><label class="text-prompt">@T("Plugin.Apollo.Core.SelectOneWayOrReturn")</label></b>
+            <span class="required">*</span>
+        </dt>
+        <dd id="option_select_input_@productId" style="display:block">
+            <select data-attr="10000" name="option_select_@productId" id="option_select_@productId" class="valid" aria-invalid="false" onchange="@(changeHandlerFuncName)()">
+                <option data-attr-value="10000" selected="" value="10000">@T("Plugin.Apollo.Core.OneWay")</option>
+                <option data-attr-value="10001" value="10001">@T("Plugin.Apollo.Core.Return")</option>
+            </select>
+        </dd>
+    </div>
+
+    <style>
+
+        select {
+            min-width: 50px;
+            height: 45px;
+            padding: 6px;
+        }
+        input, textarea, select, button {
+            font-size: 24px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #777;
+        }
+
+        .k-input[type=text], .k-input[type=number], .k-multiselect .k-input, .k-picker-wrap .k-input, .k-textbox, .k-textbox>input {
+            font-size: 150%;
+        }
+
+        .k-datepicker, .k-timepicker {
+            width: 15em;
+        }
+
+    </style>
+
+    <script>
+        function @(changeHandlerFuncName)() {
+            var selectedSource = document.getElementById("option_select_@productId").value;
+            if (selectedSource == "10000") {
+                document.getElementById("returnSelect_@productId").style.visibility = "hidden";
+                document.getElementById("time2Select_@optionProductId").style.visibility = "hidden";
+                document.getElementById("returnSelect_@productId").style.height = '0px';
+            }
+            else if (selectedSource == "10001") {
+                document.getElementById("returnSelect_@productId").style.visibility = "visible";
+                document.getElementById("time2Select_@optionProductId").style.visibility = "visible";
+                document.getElementById("returnSelect_@productId").style.height = '230px';
+            }
+        }
+
+    </script>
+
+    string datePickerFormat = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+    var isMobileDevice = userAgentHelper.IsMobileDevice();
+    var dateControlChangeHandlerFuncName1 = $"on_appointment_datepicker1_select_{Model.Id}";
+    var dateControlChangeHandlerFuncName2 = $"on_appointment_datepicker2_select_{Model.Id}";
+
+    <div class="attributes">
+        @{
+            var startDate1ControlId = $"appointment_date1_{Model.Id}";
+            var time1ControlId = $"appointment_time1_{Model.Id}";
+            var price1ControlId = $"appointment_price1_{Model.Id}";
+
+            <div class="variant-name">@T("Plugin.Apollo.Core.ProductOptionBooking")</div>
+
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Plugin.Apollo.Core.ProductSelectStartDate"):
+                    </label>
+                </div>
+                <div class="attribute-data">
+
+                    <input id="@(startDate1ControlId)" name="@(startDate1ControlId)" type="text" />
+                    <input id="@(time1ControlId)" name="@(time1ControlId)" type="text" style="display:none" />
+                    <input id="@(price1ControlId)" name="@(price1ControlId)" type="text" style="display:none" />
+
+                    <div id="time1Select_@Model.Id" class="appointmentTimeSelect">
+                        <div class="attribute-label">
+                            <label class="text-prompt">
+                                @T("Plugin.Apollo.Core.ProductSelectTime"):
+                            </label>
+                        </div>
+                        <div id="select-period1_@Model.Id" class="appointmentSelectPeriod"></div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function () {
+                            function compareDates(date, dates) {
+                                for (var i = 0; i < dates.length; i++) {
+                                    if (dates[i].getDate() == date.getDate() &&
+                                        dates[i].getMonth() == date.getMonth() &&
+                                        dates[i].getYear() == date.getYear()) {
+                                        return true
+                                    }
+                                }
+                            }
+
+                            var startDate = '@(startDate)';
+                            var arr = startDate.split(',');
+                            var dates = [];
+                            var lastDate = new Date(1, 1, 2000);
+                            for (var i = 0; i < arr.length; i++) {
+                                var sdate = arr[i].split('-');
+                                var d = new Date(sdate[0], sdate[1] - 1, sdate[2]);
+                                if (d && !compareDates(d, dates)) {
+                                    dates.push(d);
+                                } else if (dates.length == 0) {
+                                    dates.push(d);
+                                }
+                            }
+
+                            kendo.culture("@currentKendoCulture");
+
+                            $("#@(startDate1ControlId)").kendoDatePicker({
+                                format: "@datePickerFormat",
+                                dateInput: true,
+                                min: new Date(),
+                                disableDates: dates,
+                                change: @(dateControlChangeHandlerFuncName1),
+                                culture: "@currentKendoCulture"
+                            });
+
+                            document.getElementById("time1Select_@Model.Id").style.visibility = "hidden";
+                        });
+                    </script>
+
+                </div>
+            </div>
+        }
+
+        <script>
+            function @(dateControlChangeHandlerFuncName1)() {
+                @{
+                    //almost the same implementation is used in the \Views\Product\_ProductAttributes.cshtml file
+                    var product1Id = productId;
+                    if (catalogSettings.AjaxProcessAttributeChange)
+                    {
+                        <text>
+                            $.ajax({
+                                cache: false,
+                                url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_OptionBooking", "CustomShoppingCart",
+                                   new
+                                   {
+                                       productId = product1Id,
+                                       validateAttributeConditions = false,
+                                       loadPicture = false
+                                   }))",
+                                data: $('#product-details-form').serialize(),
+                                type: "POST",
+                                success: function (data, textStatus, jqXHR) {
+                                    if (data.sku) {
+                                        $('#sku-@product1Id').text(data.sku);
+                                    }
+                                    if (data.mpn) {
+                                        $('#mpn-@product1Id').text(data.mpn);
+                                    }
+                                    if (data.gtin) {
+                                        $('#gtin-@product1Id').text(data.gtin);
+                                    }
+                                    if (data.priceStr) {
+                                        $('.price-value-@product1Id').text(data.priceStr);
+                                    }
+                                    if (data.customerEntersPrice) {
+                                        $("#@(price1ControlId)").val(data.customerEntersPrice.toString());
+                                    }
+                                    if (data.appointmentStartDate) {
+                                        var dateTimePicker = $("#@(startDate1ControlId)").data("kendoDatePicker");
+                                        dateTimePicker.value(new Date(data.appointmentStartDate));
+                                    }
+                                    if (data.appointmentEndDate) {
+                                    }
+                                    if (data.appointmentTimeOptions) {
+                                        if (data.appointmentTimeOptions == "clear") {
+                                            document.getElementById("time1Select_@product1Id").style.visibility = "hidden";
+                                            var dateTimePicker = $("#@(startDate1ControlId)").data("kendoDatePicker");
+                                            dateTimePicker.value(new Date("01/01/2000"));
+                                        }
+                                        else {
+                                            document.getElementById("select-period1_@product1Id").innerHTML = data.appointmentTimeOptions;
+                                            document.getElementById("time1Select_@product1Id").style.visibility = "visible";
+                                            $("#select-period1_@product1Id > .btn").click(function () {
+                                            $("#select-period1_@product1Id > .btn").addClass('btn-unselect')
+                                            $("#select-period1_@product1Id > .btn").removeClass('btn-select').css({"background-color" : "lightgrey" });
+                                            $(this).removeClass('btn-unselect');
+                                            $(this).addClass('btn-select').css({"background-color": color_@product1Id });
+                                            $("#@(time1ControlId)").val(this.id.toString());
+
+                                            $.ajax({
+                                                cache: false,
+                                                url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_OptionBooking", "CustomShoppingCart", 
+                                                    new { 
+                                                         productId = product1Id, 
+                                                         validateAttributeConditions = false, 
+                                                         loadPicture = false 
+                                                     }))",
+                                                data: $('#product-details-form').serialize(),
+                                                type: "POST",
+                                                success: function (data, textStatus, jqXHR) {
+                                                    if (data.priceStr) {
+                                                        $('.price-value-@productId').text(data.priceStr);
+                                                    }
+                                                    if (data.customerEntersPrice) {
+                                                        $("#@(price1ControlId)").val(data.customerEntersPrice.toString());
+                                                    }
+                                                    if (data.appointmentTimeOptions == "clear") {
+                                                        document.getElementById("time1Select_@Model.Id").style.visibility = "hidden";
+                                                    }
+                                                    if (data.message) {
+                                                        alert(data.message);
+                                                    }
+                                                    }
+                                                });
+                                            });
+                                        }
+                                    }
+                                    if (data.appointmentColor) {
+                                        color_@product1Id = data.appointmentColor;
+                                    }
+                                    if (data.message) {
+                                        alert(data.message);
+                                    }
+                                }
+                            });
+                        </text>
+                    }
+                }
+            }
+        </script>
+
+        <script>
+            $(document).ready(function () {
+                document.getElementById("returnSelect_@productId").style.visibility = "hidden";
+                document.getElementById("returnSelect_@productId").style.height = '0px';
+            });
+        </script>
+
+    </div>
+
+    <div class="attributes" id="returnSelect_@productId">
+        @{
+            var startDate2ControlId = $"appointment_date2_{optionProductId}";
+            var time2ControlId = $"appointment_time2_{optionProductId}";
+            var price2ControlId = $"appointment_price2_{optionProductId}";
+
+            <div class="variant-name">@T("Plugin.Apollo.Core.ReturnServiceBooking")</div>
+
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Plugin.Apollo.Core.ProductSelectStartDate"):
+                    </label>
+                </div>
+                <div class="attribute-data">
+                    <input id="@(startDate2ControlId)" name="@(startDate2ControlId)" type="text" />
+                    <input id="@(time2ControlId)" name="@(time2ControlId)" type="text" style="display:none" />
+                    <input id="@(price2ControlId)" name="@(price2ControlId)" type="text" style="display:none" />
+                    <div id="time2Select_@optionProductId" class="appointmentTimeSelect">
+                        <div class="attribute-label">
+                            <label class="text-prompt">
+                                @T("Plugin.Apollo.Core.ProductSelectTime"):
+                            </label>
+                        </div>
+                        <div id="select-period2_@optionProductId" class="appointmentSelectPeriod"></div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function () {
+                            function compareDates(date, dates) {
+                                for (var i = 0; i < dates.length; i++) {
+                                    if (dates[i].getDate() == date.getDate() &&
+                                        dates[i].getMonth() == date.getMonth() &&
+                                        dates[i].getYear() == date.getYear()) {
+                                        return true
+                                    }
+                                }
+                            }
+
+                            var startDate = '@(startDate)';
+                            var arr = startDate.split(',');
+                            var dates = [];
+                            var lastDate = new Date(1, 1, 2000);
+                            for (var i = 0; i < arr.length; i++) {
+                                var sdate = arr[i].split('-');
+                                var d = new Date(sdate[0], sdate[1] - 1, sdate[2]);
+                                if (d && !compareDates(d, dates)) {
+                                    dates.push(d);
+                                } else if (dates.length == 0) {
+                                    dates.push(d);
+                                }
+                            }
+
+                            kendo.culture("@currentKendoCulture");
+
+                            $("#@(startDate2ControlId)").kendoDatePicker({
+                                format: "@datePickerFormat",
+                                dateInput: true,
+                                min: new Date(),
+                                disableDates: dates,
+                                change: @(dateControlChangeHandlerFuncName2),
+                                culture: "@currentKendoCulture"
+                            });
+
+                            document.getElementById("time2Select_@optionProductId").style.visibility = "hidden";
+                        });
+                    </script>
+
+                </div>
+            </div>
+        }
+
+        <script>
+            function @(dateControlChangeHandlerFuncName2)() {
+                @{
+                    //almost the same implementation is used in the \Views\Product\_ProductAttributes.cshtml file
+                    var product2Id = optionProductId;
+                    if (catalogSettings.AjaxProcessAttributeChange)
+                    {
+                        <text>
+                            $.ajax({
+                                cache: false,
+                                url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_OptionBooking2", "CustomShoppingCart",
+                                   new
+                                   {
+                                       productId = productId,
+                                       optionProductId = optionProductId,
+                                       validateAttributeConditions = false,
+                                       loadPicture = false
+                                   }))",
+                                data: $('#product-details-form').serialize(),
+                                type: "POST",
+                                success: function (data, textStatus, jqXHR) {
+                                if (data.sku) {
+                                    $('#sku-@product2Id').text(data.sku);
+                                }
+                                if (data.mpn) {
+                                    $('#mpn-@product2Id').text(data.mpn);
+                                }
+                                if (data.gtin) {
+                                    $('#gtin-@product2Id').text(data.gtin);
+                                }
+                                if (data.priceStr) {
+                                    $('.price-value-@product2Id').text(data.priceStr);
+                                }
+                                if (data.customerEntersPrice) {
+                                    $("#@(price2ControlId)").val(data.customerEntersPrice.toString());
+                                }
+                                if (data.appointmentStartDate) {
+                                    var dateTimePicker = $("#@(startDate2ControlId)").data("kendoDatePicker");
+                                    dateTimePicker.value(new Date(data.appointmentStartDate));
+                                }
+                                if (data.appointmentEndDate) {
+                                }
+                                if (data.appointmentTimeOptions) {
+                                    if (data.appointmentTimeOptions == "clear") {
+                                        document.getElementById("time2Select_@product2Id").style.visibility = "hidden";
+                                        var dateTimePicker = $("#@(startDate2ControlId)").data("kendoDatePicker");
+                                        dateTimePicker.value(new Date("01/01/2000"));
+                                    }
+                                    else {
+                                        document.getElementById("select-period2_@product2Id").innerHTML = data.appointmentTimeOptions;
+                                        document.getElementById("time2Select_@product2Id").style.visibility = "visible";
+                                        $("#select-period2_@product2Id > .btn").click(function () {
+                                            $("#select-period2_@product2Id > .btn").addClass('btn-unselect')
+                                            $("#select-period2_@product2Id > .btn").removeClass('btn-select').css({"background-color": "lightgrey" });
+                                            $(this).removeClass('btn-unselect');
+                                            $(this).addClass('btn-select').css({"background-color": color_@product2Id });
+                                            $("#@(time2ControlId)").val(this.id.toString());
+
+                                            $.ajax({
+                                                cache: false,
+                                                url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_OptionBooking2", "CustomShoppingCart", 
+                                                    new { 
+                                                        productId = productId,
+                                                        optionProductId = optionProductId,
+                                                        validateAttributeConditions = false, 
+                                                        loadPicture = false 
+                                                    }))",
+                                                data: $('#product-details-form').serialize(),
+                                                type: "POST",
+                                                success: function (data, textStatus, jqXHR) {
+                                                    if (data.priceStr) {
+                                                        $('.price-value-@product2Id').text(data.priceStr);
+                                                    }
+                                                    if (data.customerEntersPrice) {
+                                                        $("#@(price2ControlId)").val(data.customerEntersPrice.toString());
+                                                    }
+                                                    if (data.appointmentTimeOptions == "clear") {
+                                                        document.getElementById("time2Select_@optionProductId").style.visibility = "hidden";
+                                                    }
+                                                    if (data.message) {
+                                                        alert(data.message);
+                                                    }
+                                                }
+                                            });
+                                        });
+                                    }
+                                }
+                                if (data.appointmentColor) {
+                                    color_@product2Id = data.appointmentColor;
+                                }
+                                if (data.message) {
+                                    alert(data.message);
+                                }
+                                }
+                            });
+                        </text>
+                    }
+                }
+            }
+        </script>
+
+    </div>
+
+}
+else if (await apolloCoreService.IsRentalAsync(Model.Id))
+{
+    <div class="attributes">
+        @{
+            var startDateControlId = $"rental_start_date_{Model.Id}";
+            var endDateControlId = $"rental_end_date_{Model.Id}";
+            var dateControlChangeHandlerFuncName = $"on_rental_datepicker_select_{Model.Id}";
+            string datePickerFormat1 = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+            string datePickerFormat2 = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+            var isMobileDevice = userAgentHelper.IsMobileDevice();
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Products.RentalStartDate"):
+                    </label>
+                </div>
+                <div class="attribute-data">
+                    <input id="@(startDateControlId)" name="@(startDateControlId)" type="text"
+                           value="@(Model.RentalStartDate.HasValue ?
+                               Model.RentalStartDate.Value.ToString(datePickerFormat1, CultureInfo.InvariantCulture) : null)" />
+                    <script>
+                        $(document).ready(function () {
+
+                            function compareDates(date, dates) {
+                                for (var i = 0; i < dates.length; i++) {
+                                    if (dates[i].getDate() == date.getDate() &&
+                                        dates[i].getMonth() == date.getMonth() &&
+                                        dates[i].getYear() == date.getYear()) {
+                                        return true
+                                    }
+                                }
+                            }
+
+                            var startDate = '@(startDate)';
+                            var arr = startDate.split(',');
+                            var dates = [];
+                            for (var i = 0; i < arr.length; i++) {
+                                var sdate = arr[i].split('-');
+                                var d = new Date(sdate[0], sdate[1] - 1, sdate[2]);
+                                if (d && !compareDates(d, dates)) {
+                                    dates.push(d);
+                                } else if (dates.length == 0) {
+                                    dates.push(d);
+                                }
+                            }
+
+                            kendo.culture("@currentKendoCulture");
+
+                            $("#@(startDateControlId)").kendoDatePicker({
+                                format: "@datePickerFormat1",
+                                dateInput: true,
+                                min: new Date(),
+                                disableDates: dates,
+                                change: @(dateControlChangeHandlerFuncName),
+                                culture: "@currentKendoCulture"
+                            });
+
+                            var hasValue = @Model.RentalEndDate.HasValue.ToString().ToLower();
+                            if (hasValue) {
+                                $(@dateControlChangeHandlerFuncName)();
+                            }
+
+                        });
+                    </script>
+                </div>
+            </div>
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Products.RentalEndDate"):
+                    </label>
+                </div>
+                <div class="attribute-data">
+                    <input id="@(endDateControlId)" name="@(endDateControlId)" type="text"
+                           value="@(Model.RentalEndDate.HasValue ?
+                               Model.RentalEndDate.Value.ToString(datePickerFormat2, CultureInfo.InvariantCulture) : null)"
+                    @if (await productAvailabilityService.UseProductRentalConfigurationAsync(Model.Id))
+                    {
+                        <text> readonly</text>
+                    })
+                    />
+                    <script>
+                        $(document).ready(function () {
+                            function compareEndDates(date, dates) {
+                                for (var i = 0; i < dates.length; i++) {
+                                    if (dates[i].getDate() == date.getDate() &&
+                                        dates[i].getMonth() == date.getMonth() &&
+                                        dates[i].getYear() == date.getYear()) {
+                                        return true
+                                    }
+                                }
+                            }
+                            var endDate = '@(endDate)';
+                            var arr = endDate.split(',');
+                            var endDates = [];
+                            for (var i = 0; i < arr.length; i++) {
+                                var sdate = arr[i].split('-');
+                                var d = new Date(sdate[0], sdate[1] - 1, sdate[2]);
+                                if (d && !compareEndDates(d, endDates)) {
+                                    endDates.push(d);
+                                } else if (dates.length == 0) {
+                                    endDates.push(d);
+                                }
+                            }
+
+                            kendo.culture("@currentKendoCulture");
+
+                            $("#@(endDateControlId)").kendoDatePicker({
+                                format: "@datePickerFormat2",
+                                dateInput: true,
+                                min: new Date(),
+                                disableDates: endDates,
+                                change: @(dateControlChangeHandlerFuncName),
+                                culture: "@currentKendoCulture"
+                            });
+                        });
+                    </script>
+                </div>
+            </div>
+        }
+
+        <script>
+            function @(dateControlChangeHandlerFuncName)() {
+                @{
+                    //almost the same implementation is used in the \Views\Product\_ProductAttributes.cshtml file
+
+                    if (catalogSettings.AjaxProcessAttributeChange)
+                    {
+                        <text>
+                            $.ajax({
+                                cache: false,
+                                url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_Rental",
+                                     "CustomShoppingCart", new { productId = productId, validateAttributeConditions = false, loadPicture = false }))",
+                                data: $('#product-details-form').serialize(),
+                                type: "POST",
+                                success: function (data, textStatus, jqXHR) {
+                                    if (data.sku) {
+                                        $('#sku-@productId').text(data.sku);
+                                    }
+                                    if (data.mpn) {
+                                        $('#mpn-@productId').text(data.mpn);
+                                    }
+                                    if (data.gtin) {
+                                        $('#gtin-@productId').text(data.gtin);
+                                    }
+                                    if (data.price) {
+                                        $('.price-value-@productId').text(data.price);
+                                    }
+                                    if (data.rentalStartDate == null) {
+                                        var dateTimePicker = $("#@(startDateControlId)").data("kendoDatePicker");
+                                        dateTimePicker.value(null);
+                                    }
+                                    else {
+                                        var dateTimePicker = $("#@(startDateControlId)").data("kendoDatePicker");
+                                        dateTimePicker.value(new Date(data.rentalStartDate));
+                                    }
+                                    if (data.rentalStartDateSetOptions) {
+                                    }
+                                    if (data.rentalStartDate == null) {
+                                        var dateTimePicker = $("#@(endDateControlId)").data("kendoDatePicker");
+                                        dateTimePicker.value(null);
+                                    }
+                                    else {
+                                        var dateTimePicker = $("#@(endDateControlId)").data("kendoDatePicker");
+                                        dateTimePicker.value(new Date(data.rentalEndDate));
+                                    }
+                                    if (data.rentalEndDateSetOptions) {
+                                    }
+                                    if (data.message) {
+                                        alert(data.message);
+                                    }
+                                }
+                            });
+                        </text>
+                    }
+                }
+            }
+        </script>
+
+    </div>
+}
+else if (Model.IsRental && !Model.AddToCart.DisableBuyButton)
+{
+    // Do not display the Date Entry unless product can purchased
+    <div class="attributes rental-attributes">
+        @{
+            var startDateControlId = $"rental_start_date_{Model.Id}";
+            var endDateControlId = $"rental_end_date_{Model.Id}";
+            var dateControlChangeHandlerFuncName = $"on_rental_datepicker_select_{Model.Id}";
+
+            var datePickerFormat = Html.GetJQueryDateFormat();//java-script format
+            var isMobileDevice = userAgentHelper.IsMobileDevice();
+
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Products.RentalStartDate"):
+                    </label>
+                    <span class="required">*</span>
+                </div>
+                <div class="attribute-data">
+                    <input id="@(startDateControlId)" name="@(startDateControlId)" type="text" class="datepicker" value="@(Model.RentalStartDate.HasValue ? Model.RentalStartDate.Value.ToShortDateString() : null)" @if (isMobileDevice)
+                    {
+                        <text>readonly</text>
+                    }/>
+                    <script asp-location="Footer">
+                        $(document).ready(function () {
+                            $("#@(startDateControlId)").datepicker({ dateFormat: "@datePickerFormat", onSelect: @(dateControlChangeHandlerFuncName) });
+                        });
+                    </script>
+                </div>
+            </div>
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Products.RentalEndDate"):
+                    </label>
+                    <span class="required">*</span>
+                </div>
+                <div class="attribute-data">
+                    <input id="@(endDateControlId)" name="@(endDateControlId)" type="text" class="datepicker" value="@(Model.RentalEndDate.HasValue ? Model.RentalEndDate.Value.ToShortDateString() : null)" @if (isMobileDevice)
+                    {
+                        <text>readonly</text>
+                    }/>
+                    <script asp-location="Footer">
+                        $(document).ready(function () {
+                            $("#@(endDateControlId)").datepicker({ dateFormat: "@datePickerFormat", onSelect: @(dateControlChangeHandlerFuncName) });
+                        });
+                    </script>
+                </div>
+            </div>
+        }
+
+        <script asp-location="Footer">
+            function @(dateControlChangeHandlerFuncName)() {
+                @{
+                    //almost the same implementation is used in the \Views\Product\_ProductAttributes.cshtml file
+
+                    if (catalogSettings.AjaxProcessAttributeChange)
+                    {
+                        <text>
+                            $.ajax({
+                                cache: false,
+                                url: "@Html.Raw(Url.Action("productdetails_attributechange", "shoppingcart", new { productId = productId, validateAttributeConditions = false, loadPicture = false }))",
+                                data: $('#product-details-form').serialize(),
+                                type: "POST",
+                                success: function (data, textStatus, jqXHR) {
+                                    if (data.sku) {
+                                        $('#sku-@productId').text(data.sku);
+                                    }
+                                    if (data.mpn) {
+                                        $('#mpn-@productId').text(data.mpn);
+                                    }
+                                    if (data.gtin) {
+                                        $('#gtin-@productId').text(data.gtin);
+                                    }
+                                    if (data.price) {
+                                        $('.price-value-@productId').text(data.price);
+                                    }
+                                }
+                            });
+                        </text>
+                    }
+                }
+            }
+        </script>
+    </div>
+}

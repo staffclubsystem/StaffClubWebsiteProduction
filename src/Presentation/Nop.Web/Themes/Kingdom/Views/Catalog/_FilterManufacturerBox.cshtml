@@ -1,0 +1,69 @@
+﻿@model ManufacturerFilterModel
+
+<div class="product-filter product-manufacturer-filter">
+    <div class="filter-title">
+        <strong>@T("Filtering.ManufacturerFilter")</strong>
+        <span class="filterbox-buttons">
+            <button class="filter-search-button manufacturer-search-button">search</button>
+            <button class="collapse-filter">collapse</button>
+        </span>
+    </div>
+    <div class="filter-content">
+        <div class="filter-search">
+            <input type="text" class="manufacturer-filter-search-text filter-search-text-input" id="manufacturer-filter-search-input" />
+        </div>
+        <div id="filter-panel-manufacturer">
+            <table id="filter-panel-manufacturer-table">
+                <tbody class="group product-manufacturer-group">
+                    @for (int i = 0; i < Model.Manufacturers.Count; i++)
+                    {
+                        var manufacturer = Model.Manufacturers[i];
+                        <tr class="man-li" data-filter-item data-filter-originalName="@manufacturer.Text" data-filter-name="@manufacturer.Text.ToString().ToLower()">
+                            <td class="attribute-option">
+                                <input id="attribute-manufacturer-@manufacturer.Value" type="checkbox" data-manufacturer-id="@manufacturer.Value" checked="@manufacturer.Selected" />
+                                <label for="attribute-manufacturer-@manufacturer.Value">
+                                    @manufacturer.Text
+                                </label>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script asp-location="Footer">
+    function initializeFilter() {
+        var $msEls = $('[data-manufacturer-id]');
+        $msEls.on('change', function () {
+            CatalogProducts.getProducts();
+        });
+
+        $(CatalogProducts).on('before', function (e) {
+            var selectedMs = $.map($msEls, function (el) {
+                var $mEl = $(el);
+                if ($mEl.is(':checked')) return $mEl.data('manufacturer-id')
+                return null;
+            });
+
+            if (selectedMs && selectedMs.length > 0) {
+                e.payload.urlBuilder
+                    .addParameter('ms', selectedMs.join(','));
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        initializeFilter();
+
+        $('#manufacturer-filter-search-input').keyup(function () {
+            var searchKey = $(this).val().toLowerCase();
+            $('#filter-panel-manufacturer-table tr').each(function () {
+                if ($(this).text().toLowerCase().includes(searchKey))
+                    $(this).show()
+                else
+                    $(this).hide()
+            });
+        });
+    });
+</script>

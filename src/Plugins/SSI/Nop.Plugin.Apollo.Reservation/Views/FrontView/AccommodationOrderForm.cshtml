@@ -1,0 +1,529 @@
+@model AccommodationOrderFormModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Tax
+@using System.Text.Json
+
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+
+@using Nop.Plugin.Apollo.Core.Services
+@using Nop.Plugin.Apollo.Reservation.Settings
+
+@inject IApolloCoreService apolloCoreService
+@inject IReservationAvailabilityService reservationAvailabilityService
+@inject ApolloReservationSettings apolloReservationSettings
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/FrontView/Shared/_ColumnsOne.cshtml";
+
+    if (await apolloCoreService.IsStoreTheme("Kingdom"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/bookingform-kingdom.css");
+    else if (await apolloCoreService.IsStoreTheme("Pacific"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/bookingform-pacific.css");
+    else if (await apolloCoreService.IsStoreTheme("Venture"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/bookingform-venture.css");
+    else
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/bookingform.css");
+
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/kendo.bootstrap-v4.min.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/lib_npm/jquery/jquery.min.js");
+
+    //title
+    NopHtml.AddTitleParts(@Model.Title);
+
+    // code for attributes display
+    var styleAttribute = "none";
+    if (Model.HasVisibleAttributes)
+    {
+        styleAttribute = "";
+    }
+
+    var isReservationSites = false;
+    var maxProductsToBook = Model.MaxProductsToBook;
+    var message = Html.Raw(T("Plugin.Apollo.Reservation.AccommodationOrderForm.OneRoom"));
+    var bookText = Html.Raw(T("Plugin.Apollo.Reservation.AccommodationOrderForm.Book"));
+    var instructions = Html.Raw(T("Plugin.Apollo.Reservation.AccommodationOrderForm.Instructions"));
+    var daysOrNights = T("Plugin.Apollo.Reservation.AccommodationOrderForm.NumberOfNights");
+    var selected = T("Plugin.Apollo.Reservation.AccommodationOrderForm.Unit");
+    if (Model.ReservationProductDetailsModels != null && Model.ReservationProductDetailsModels.Count() > 0)
+    {
+        var firstProduct = Model.ReservationProductDetailsModels.FirstOrDefault();
+        var firstProductId = firstProduct != null ? firstProduct.Id : 0;
+        if (await apolloCoreService.IsCalendarRentalAsync(firstProductId))
+        {
+            instructions = Html.Raw(T("Plugin.Apollo.Reservation.AccommodationOrderForm.Instructions.Selected"));
+            selected = T("Plugin.Apollo.Reservation.AccommodationOrderForm.Selected");
+            if (Model.UseDateSelector)
+                daysOrNights = T("Plugin.Apollo.Reservation.AccommodationOrderForm.EndDate");
+            else 
+                daysOrNights = T("Plugin.Apollo.Reservation.AccommodationOrderForm.NumberOfDays");
+        }
+        else if (await apolloCoreService.IsReservationSiteAsync(firstProductId))
+        {
+            isReservationSites = true;
+            instructions = Html.Raw(T("Plugin.Apollo.Reservation.AccommodationOrderForm.Instructions"));
+            selected = T("Plugin.Apollo.Reservation.AccommodationOrderForm.Unit");
+            if (Model.UseDateSelector)
+                daysOrNights = T("Plugin.Apollo.Reservation.AccommodationOrderForm.EndDate");
+            else
+                daysOrNights = T("Plugin.Apollo.Reservation.AccommodationOrderForm.NumberOfNights");
+        }
+    }
+
+    string currentKendoCulture = string.Empty;
+    var kendoVersion = "2020.1.406";
+    currentKendoCulture = (await EngineContext.Current.Resolve<IWorkContext>().GetWorkingLanguageAsync()).LanguageCulture;
+    NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.rtl.min.css");
+    NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.default.min.css");
+    NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.common.min.css");
+
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/cultures/kendo.culture.{currentKendoCulture}.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/messages/kendo.messages.{currentKendoCulture}.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/kendo.ui.core.min.js");
+
+    string datePickerFormat = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+    string dateValueFormat = await apolloCoreService.GetLocalisedShortDateFormatAsync();
+
+    List<string> disableStartDate = new List<string>();
+    string startDate = string.Empty;
+    string endDate = string.Empty;
+    List<string> rentalEndDate = new List<string>();
+    var handoffTokenJson = JsonSerializer.Serialize(Model.HandoffToken ?? string.Empty);
+    var notAvailable = await reservationAvailabilityService.GetAllFutureCalendarClosedDates(@Model.GroupedProductId, Model.SelectedStartDate);
+    var endLeadDate = reservationAvailabilityService.GetEndLeadTimeDate(@Model.GroupedProductId);
+    foreach (var o in notAvailable)
+    {
+        for (DateTime appointmentDate = Convert.ToDateTime(o.RelatedDate); appointmentDate <= Convert.ToDateTime(o.EndDate); appointmentDate = appointmentDate.AddDays(1))
+        {
+            disableStartDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+            rentalEndDate.Add(Convert.ToDateTime(appointmentDate).ToString("yyyy-MM-dd"));
+        }
+    }
+
+    startDate = string.Join(",", disableStartDate.ToArray());
+    endDate = string.Join(",", rentalEndDate.ToArray());
+}
+
+<style>
+@apolloReservationSettings.CustomBookingFormStyles
+</style>
+
+<div class="page-body booking-main">
+
+    <script>
+
+        $(document).ready(function () {
+            $("#lbl_totalRooms").text("0");
+            $("#lbl_total").text("$0.00");
+
+            // Only Member accommodation lines are mutually exclusive.
+            function memberBookingCheckboxes() {
+                return $(".BookingCart-div input[name='AddBooking']").filter(function () {
+                    var title = $(this).closest(".Row").find(".Cell h2").first().text();
+                    return /member/i.test(title);
+                });
+            }
+
+            $(".BookingCart-div input[name='AddBooking']").on("change", function () {
+                if (this.checked && memberBookingCheckboxes().is(this)) {
+                    memberBookingCheckboxes().not(this).prop("checked", false);
+                }
+                getTotalCart();
+            });
+
+            @if (@Model.UpdatedShoppingCartItemId > 0 && @Model.UpdateShoppingCartItemType.HasValue && @Model.UpdateShoppingCartItemType.Value == ShoppingCartType.ShoppingCart) {
+                <text>
+                    $("span.item").each(function () {
+                    var id = $(this).attr("id");
+                        $("#AddBooking" + id).prop('checked', true);
+                    });
+                </text>
+            }
+
+            // Clear a row's quantity error when its input loses focus.
+            $(".BookingCart-div input[name='BookQty']").on("blur", function () {
+                var id = this.id.replace("BookQty", "");
+                $("#RemainingError" + id).hide();
+            });
+
+            // Normalise any pre-selected cart lines and update the totals.
+            var checkedBookings = memberBookingCheckboxes().filter(":checked");
+            if (checkedBookings.length > 1) {
+                checkedBookings.slice(1).prop("checked", false);
+            }
+
+            getTotalCart();
+        });
+
+        function toFloat(price) {
+            var value = price.replace(/(,|\.)([0-9]{3})/g, '$2');
+            value = value.replace(/(,|\.)/, '.');
+            value = value.replace(/[^0-9.-]+/g, "");
+            return parseFloat(value);
+        }
+
+        function getTotalCart() {
+            var qty = parseInt($("#@Html.IdFor(model => model.NightsSpanId)").val()) / parseInt(@Model.NightSpan);
+            var total = 0;
+            var requiredTotal = 0;
+            var totalRooms = 0;
+            var idList = "";
+
+            $("span.requiredItem").each(function () {
+                var id = $(this).attr("id");
+                if (($("#AddRequiredBooking" + id).is(':checked'))) {
+                    var priceValue = $(this).find(".price-value-" + id).text();
+                    var floatValue = toFloat(priceValue);
+                    requiredTotal += floatValue * qty;
+                }
+            });
+
+            $("span.item").each(function () {
+                var id = $(this).attr("id");
+                var remaining = parseInt($('#Remaining' + id).text());
+                var qty = parseInt($('#BookQty' + id).val());
+                if (qty > remaining) {
+                    qty = remaining;
+                    $('#BookQty' + id).val(qty);
+                    $('#RemainingError' + id).show();
+                }
+                else {
+                    $('#RemainingError' + id).hide();
+                }
+
+                if ($("#AddBooking" + id).is(':checked')) {
+                    if (qty == 0) {
+                        qty = 1;
+                        $('#BookQty' + id).val(qty);
+                    }
+                    totalRooms = totalRooms + qty;
+                    var priceValue = $(this).find(".price-value-" + id).text();
+                    var floatValue = toFloat(priceValue);
+                    total = total + parseFloat(floatValue) * qty;
+                    //alert(total);
+                    $('#BookQty' + id).prop("disabled", false);
+                }
+                else {
+                    qty = 0;
+                    $('#BookQty' + id).val(qty);
+                    $('#BookQty' + id).prop("disabled", true);
+                }
+            });
+
+            total += requiredTotal;
+
+            $.ajax({
+                url: '/FormatCurrencyForCurrentStore',
+                data: { total: total },
+                dataType: "json",
+                success: function (data) {
+                    $("#lbl_total").text(data.TotalBookingPrice);
+                    //alert(data.TotalBookingPrice);
+                }
+            });
+
+            $("#lbl_totalRooms").text(totalRooms);
+        }
+    </script>
+
+    <form asp-route="Product" method="post" id="product-details-form" class="booking-details-form">
+        @if (Model.UpdatedShoppingCartItemId > 0)
+        {
+            <input asp-for="UpdatedShoppingCartItemId" type="hidden" />
+        }
+        <input asp-for="HandoffToken" type="hidden" />
+        @{
+            var startDate1ControlId = $"appointment_date1_{Model.GroupedProductId}";
+            var dateControlChangeHandlerFuncName1 = $"on_appointment_datepicker1_select_{Model.GroupedProductId}";
+            var addToCartText = @T("ShoppingCart.AddToCart").Text;
+        }
+
+        <script>
+            $(document).ready(function () {
+
+                function compareDates(date, dates) {
+                    for (var i = 0; i < dates.length; i++) {
+                        if (dates[i].getDate() == date.getDate() &&
+                            dates[i].getMonth() == date.getMonth() &&
+                            dates[i].getYear() == date.getYear()) {
+                            return true
+                        }
+                    }
+                }
+
+                var startDate = '@(startDate)';
+                var arr = startDate.split(',');
+                var dates = [];
+                var lastDate = new Date(1, 1, 2000);
+                for (var i = 0; i < arr.length; i++) {
+                    var sDate = arr[i].split('-');
+                    var d = new Date(sDate[0], sDate[1] - 1, sDate[2]);
+                    if (d && !compareDates(d, dates)) {
+                        dates.push(d);
+                    } else if (dates.length == 0) {
+                        dates.push(d);
+                    }
+                }
+
+                kendo.culture("@currentKendoCulture");
+
+                $("#@(startDate1ControlId)").kendoDatePicker({
+                    format: "@datePickerFormat",
+                    dateInput: true,
+                    min: new Date(),
+                    max: new Date("@endLeadDate"),
+                    disableDates: dates,
+                    change: OnChangeOfEndDate,
+                    culture: "@currentKendoCulture"
+                });
+            });
+        </script>
+
+        <div class="page-title"><h1>@Model.Title</h1></div>
+        <div class="full-description">
+            @instructions
+        </div>
+
+        <div class="Booking-div-Header">
+            <div class="Table">
+                <div class="Row">
+                    <div class="Cell">
+                        <div class="text-description">@T("Plugin.Apollo.Reservation.AccommodationOrderForm.StartDate"): @Model.AccommodationStartDate</div>
+                        <input type="button" class="select-date"
+                                value='@T("Plugin.Apollo.Reservation.AccommodationOrderForm.SelectNewStartDate").Text'
+                                onclick="window.location.href='@Url.RouteUrl("Nop.Plugin.Apollo.Front.Accommodation", new { SeName = Model.SeName, handoff = Model.HandoffToken })'" />
+                    </div>
+                    <div class="Cell">
+                        @if (Model.UseDateSelector)
+                        {
+                            <div class="text-description">@daysOrNights:</div>
+                            <text>                                  
+                                <input asp-for="@Model.AccommodationEndDate" id="@(startDate1ControlId)" name="@(startDate1ControlId)" type="text" />
+                            </text>
+                        }
+                        else
+                        {
+                            <text>
+                                @daysOrNights : 
+                                <select data-attr="NightsSpanId" name="NightsSpanId" id="NightsSpanId">
+                                    @foreach (var value in Model.AvailableNumberOfNights)
+                                    {
+                                        var selected = @Model.NightsSpanId.ToString().Equals(@value.Value) ? true : false;
+                                        <option data-attr-value="@value.Value"                           
+                                        value="@value.Value" 
+                                        selected="@selected" >@value.Text</option>
+                                    }
+                                </select>
+                            </text>
+                        }
+
+                        <script>
+				            $(document).ready(function () {
+					            $("#@Html.IdFor(model => model.NightsSpanId)").change(OnChangeOfNumberOFNights);
+				            });
+
+                            function OnChangeOfEndDate() {
+                                var specialSelectionQuery = '&handoff=' + encodeURIComponent(@Html.Raw(handoffTokenJson));
+				                var dateString = $("#@(startDate1ControlId)").val();
+
+                                var startDate = dateString != null ? moment(dateString, "@dateValueFormat") : null;
+                                var Sdate = startDate.format("@dateValueFormat") 
+					            window.location.href = '@Url.Action("AccommodationOrderFormDateSelector", "ApolloReservation")?eventId=' +
+						            @Model.EventId + '&productId=' + @Model.GroupedProductId + 
+                                                                        '&endDate=' + Sdate +
+					            '&updateCartItemId=' + @Model.UpdatedShoppingCartItemId + specialSelectionQuery;
+				            }
+
+				            function OnChangeOfNumberOFNights() {
+                                var specialSelectionQuery = '&handoff=' + encodeURIComponent(@Html.Raw(handoffTokenJson));
+				                var span = $("#@Html.IdFor(model => model.NightsSpanId)").val();
+
+					            window.location.href = '@Url.Action("AccommodationOrderForm", "ApolloReservation")?eventId=' +
+						            @Model.EventId + '&productId=' + @Model.GroupedProductId + 
+                                                                        '&span=' + span +
+					            '&updateCartItemId=' + @Model.UpdatedShoppingCartItemId + specialSelectionQuery;
+				            }
+                        </script>
+                    </div>
+                    <div class="Cell">
+                        <div class="text-description">@selected: <div id="lbl_totalRooms"></div></div>
+                    </div>
+                    <div class="Cell">
+                        <div class="text-description">@T("Plugin.Apollo.Reservation.AccommodationOrderForm.Total") : <div id="lbl_total"></div></div>
+                    </div>
+                    <div class="Cell">
+                        @if (Model.UpdatedShoppingCartItemId > 0 && Model.UpdateShoppingCartItemType.HasValue &&
+                            Model.UpdateShoppingCartItemType.Value == ShoppingCartType.ShoppingCart)
+                        {
+                            addToCartText = @T("ShoppingCart.AddToCart.Update").Text;
+                        }
+                        else
+                        {
+                            addToCartText = @T("Plugin.Apollo.Reservation.Book").Text;
+                        }
+                        
+                        @if (isReservationSites)
+                        {
+                            <input type="button" class="add-to-cart" value="@addToCartText"
+                                onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl("AddProductsToCart-ReservationSites",
+								new {eventId = Model.EventId, productId = 0, shoppingCartTypeId=(int) ShoppingCartType.ShoppingCart,
+								NumberofNightsSpan = Model.NightsSpanId, handoff = Model.HandoffToken})', '#product-details-form' ); return false;" />
+                        }
+                        else
+                        {
+                            <input type="button" class="add-to-cart" value="@addToCartText"
+                                onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl("AddProductsToCart-Accommodation",
+								new {eventId = Model.EventId, productId = 0, shoppingCartTypeId=(int) ShoppingCartType.ShoppingCart,
+								NumberofNightsSpan = Model.NightsSpanId, handoff = Model.HandoffToken})', '#product-details-form' ); return false;" />
+                            
+                        }
+                    </div>
+                </div><!-- Close Row -->
+            </div><!-- close Table (header) -->
+        </div><!-- close booking-div-header-->
+        <div class="BookingCart-div">
+            <div class="Table">
+                <div class="Row">
+                    <div class="Cell">
+                        <span class="description"><b>@T("Plugin.Apollo.Reservation.AccommodationOrderForm.Description")</b></span>
+                    </div>
+                    <div class="Cell book">
+                        <span class="book"><b>@T("Plugin.Apollo.Reservation.AccommodationOrderForm.Book")</b></span>
+                    </div>
+                    <div class="Cell remaining">
+                        <b>@T("Plugin.Apollo.Reservation.BookingOrderForm.CanBook")</b>
+                    </div>
+                    <div class="Cell booking-quantity">
+                        <b>@T("Plugin.Apollo.Reservation.BookingOrderForm.Sites")</b>
+                    </div>
+                    <div class="Cell attribute-options" style="display:@styleAttribute">
+                        <b>@T("Plugin.Apollo.Reservation.AccommodationOrderForm.SelectOptions")</b>
+                    </div>
+                    <div class="Cell unit-price">
+                        <b>@T("Plugin.Apollo.Reservation.AccommodationOrderForm.Price")</b>
+                    </div>
+                </div><!-- Close Row -->
+                @foreach (var item in Model.ReservationProductDetailsModels)
+                {
+                    <div class="Row">
+                        <div class="Cell">
+                            <h2>@Html.Raw(item.ProductDetailsModel.Name)</h2>
+                            @if (!string.IsNullOrEmpty(item.ProductDetailsModel.FullDescription))
+                            {
+                                <span class="fulldetails">
+                                    <span class="showdetails">@T("Plugin.Apollo.Reservation.AccommodationOrderForm.MoreDetails")</span>
+                                    <span class="more">@Html.Raw(item.ProductDetailsModel.FullDescription)</span>
+                                </span>
+                            }
+                        </div>
+                        <div class="Cell book">
+                            <ul class="option-list">
+                                <li>
+                                    <input id="AddBooking@(item.ProductDetailsModel.Id)" type="checkbox" name="AddBooking" value="@(item.Id)">
+                                    <label for="AddBooking@(item.ProductDetailsModel.Id)"></label>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="Cell remaining">
+                            <span id="Remaining@(item.ProductDetailsModel.Id)">@item.CanBook</span>
+                        </div>
+                        <div class="Cell bookquantity">
+                            <input type="text" name="BookQty" disabled class="bookqty-cell"
+                                    onchange="getTotalCart();" id="BookQty@(item.ProductDetailsModel.Id)" value="0" />
+                            <span id="RemainingError@(item.ProductDetailsModel.Id)" class="remainingError" style="display:none; color:red;">@T("Plugin.Apollo.Reservation.BookingOrderForm.InvalidQty")</span>
+                        </div>
+                        <div class="Cell product" style="display:@styleAttribute">
+                            <!--attributes-->
+                            @{
+                                var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{item.ProductDetailsModel.Id}";
+                                ViewBag.Eventid = Model.EventId;
+                                ViewBag.Span = Model.NightsSpanId;
+                                ViewBag.IsBookingForm = true;
+                                @await Html.PartialAsync("_ProductAttributes", item.ProductDetailsModel, dataDictAttributes)
+                            }
+                        </div>
+                        <div class="Cell unit-price">
+                            <span class="item" id="@item.ProductDetailsModel.Id">
+                                @{
+                                    var dataDictPrice = new ViewDataDictionary(ViewData);
+                                    dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{item.ProductDetailsModel.Id}";
+                                    @await Html.PartialAsync("_ProductPrice", item.ProductDetailsModel.ProductPrice, dataDictPrice)
+                                }
+                            </span>
+                        </div>
+                    </div><!-- Close Row -->
+                }
+            </div><!-- close table -->
+        </div><!-- close BookingCart -->
+        @if (Model.RequiredProductDetailsModels.Count() > 0)
+        {
+            <div class="required-product-instructions">
+                <strong>@Html.Raw(T("Plugin.Apollo.Reservation.AccommodationOrderForm.RequiredInstructions"))</strong>
+            </div>
+            <div class="BookingCart-div">
+                <div class="Table">
+                    <div class="Row">
+                        <div class="Cell">
+                            <span class="description"><b>@T("Plugin.Apollo.Reservation.AccommodationOrderForm.Description")</b></span>
+                        </div>
+                        <div class="Cell book">
+                            <span class="book"><b>@T("Plugin.Apollo.Reservation.AccommodationOrderForm.Book")</b></span>
+                        </div>
+                        <div class="Cell attribute-options" style="display:@styleAttribute">
+                            <b>@T("Plugin.Apollo.Reservation.AccommodationOrderForm.SelectOptions")</b>
+                        </div>
+                        <div class="Cell unit-price">
+                            <b>@T("Plugin.Apollo.Reservation.AccommodationOrderForm.Price")</b>
+                        </div>
+                    </div><!-- Close Row -->
+                    @foreach (var item in Model.RequiredProductDetailsModels)
+                    {
+                        <div class="Row">
+                            <div class="Cell">
+                                <h2>@Html.Raw(item.Name)</h2>
+                                @if (!string.IsNullOrEmpty(item.FullDescription))
+                                {
+                                    <span class="fulldetails">
+                                        <span class="showdetails">@T("Plugin.Apollo.Reservation.AccommodationOrderForm.MoreDetails")</span>
+                                        <span class="more">@Html.Raw(item.FullDescription)</span>
+                                    </span>
+                                }
+                            </div>
+                            <div class="Cell book">
+                                <ul class="option-list">
+                                    <li>
+                                        <input id="AddRequiredBooking@(item.Id)" type="checkbox" onchange="getTotalCart();" name="AddRequiredBooking" value="@(item.Id)">
+                                        <label for="AddRequiredBooking@(item.Id)"></label>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="Cell product" style="display:@styleAttribute">
+                                <!--attributes-->
+                                @{
+                                    var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                    dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{item.Id}";
+                                    ViewBag.Eventid = Model.EventId;
+                                    ViewBag.Span = Model.NightsSpanId;
+                                    ViewBag.IsBookingForm = true;
+                                    @await Html.PartialAsync("_ProductAttributes", item, dataDictAttributes)
+                                }
+                            </div>
+                            <div class="Cell unit-price">
+                                <span class="requiredItem" id="@item.Id">
+                                    @{
+                                        var dataDictPrice = new ViewDataDictionary(ViewData);
+                                        dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{item.Id}";
+                                        @await Html.PartialAsync("_ProductPrice", item.ProductPrice, dataDictPrice)
+                                    }
+                                </span>
+                            </div>
+                        </div><!-- Close Row -->
+                    }
+                </div><!-- close table -->
+            </div><!-- close BookingCart -->
+        }
+    </form>
+</div><!-- close page-body booking-main-->

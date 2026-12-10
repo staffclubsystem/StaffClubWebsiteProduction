@@ -1,0 +1,52 @@
+﻿@model CustomerModel
+
+@using Nop.Services.Customers
+@using Nop.Plugin.Apollo.POS.Services
+
+@inject ICustomerService customerService
+@inject IApolloPOSService apolloPOSService
+
+<div asp-validation-summary="All"></div>
+<input asp-for="Id" type="hidden" />
+
+@{
+    var customer = await workContext.GetCurrentCustomerAsync();
+
+    const string hideInfoBlockAttributeName = "CustomerPage.HideInfoBlock";
+    var hideInfoBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideInfoBlockAttributeName);
+
+    const string hideOrdersBlockAttributeName = "CustomerPage.HideOrdersBlock";
+    var hideOrdersBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideOrdersBlockAttributeName, defaultValue: true);
+
+    const string hideAddressesBlockAttributeName = "CustomerPage.HideAddressesBlock";
+    var hideAddressesBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideAddressesBlockAttributeName, defaultValue: true);
+
+    const string hideShoppingCartBlockAttributeName = "CustomerPage.HideShoppingCartBlock";
+    var hideShoppingCartBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideShoppingCartBlockAttributeName, defaultValue: true);
+
+    const string hideCheckoutBlockAttributeName = "CustomerPage.HideCheckoutBlock";
+    var hideCheckoutBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideCheckoutBlockAttributeName, defaultValue: true);
+
+    customer = await customerService.GetCustomerByIdAsync(Model.Id);
+    var defaultSystemMode = await apolloPOSService.GetDefaultSystemModeAsync(customer);
+}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <nop-cards id="customer-cards">
+                <nop-card asp-name="customer-checkout" asp-icon="fa fa-shopping-basket" asp-title="@T("Plugin.Apollo.POS.Checkout")" asp-hide-block-attribute-name="@hideCheckoutBlockAttributeName" asp-hide="@hideCheckoutBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.POS/Views/Member/_CreateOrUpdate.Checkout.cshtml", Model)</nop-card>
+                @if (defaultSystemMode.Equals("Customer"))
+                {
+                    <nop-card asp-name="customer-info" asp-icon="fas fa-info" asp-title="@T("Plugin.Apollo.POS.Members.Info")" asp-hide-block-attribute-name="@hideInfoBlockAttributeName" asp-hide="@hideInfoBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.POS/Views/Member/_CreateOrUpdate.Info.cshtml", Model)</nop-card>
+                }
+                @if (Model.Id > 0)
+                {
+                    <nop-card asp-name="customer-cart" asp-icon="fas fa-shopping-cart" asp-title="@T("Plugin.Apollo.POS.ShoppingCart")" asp-hide-block-attribute-name="@hideShoppingCartBlockAttributeName" asp-hide="@hideShoppingCartBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.POS/Views/Member/_CreateOrUpdate.ShoppingCart.cshtml", Model)</nop-card>
+                    <nop-card asp-name="customer-orders" asp-icon="fas fa-cart-plus" asp-title="@T("Admin.Customers.Customers.Orders")" asp-hide-block-attribute-name="@hideOrdersBlockAttributeName" asp-hide="@hideOrdersBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.POS/Views/Member/_CreateOrUpdate.Orders.cshtml", Model)</nop-card>
+                    <nop-card asp-name="customer-address" asp-icon="far fa-address-book" asp-title="@T("Admin.Customers.Customers.Addresses")" asp-hide-block-attribute-name="@hideAddressesBlockAttributeName" asp-hide="@hideAddressesBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.POS/Views/Member/_CreateOrUpdate.Addresses.cshtml", Model)</nop-card>
+                }
+            </nop-cards>
+        </div>
+    </div>
+</section>

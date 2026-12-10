@@ -1,0 +1,12 @@
+﻿{
+  "Group": "Apollo System",
+  "FriendlyName": "Apollo Core",
+  "SystemName": "Apollo.Core",
+  "Version": "4.90.8.26",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Select Systems International - www.SelectSystems.com.au",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Apollo.Core.dll",
+  "Description": "This plugin is the Core Plugin required for other Apollo System Plugins",
+  "DependsOnSystemNames": null
+}

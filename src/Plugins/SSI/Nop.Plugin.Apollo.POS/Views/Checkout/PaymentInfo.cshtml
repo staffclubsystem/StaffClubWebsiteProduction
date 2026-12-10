@@ -1,0 +1,9 @@
+﻿@model POSShoppingCartModel
+
+<div id="payment-info-popup" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content p-2" id="payment-info-popup-container">
+            @await Html.PartialAsync("~/Plugins/SSI.Apollo.POS/Views/Shared/_PaymentInfoPopUp.cshtml", Model)
+        </div>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+﻿{
+  "Group": "Apollo System",
+  "FriendlyName": "Apollo Reservations",
+  "SystemName": "Apollo.Reservation",
+  "Version": "4.90.4.35",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Select Systems International - www.SelectSystems.com.au",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Apollo.Reservation.dll",
+  "Description": "This plugin allows you to manage appointments, accommodation, booking event and rental products",
+  "DependsOnSystemNames": [
+    "Apollo.Core"
+  ]
+}

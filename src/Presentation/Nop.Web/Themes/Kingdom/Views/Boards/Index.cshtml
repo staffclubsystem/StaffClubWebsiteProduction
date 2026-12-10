@@ -1,0 +1,41 @@
+﻿@model BoardsIndexModel
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("Forum.PageTitle.Default").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-forums-main-page");
+}
+
+@section Breadcrumb
+{
+    <div class="breadcrumb">
+    <div class="page-title">
+        <h1>@T("forum.forum")</h1>
+    </div>     
+    <ul itemscope itemtype="http://schema.org/BreadcrumbList">
+        <li>
+            <a href="@Url.RouteUrl("Homepage")" title="@T("Categories.Breadcrumb.Top")">@T("Categories.Breadcrumb.Top")</a>
+            <span class="delimiter">/</span>
+        </li>
+        <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+            <strong class="current-item" itemprop="name">@T("forum.forum")</strong>
+        </li>
+    </ul>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsAfterBreadcrumb, additionalData = Model })
+}
+
+<div class="page forums-main-page">
+    @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "ForumWelcomeMessage" })
+    @await Html.PartialAsync("_ForumHeader")
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BoardsMainAfterHeader, additionalData = Model })
+    @foreach (var forumGroup in Model.ForumGroups)
+    {
+        await Html.RenderPartialAsync("_ForumGroup", forumGroup);
+    }
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BoardsMainBeforeActivediscussions, additionalData = Model })
+    @await Component.InvokeAsync(typeof(ForumActiveDiscussionsSmallViewComponent))
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BoardsMainAfterActivediscussions, additionalData = Model })
+</div>

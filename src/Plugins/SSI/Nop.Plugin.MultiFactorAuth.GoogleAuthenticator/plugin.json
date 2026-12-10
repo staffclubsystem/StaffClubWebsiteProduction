@@ -1,0 +1,11 @@
+﻿{
+  "Group": "Multi-factor authentication",
+  "FriendlyName": "Google Authenticator",
+  "SystemName": "MultiFactorAuth.GoogleAuthenticator",
+  "Version": "4.90.4.2",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Select Systems International - www.SelectSystems.com.au",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.MultiFactorAuth.GoogleAuthenticator.dll",
+  "Description": "Google Authenticator is a software-based authenticator by Google that implements two-step verification services, for authenticating users"
+}

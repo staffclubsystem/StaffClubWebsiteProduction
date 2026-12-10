@@ -1,0 +1,100 @@
+﻿@model ProductDetailsModel
+
+@using Nop.Core.Domain.Seo
+@inject Nop.Core.IWebHelper webHelper
+@inject SeoSettings seoSettings
+
+@using Nop.Plugin.Apollo.Core.Domain
+@using Nop.Plugin.Apollo.Core.Services
+
+@inject IApolloCoreService apolloCoreService
+@inject IProductOrderMappingService productOrderMappingService
+
+<style>
+    .booking-full-description {
+        margin: 20px 0 20px;
+        line-height: 20px;
+        font-size: 14px;
+        text-align: justify;
+    }
+</style>
+
+<div class="page product-details-page">
+    <div class="page-body">
+        @await Component.InvokeAsync("Widget", new { widgetZone = PublicWidgetZones.ProductDetailsTop, additionalData = Model })
+        <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form">
+            <div data-productid="@Model.Id">
+                <div class="product-essential">
+                    @if (await apolloCoreService.IsAccommodationOptionsAsync(Model.Id))
+                    {
+                        <div class="product-collateral">
+                            <!--associated products-->
+                            <div class="product-variant-list">
+                                @foreach (var variant in Model.AssociatedProducts)
+                                {
+                                    <div class="product-variant-line" data-productid="@variant.Id">
+                                        @if (!string.IsNullOrWhiteSpace(variant.DefaultPictureModel.ImageUrl))
+                                        {
+                                            <div class="variant-picture">
+                                                <img alt="@variant.DefaultPictureModel.AlternateText" src="@variant.DefaultPictureModel.ImageUrl"
+                                                     title="@variant.DefaultPictureModel.Title" id="main-product-img-@variant.Id" />
+                                            </div>
+                                        }
+                                        <div class="variant-overview">
+                                            @if (!string.IsNullOrWhiteSpace(variant.Name))
+                                            {
+                                                <div class="variant-name">
+                                                    @variant.Name
+                                                </div>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(variant.ShortDescription))
+                                            {
+                                                <div class="variant-description">
+                                                    @Html.Raw(variant.ShortDescription)
+                                                </div>
+                                            }
+                                            <!--availability-->
+                                            @await Html.PartialAsync("~/Views/Product/_Availability.cshtml", variant)
+                                            <!--SKU, MAN, GTIN, vendor-->
+                                            @await Html.PartialAsync("~/Views/Product/_SKU_Man_GTIN_Ven.cshtml", variant)
+                                            <!--delivery-->
+                                            @await Html.PartialAsync("~/Views/Product/_DeliveryInfo.cshtml", variant)
+                                            <!--attributes-->
+                                            @{
+                                                var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                                dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{variant.Id}";
+                                                @await Html.PartialAsync("_ProductAttributes", variant, dataDictAttributes)
+                                            }
+                                            <!--gift card-->
+                                            @{
+                                                var dataDictGiftCard = new ViewDataDictionary(ViewData);
+                                                dataDictGiftCard.TemplateInfo.HtmlFieldPrefix = $"giftcard_{variant.Id}";
+                                                @await Html.PartialAsync("~/Views/Product/_GiftCardInfo.cshtml", variant.GiftCard, dataDictGiftCard)
+                                            }
+                                            <!--price & add to cart-->
+                                            @{
+                                                var dataDictPrice = new ViewDataDictionary(ViewData);
+                                                dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{variant.Id}";
+                                                @await Html.PartialAsync("~/Views/Product/_ProductPrice.cshtml", variant.ProductPrice, dataDictPrice)
+                                            }
+                                            <!--price breaks-->
+                                            @await Html.PartialAsync("~/Views/Product/_ProductTierPrices.cshtml", variant.TierPrices)
+                                            @{
+                                                var dataDictAddToCart = new ViewDataDictionary(ViewData);
+                                                dataDictAddToCart.TemplateInfo.HtmlFieldPrefix = $"addtocart_{variant.Id}";
+                                                @await Html.PartialAsync("_AddToCart", variant.AddToCart, dataDictAddToCart)
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            @await Html.PartialAsync("~/Views/Product/_ProductTags.cshtml", Model.ProductTags)
+                        </div>
+                    }
+                </div>
+            </div>
+        </form>
+        @await Component.InvokeAsync("Widget", new { widgetZone = PublicWidgetZones.ProductDetailsBottom, additionalData = Model })
+    </div>
+</div>
+

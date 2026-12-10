@@ -1,0 +1,837 @@
+﻿@model Nop.Plugin.Apollo.Reservation.Models.AccommodationModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Common
+@using Nop.Core.Infrastructure
+@using Nop.Services.Common
+
+@using Nop.Services;
+@using Nop.Plugin.Apollo.Core.Domain
+@using Nop.Plugin.Apollo.Core.Services
+
+@inject IApolloCoreService apolloCoreService
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/Shared/_AdminCalendarLayout.cshtml";
+
+    //page title
+    ViewBag.Title = T("Plugin.Apollo.Reservation.Admin.Accommodation.Manage").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Core.Accommodation");
+
+    //Global script variables
+    string momentToYearFormat = "YYYY-MM-DD";
+    string momentToLongYearFormat = "YYYY-MM-DD h:mm A";
+    string momentToShortFormat = await apolloCoreService.GetLocalisedShortDateFormatAsync();
+    string momentToLongFormat = await apolloCoreService.GetLocalisedLongDateFormatAsync();
+    string kendoToStringFormat = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+
+    const string hideSearchBlockAttributeName = "ProductListPage.HideSearchBlock";
+    var hideSearchBlock = await genericAttributeService.GetAttributeAsync<bool>(await workContext.GetCurrentCustomerAsync(), hideSearchBlockAttributeName);
+}
+
+<script>
+
+    function LoadCalendar(startdate) {
+
+        var ddlGroupProductId = $('#@Html.IdFor(model => model.GroupProductId)').val();
+        var ddlAssociatedProducts = $('#@Html.IdFor(model => model.AssociatedProductId)').val();
+        var IsDisplayBookings = $('#chkDisplayBookings').prop('checked');
+
+        var calendarEl = document.getElementById('calendar');
+
+        var GroupProductId = $("#@Html.IdFor(model => model.GroupProductId)").val();
+        var AssociatedProductId = $("#@Html.IdFor(model => model.AssociatedProductId)").val();
+
+        var Locale = "en";
+
+        $.ajax({
+            cache: false,
+            type: "POST",
+            async: false,
+            url: "@Html.Raw(Url.Action("GetCalendarLocale"))",
+            success: function (data) {
+                Locale = data;
+            }
+        });
+
+        var calendar = new FullCalendar.Calendar(calendarEl,
+            {
+                timeZone: 'local',
+                locale: Locale,
+                height: 'auto',
+                handleWindowResize: true,
+                defaultAllDay: true,
+                weekNumbers: true,
+                initialView: 'dayGridMonth',
+                slotDuration: '00:15:00',
+                navLinks: true, // can click day/week names to navigate views
+                dayMaxEvents: false, // allow "more" link when too many events
+                firstDay: 6,
+                headerToolbar: {
+                    left: 'prevYear,prev,next,nextYear today',
+                    center: 'title',
+                    right: 'dayGridMonth,listMonth,dayGridWeek,dayGridDay'
+                },
+                selectable: true,
+                droppable: true,
+                editable: true,
+                initialDate: new Date(startdate),
+                eventDisplay: 'block',
+                events: {
+                    url: "GetAllEvents?GroupProductId=" + ddlGroupProductId + "&AssociatedProductId=" +
+                        ddlAssociatedProducts + "&IsDisplayBookings=" + IsDisplayBookings
+                },
+                eventClick: function (info) {
+                    var eventObj = info.event;
+                    var fields = info.event.extendedProps;
+
+                    $('#IsDelete').removeAttr('checked');
+                    if (eventObj != null) {
+
+                        if (eventObj.id != 0 && eventObj.id != null) {
+                            var PaymentStatusPaidId = "@((int)ProductAvailabilityStatus.Paid)";
+                            if ($("#chkDisplayBookings").is(":checked")) {
+                                $('#HdBookedEventId').val(eventObj.id);
+                                if (fields.orderItemId != null && fields.orderItemId != 0) {
+                                    $('#HdBookedEventOrderItemId').val(fields.orderItemId);
+                                }
+                                if (fields.statusId == PaymentStatusPaidId) {
+                                    $('#MarkOrderAsPaid').prop('disabled', true);
+                                }
+                                else {
+                                    $('#MarkOrderAsPaid').prop('disabled', false);
+                                }
+                                $('#HdBookedEventStartDate').val(eventObj.start != null ? moment(eventObj.start).format("@momentToShortFormat") : '');
+                                $('#BookedEventModal').modal('show');
+                            }
+                            else {
+                                $("#@Html.IdFor(model => model.AssociatedProductId)").val(fields.productId);
+                                $('#HdEventId').val(eventObj.id);
+                                $('#Name').val(fields.name);
+                                $("#ProductCost").val(fields.cost);
+                                $("#Available").val(fields.available)
+                                $("#Remaining").val(fields.remaining)
+                                // Synchronise the Kendo DropDownList and the underlying select.
+                                var statusId = fields.statusId == null ? "" : String(fields.statusId);
+                                var statusSelect = $("#@Html.IdFor(model => model.StatusId)");
+                                var statusDropdown = statusSelect.data("kendoDropDownList");
+                                if (statusDropdown) {
+                                    statusDropdown.value(statusId);
+                                    statusDropdown.trigger("change");
+                                } else {
+                                    statusSelect.val(statusId).trigger("change");
+                                }
+                                $('#Note').val(fields.note);
+                                $('#WaitingList').val(fields.waitingList);
+                                // Synchronise the Kendo DropDownList and the underlying select.
+                                var colorIdValue = fields.colorId == null ? "" : String(fields.colorId);
+                                var colorIdSelect = $("#@Html.IdFor(model => model.ColorId)");
+                                var colorIdDropdown = colorIdSelect.data("kendoDropDownList");
+                                if (colorIdDropdown) {
+                                    colorIdDropdown.value(colorIdValue);
+                                    colorIdDropdown.trigger("change");
+                                } else {
+                                    colorIdSelect.val(colorIdValue).trigger("change");
+                                }
+                                // Synchronise the Kendo DropDownList and the underlying select.
+                                var bookingTypeIdValue = fields.bookingTypeId == null ? "" : String(fields.bookingTypeId);
+                                var bookingTypeIdSelect = $("#@Html.IdFor(model => model.BookingTypeId)");
+                                var bookingTypeIdDropdown = bookingTypeIdSelect.data("kendoDropDownList");
+                                if (bookingTypeIdDropdown) {
+                                    bookingTypeIdDropdown.value(bookingTypeIdValue);
+                                    bookingTypeIdDropdown.trigger("change");
+                                } else {
+                                    bookingTypeIdSelect.val(bookingTypeIdValue).trigger("change");
+                                }
+                                $('#Description').val(fields.description);
+                                $('#EventStartDateTimeUtc').val(eventObj.start != null ?
+                                    moment(eventObj.start).format("@momentToShortFormat") : '');
+                                $('#EventEndDateTimeUtc').val(eventObj.end != null ?
+                                    moment(eventObj.end).format("@momentToShortFormat") : moment(eventObj.start).add(1, 'days').format("@momentToShortFormat"));
+                                $("#AddAccommodationAvailability").css("display", "none");
+                                $("#UpdateAccommodationAvailability").css("display", "inline-block");
+                                $('.starterror').hide();
+                                $('.enderror').hide();
+                                $('#CreateEventModal').modal('show');
+                            }
+                        }
+
+                        return true;
+                    }
+                },
+                select: function (start, end, allDay) {
+                },
+                dateClick: function (info) {
+                    if ($("#chkDisplayBookings").is(":checked")) {
+                        $('#EventStartDateTimeUtc').val(info.dateStr != null ? moment(info.dateStr).format("@momentToShortFormat") : '');
+                        $.ajax({
+                            cache: false,
+                            type: "POST",
+                            url: "@Html.Raw(Url.Action("AccommodationDailyReport"))?date=" + $('#EventStartDateTimeUtc').val() +
+                                "&groupProductId=" + ddlGroupProductId + "&associatedProductId=" + ddlAssociatedProducts,
+                            xhrFields: { responseType: "blob" },
+                            success: function (data) {
+                                var blob = new Blob([data]);
+                                var link = document.createElement('a');
+                                link.href = window.URL.createObjectURL(blob);
+                                link.download = "Daily_Report_" + $('#EventStartDateTimeUtc').val() + ".pdf";                                  
+                                link.click();
+                                var filename = "Daily_Report_" + $('#EventStartDateTimeUtc').val() + ".pdf";
+                                var file = new File([blob], filename, { type: 'application/force-download' });
+                                window.open(URL.createObjectURL(file));
+                            },
+                            error: function (error) {
+                                $("#displayAlert").trigger("click");
+                            }
+                        });
+                    }
+                    else {
+                        $("#AddAccommodationAvailability").css("display", "inline-block");
+                        $("#UpdateAccommodationAvailability").css("display", "none");
+                        $("#Available").val(1)
+                        $("#Remaining").val(1)
+                        $('#Name').val($('#@Html.IdFor(model => model.AssociatedProductId) option:selected').text());
+                        $('#EventStartDateTimeUtc').val(info.dateStr != null ? moment(info.dateStr).format("@momentToShortFormat") : '');
+                        $('#EventEndDateTimeUtc').val(info.dateStr != null ? moment(info.dateStr).add(1, 'days').format("@momentToShortFormat") : '');
+                        $('#IsDelete').removeAttr('checked');
+                        if ($('#AssociatedProductId').val() != 0) {
+                            $('.starterror').hide();
+                            $('.enderror').hide();
+                            $('#CreateEventModal').modal('show');
+                        }
+                    }
+                },
+                windowResize: function (arg) {
+                }
+            });
+
+        calendar.render();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('calendar');
+        LoadCalendar(new Date());
+    });
+</script>
+
+<nop-alert asp-alert-id="displayAlert" asp-alert-message="@T("Plugin.Apollo.Reservation.Sales.NoOrders")" />
+
+<form asp-controller="ApolloReservation" asp-action="AccommodationCalendar" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugin.Apollo.Reservation.Admin.Accommodation.Manage")
+        </h1>
+        <div class="float-right">
+            <div class="btn-group">
+                <button type="button" class="btn btn-success">
+                    <i class="fas fa-download"></i>
+                    @T("Admin.Common.Export")
+                </button>
+                <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <span class="caret"></span>
+                    <span class="sr-only">&nbsp;</span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li class="dropdown-divider"></li>
+                    <li class="dropdown-item">
+                        <button type="submit" name="ExportAccommodationToExcel" class="btn btn-success">
+                            <i class="far fa-file-excel"></i>
+                            @T("Admin.Common.Export")
+                        </button>
+                    </li>
+                    <li class="dropdown-item">
+                    </li>
+                </ul>
+            </div>
+            @if (!Model.IsLoggedInAsVendor || Model.AllowVendorsToImportProducts)
+            {
+                //a vendor cannot import products
+                <button type="button" name="importexcel" class="btn bg-olive" data-toggle="modal" data-target="#importexcel-window">
+                    <i class="fas fa-upload"></i>
+                    @T("Admin.Common.Import")
+                </button>
+            }
+            @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = AdminWidgetZones.ProductListButtons, additionalData = Model })
+        </div>
+    </div>
+    <section class="content">
+        <div class="container-fluid">
+            <div class="form-horizontal">
+                <div class="cards-group">
+                    <div class="card card-default card-search">
+                        <div class="card-body">
+                            <div class="row search-row @(!hideSearchBlock ? "opened" : "")" data-hideAttribute="@hideSearchBlockAttributeName">
+                                <div class="search-text">@T("Admin.Common.Search")</div>
+                                <div class="icon-search"><i class="fas fa-search" aria-hidden="true"></i></div>
+                                <div class="icon-collapse"><i class="far fa-angle-@(!hideSearchBlock ? "up" : "down")" aria-hidden="true"></i></div>
+                            </div>
+                            <div class="search-body @(hideSearchBlock ? "closed" : "")">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="GroupProductId" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-select asp-for="GroupProductId" asp-items="Model.AvailableGroupProducts" />
+                                                <span asp-validation-for="GroupProductId"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="AssociatedProductId" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-select asp-for="AssociatedProductId" asp-items="Model.AvailableAssociatedProducts" />
+                                                <span asp-validation-for="AssociatedProductId"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-2">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="checkbox" id="chkDisplayBookings" onchange="displayBookings();"> @T("Plugin.Apollo.Reservation.Admin.Calendar.DisplayBookings")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card card-default">
+                        <div class="card-body">
+                            <div class="content">
+                                <div class="product-templates" runat="server" ID="pnlTemplates">
+                                    <h4>@T("Plugin.Apollo.Reservation.ProductTemplate.Calendar.Information")</h4>
+                                    <span style="text-decoration: underline;">Codes</span>
+                                    <ul style="list-style-type: none; padding: 0; margin: 0;">
+                                        <li>A: - Sites Available</li>
+                                        <li>R: - Sites Remaining</li>
+                                    </ul>
+                                    <ul style="list-style-type: none; padding: 0.5em; margin: 1em 0; background-color: #fff;" id="pnlStatusInformation">
+                                        <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.LowAvailability))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.LowAvailability")</li>
+                                        <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.Available))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.Available")</li>
+                                        <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.NotAvailable))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.NotAvailable")</li>
+                                        <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.Booked))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.Booked")</li>
+                                        <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.Closed))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.Closed")</li>
+                                    </ul>
+                                    <ul style="list-style-type: none; padding: 0.5em; margin: 1em 0; background-color: #fff;display:none" id="pnlStatusInformationforBooked">
+                                        <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.Paid))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.Paid")</li>
+                                        <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.NotPaid))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.NotPaid")</li>
+                                    </ul>
+                                </div>
+                                <div id='calendar-container'>
+                                    <div id='calendar'></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
+
+<div id="CreateEventModal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Add an Event</h4>
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span> <span class="sr-only">close</span></button>
+            </div>
+            <div class="cards-group">
+                <div class="form-horizontal">
+                    <div id="modalBody" class="modal-body">
+                        <div class="form-group row">
+                        </div>
+                        <input type="hidden" id="HdEventId" />
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="Name" />
+                            </div>
+                            <div class="col-md-8">
+                                <nop-editor asp-for="Name" asp-disabled="true" />
+                                <span asp-validation-for="Name"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="StatusId" />
+                            </div>
+                            <div class="col-md-4">
+                                <nop-select asp-for="StatusId" asp-items="@Model.AvailableStatus" />
+                                <span asp-validation-for="StatusId"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="EventStartDateTimeUtc" />
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" id="EventStartDateTimeUtc" value="@Model.EventStartDateTimeUtc" />
+                                <div><span class="starterror" style="display:none; padding-left:150px; color: red;" />@T("Plugin.Apollo.Reservation.Admin.Calendar.InvalidStartDate")</div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="EventEndDateTimeUtc" />
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" id="EventEndDateTimeUtc" value="@Model.EventEndDateTimeUtc" />
+                            </div>
+                            <div><span class="enderror" style="display:none; padding-left:150px; color: red;" />@T("Plugin.Apollo.Reservation.Admin.Calendar.InvalidEndDate")</div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="BookingTypeId" />
+                            </div>
+                            <div class="col-md-4">
+                                <nop-select asp-for="BookingTypeId" asp-items="@Model.AvailableBookingTypes" />
+                                <span asp-validation-for="BookingTypeId"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="ProductCost" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="ProductCost" />
+                                <span asp-validation-for="ProductCost"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="Available" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="Available" />
+                                <span asp-validation-for="Available"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="Remaining" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="Remaining" />
+                                <span asp-validation-for="Remaining"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="Description" />
+                            </div>
+                            <div class="col-md-8">
+                                <nop-textarea asp-for="Description" />
+                                <span asp-validation-for="Description"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="Note" />
+                            </div>
+                            <div class="col-md-8">
+                                <nop-editor asp-for="Note" />
+                                <span asp-validation-for="Note"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="WaitingList" />
+                            </div>
+                            <div class="col-md-8">
+                                <nop-textarea asp-for="WaitingList" />
+                                <span asp-validation-for="WaitingList"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="ColorId" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-select asp-for="ColorId" asp-items="@await (((ProductAvailabilityColor)Model.ColorId).ToSelectListAsync())" />
+                                <span asp-validation-for="ColorId"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="IsDelete" />
+                            </div>
+                            <div class="col-md-2">
+                                <nop-editor asp-for="IsDelete" />
+                                <span asp-validation-for="IsDelete"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-horizontal">
+                    <div class="modal-footer">
+                        <button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="AddAccommodationAvailability">Save</button>
+                        <button type="submit" style="display:none" class="btn btn-primary" id="UpdateAccommodationAvailability">Apply</button>
+                        <script>
+                            $("#UpdateAccommodationAvailability").click(function () {
+                                var AvailabilityId = $("#HdEventId").val();
+                                if (AvailabilityId != null && AvailabilityId != 0) {
+                                    var AssociatedProductId = $("#@Html.IdFor(model => model.AssociatedProductId)").val();
+                                    var name = $("#@Html.IdFor(model => model.Name)").val();
+                                    var note = $("#@Html.IdFor(model => model.Note)").val();
+                                    var statusId = $("#@Html.IdFor(model => model.StatusId)").val();
+                                    var eventEndDateTimeUtc = $("#EventEndDateTimeUtc").val();
+                                    var eventStartDateTimeUtc = $("#EventStartDateTimeUtc").val();
+                                    var productCost = $("#@Html.IdFor(model => model.ProductCost)").val();
+                                    var available = $("#@Html.IdFor(model => model.Available)").val();
+                                    var remaining = $("#@Html.IdFor(model => model.Remaining)").val();
+                                    var description = $("#@Html.IdFor(model => model.Description)").val();
+                                    var waitingList = $("#@Html.IdFor(model => model.WaitingList)").val();
+                                    var colorId = $("#@Html.IdFor(model => model.ColorId)").val();
+                                    var bookingTypeId = $("#@Html.IdFor(model => model.BookingTypeId)").val();
+
+                                    if ($("#@Html.IdFor(model => model.IsDelete)").is(':checked')) {
+                                        isDelete = true;
+                                    }
+                                    else {
+                                        isDelete = false;
+                                    }
+
+                                    // Start Date checking and conversion
+                                    var startDateString = eventStartDateTimeUtc.substr(0, 10);
+                                    var startTimeString = eventStartDateTimeUtc.substr(11, 8);
+                                    var startDate = moment(startDateString, "@momentToShortFormat");
+                                    var validStartDate = moment(startDateString, "@momentToShortFormat").isValid();
+                                    var Sdate = startDate.format("@momentToYearFormat") + " " + startTimeString;
+                                    var startDateLong = moment(Sdate, "@momentToLongYearFormat");
+                                    var validStartDateLong = startDateLong.isValid();
+
+                                    if (eventStartDateTimeUtc != "" && validStartDate && validStartDateLong &&
+                                        startDate != "Invalid Date" && !isNaN(startDate)) {
+                                        $('.starterror').hide();
+                                    }
+                                    else {
+                                        $('.starterror').show();
+                                        return false;
+                                    }
+
+                                    // End Date checking and conversion
+                                    endDateString = eventEndDateTimeUtc.substr(0, 10);
+                                    endTimeString = eventEndDateTimeUtc.substr(11, 8);
+                                    var endDate = moment(endDateString, "@momentToShortFormat");
+                                    var validEndDate = moment(endDateString, "@momentToShortFormat").isValid();
+                                    var Edate = endDate.format("@momentToYearFormat") + " " + endTimeString;
+                                    var endDateLong = moment(Edate, "@momentToLongYearFormat");
+                                    var validEndDateLong = startDateLong.isValid();
+                                    if (eventEndDateTimeUtc != "" && validEndDate && validEndDateLong &&
+                                        endDate != "Invalid Date" && !isNaN(endDate)) {
+                                        $('.enderror').hide();
+                                    }
+                                    else {
+                                        $('.enderror').show();
+                                        return false;
+                                    }
+
+                                    if (endDate < startDate || endDateLong < startDateLong) {
+                                        $('.enderror').show();
+                                        return false;
+                                    }
+                                    else {
+                                        $('.enderror').hide();
+                                    }
+
+                                    var postData = {
+                                        Id: AvailabilityId,
+                                        Name: name,
+                                        Note: note,
+                                        StatusId: statusId,
+                                        EventEndDateTimeUtc: Edate,
+                                        EventStartDateTimeUtc: Sdate,
+                                        ProductCost: productCost,
+                                        Available: available,
+                                        Remaining: remaining,
+                                        ProductId: AssociatedProductId,
+                                        Description: description,
+                                        IsDelete: isDelete,
+                                        WaitingList: waitingList,
+                                        ColorId: colorId,
+                                        BookingTypeId: bookingTypeId
+                                    };
+                                    addAntiForgeryToken(postData);
+
+                                    $.ajax({
+                                        cache: false,
+                                        type: "POST",
+                                        url: "@Html.Raw(Url.Action("UpdateEvent"))",
+                                        data: postData,
+                                        success: function (data) {
+                                            $('#CreateEventModal').modal('hide');
+                                            LoadCalendar(new Date(startDate.get('year'), startDate.get('month'), startDate.get('date')));
+                                        }
+                                    });
+                                }
+                                else {
+                                    alert('select');
+                                }
+                            });
+
+                            $("#AddAccommodationAvailability").click(function () {
+
+                                var AssociatedProductId = $("#@Html.IdFor(model => model.AssociatedProductId)").val();
+                                if (AssociatedProductId != null && AssociatedProductId != 0) {
+                                    var name = $("#@Html.IdFor(model => model.Name)").val();
+                                    var note = $("#@Html.IdFor(model => model.Note)").val();
+                                    var statusId = $("#@Html.IdFor(model => model.StatusId)").val();
+                                    var eventEndDateTimeUtc = $("#EventEndDateTimeUtc").val();
+                                    var eventStartDateTimeUtc = $("#EventStartDateTimeUtc").val();
+                                    var productCost = $("#@Html.IdFor(model => model.ProductCost)").val();
+                                    var available = $("#@Html.IdFor(model => model.Available)").val();
+                                    var remaining = $("#@Html.IdFor(model => model.Remaining)").val();
+                                    var description = $("#@Html.IdFor(model => model.Description)").val();
+                                    var waitingList = $("#@Html.IdFor(model => model.WaitingList)").val();
+                                    var colorId = $("#@Html.IdFor(model => model.ColorId)").val();
+                                    var bookingTypeId = $("#@Html.IdFor(model => model.BookingTypeId)").val();
+
+                                    // Start Date checking and conversion
+                                    var startDateString = eventStartDateTimeUtc.substr(0, 10);
+                                    var startTimeString = eventStartDateTimeUtc.substr(11, 8);
+                                    var startDate = moment(startDateString, "@momentToShortFormat");
+                                    var validStartDate = moment(startDateString, "@momentToShortFormat").isValid();
+                                    var Sdate = startDate.format("@momentToYearFormat") + " " + startTimeString;
+                                    var startDateLong = moment(Sdate, "@momentToLongYearFormat");
+                                    var validStartDateLong = startDateLong.isValid();
+
+                                    if (eventStartDateTimeUtc != "" && validStartDate && validStartDateLong &&
+                                        startDate != "Invalid Date" && !isNaN(startDate)) {
+                                        $('.starterror').hide();
+                                    }
+                                    else {
+                                        $('.starterror').show();
+                                        return false;
+                                    }
+
+                                    // End Date checking and conversion
+                                    endDateString = eventEndDateTimeUtc.substr(0, 10);
+                                    endTimeString = eventEndDateTimeUtc.substr(11, 8);
+                                    var endDate = moment(endDateString, "@momentToShortFormat");
+                                    var validEndDate = moment(endDateString, "@momentToShortFormat").isValid();
+                                    var Edate = endDate.format("@momentToYearFormat") + " " + endTimeString;
+                                    var endDateLong = moment(Edate, "@momentToLongYearFormat");
+                                    var validEndDateLong = startDateLong.isValid();
+                                    if (eventEndDateTimeUtc != "" && validEndDate && validEndDateLong &&
+                                        endDate != "Invalid Date" && !isNaN(endDate)) {
+                                        $('.enderror').hide();
+                                    }
+                                    else {
+                                        $('.enderror').show();
+                                        return false;
+                                    }
+
+                                    if (endDate < startDate || endDateLong < startDateLong) {
+                                        $('.enderror').show();
+                                        return false;
+                                    }
+                                    else {
+                                        $('.enderror').hide();
+                                    }
+
+                                    var postData = {
+                                        Name: name,
+                                        Note: note,
+                                        StatusId: statusId,
+                                        EventEndDateTimeUtc: Edate,
+                                        EventStartDateTimeUtc: Sdate,
+                                        ProductCost: productCost,
+                                        Available: available,
+                                        Remaining: remaining,
+                                        ProductId: AssociatedProductId,
+                                        Description: description,
+                                        WaitingList: waitingList,
+                                        ColorId: colorId,
+                                        BookingTypeId: bookingTypeId
+                                    };
+                                    addAntiForgeryToken(postData);
+
+                                    $.ajax({
+                                        cache: false,
+                                        type: "POST",
+                                        url: "@Html.Raw(Url.Action("AddEvent"))",
+                                        data: postData,
+                                        success: function (data) {
+                                            $('#CreateEventModal').modal('hide');
+                                            LoadCalendar(new Date(startDate.get('year'), startDate.get('month'), startDate.get('date')));
+                                        }
+                                    });
+                                }
+                                else {
+                                    alert('select valid Product');
+                                }
+                            });
+                        </script>
+                    </div>
+                </div>
+                @*}*@
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="BookedEventModal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>@T("Plugin.Apollo.Reservation.DisplayBookings.BookingDetails")</h4>
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span> <span class="sr-only">close</span></button>
+            </div>
+            <div class="form-horizontal">
+                <div class="modal-body">
+                    @T("Plugin.Apollo.Reservation.DisplayBookings.Description")
+                </div>
+                <div class="modal-footer">
+                    <div id="modalBody" class="modal-body">
+                        <div class="form-group row">
+                        </div>
+                        <input type="hidden" id="HdBookedEventId" />
+                        <input type="hidden" id="HdBookedEventOrderItemId" />
+                        <input type="hidden" id="HdBookedEventStartDate" />
+                    </div>
+                </div>
+                <div class="form-horizontal">
+                    <div class="modal-footer">
+                        <button class="btn" data-dismiss="modal" aria-hidden="true">Close</button>
+                        <button type="submit" class="btn btn-primary" id="GoToOrder">Go To</button>
+                        <button type="submit" class="btn btn-primary" id="MarkOrderAsPaid">Mark As Paid</button>
+                        <script>
+                            $("#GoToOrder").click(function () {
+                                $.ajax({
+                                    cache: false,
+                                    type: "POST",
+                                    url: "@Html.Raw(Url.Action("GoToAccommodationOrder"))" + "/" + $('#HdBookedEventOrderItemId').val(),
+                                    success: function (data) {
+                                        $('#BookedEventModal').modal('hide');
+                                        window.open('@Url.Action("Edit", "Order")' + "/" + data.Id);
+                                    }
+                                });
+                            });
+                            $("#MarkOrderAsPaid").click(function () {
+                                $.ajax({
+                                    cache: false,
+                                    type: "POST",
+                                    url: "@Html.Raw(Url.Action("AccommodationMarkOrderAsPaid"))?id=" + $('#HdBookedEventOrderItemId').val(),
+                                    success: function (data) {
+                                        $('#BookedEventModal').modal('hide');
+                                        var eventStartDateTimeUtc = $("#HdBookedEventStartDate").val();
+                                        var startDateString = eventStartDateTimeUtc.substr(0, 10);
+                                        var startDate = moment(startDateString, "@momentToShortFormat");
+                                        LoadCalendar(new Date(startDate.get('year'), startDate.get('month'), startDate.get('date')));
+                                    }
+                                });
+                            });
+                        </script>
+                    </div>
+                </div>
+                @*}*@
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="importexcel-window" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="importexcel-window-title">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="importexcel-window-title">@T("Admin.Common.ImportFromExcel")</h4>
+            </div>
+            <form asp-controller="ApolloReservation" asp-action="ImportAccommodationToExcel" method="post" enctype="multipart/form-data">
+                <div class="form-horizontal">
+                    <div class="modal-body">
+                        <ul class="common-list">
+                            <li>
+                                <em>@T("Admin.Catalog.Products.List.ImportFromExcelTip")</em>
+                            </li>
+                            <li>
+                                <em>@T("Admin.Common.ImportFromExcel.ManyRecordsWarning")</em>
+                            </li>
+                            <li style="color:#3c8dbc">@T("Plugin.Apollo.Reservation.ExcelFileUploadTip")</li>
+                            <li>
+                                <a href="~/Plugins/SSI.Apollo.Core/SampleTemplate.xlsx"><i class="fa fa-download" aria-hidden="true"></i>@T("Plugin.Apollo.Reservation.SampleExcel")</a>
+
+                            </li>
+                        </ul>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <div class="label-wrapper">
+                                    <label class="control-label">
+                                        @T("Admin.Common.ExcelFile")
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-10">
+                                <input type="file" id="importexcelfile" name="importexcelfile" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">
+                            @T("Admin.Common.ImportFromExcel")
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $('#@Html.IdFor(model => model.AssociatedProductId)').change(function () {
+        LoadCalendar(new Date());
+    })
+    $('#@Html.IdFor(model => model.GroupProductId)').change(function () {
+        var Selecteditem = $(this).val();
+        var ddlAssociatedProducts = $('#@Html.IdFor(model => model.AssociatedProductId)');
+        $.ajax({
+            cache: false,
+            type: "GET",
+            url: "@(Url.Action("GetAssociatedProductsByGroupId", "ApolloReservation"))",
+            data: { GroupProductId: Selecteditem },
+            success: function (data) {
+                ddlAssociatedProducts.html('');
+                if (data != null) {
+                    $.each(data, function (id, option) {
+                        ddlAssociatedProducts.append($('<option></option>').val(option.id).html(option.name));
+                    });
+                }
+
+                LoadCalendar(new Date());
+
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                alert('Failed to retrieve associatedProducts.');
+            }
+        });
+    });
+
+    $(document).ready(function () {
+        $("#EventStartDateTimeUtc").kendoDatePicker({
+            format: "@kendoToStringFormat"
+        });
+        $("#EventEndDateTimeUtc").kendoDatePicker({
+            format: "@kendoToStringFormat"
+        });
+    });
+
+    function displayBookings() {
+        if ($("#chkDisplayBookings").is(':checked')) {
+            $("#pnlStatusInformation").hide();
+            $("#pnlStatusInformationforBooked").show();
+        }
+        else {
+            $("#pnlStatusInformation").show();
+            $("#pnlStatusInformationforBooked").hide();
+        }
+        LoadCalendar(new Date());
+    }
+
+</script>

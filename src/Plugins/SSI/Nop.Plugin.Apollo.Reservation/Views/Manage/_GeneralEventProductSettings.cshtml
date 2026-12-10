@@ -1,0 +1,91 @@
+﻿@model GeneralEventProductSettingsSearchModel
+
+@using Nop.Web.Framework.Models.DataTables
+
+<div class="cards-group">
+    <div class="card card-default">
+        <div class="card-body">
+            <p>@T("Plugin.Apollo.Reservation.GeneralEventProductSettings.Note")</p>
+            @await Html.PartialAsync("Table", new DataTablesModel
+            {
+                Name = "GeneralEventProductSettingsList-Grid",
+                UrlRead = new DataUrl("GeneralEventProductSettingsList", "GeneralEventProductSettings", null),
+                UrlDelete = new DataUrl("GeneralEventProductSettingsDelete", "GeneralEventProductSettings", null),
+                Length = Model.PageSize,
+                LengthMenu = Model.AvailablePageSizes,
+                Filters = new List<FilterParameter>
+                {
+                    new FilterParameter(nameof(Model.ProductId)),
+                    new FilterParameter(nameof(Model.GeneralEventAvailabilityStartDate)),
+                    new FilterParameter(nameof(Model.GeneralEventAvailabilityEndDate)),
+                    new FilterParameter(nameof(Model.GeneralEventDuration)),
+                    new FilterParameter(nameof(Model.GeneralEventQuantity)),
+                },
+                ColumnCollection = new List<ColumnProperty>
+                {
+                    new ColumnProperty(nameof(GeneralEventProductSettingsModel.ProductName))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.GeneralEventProductSettings.Fields.ProductId").Text,
+                        Width = "300"
+                    },
+                    new ColumnProperty(nameof(GeneralEventProductSettingsModel.ProductTypeExtension.AvailabilityStartDate))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.GeneralEventProductSettings.Fields.AvailabilityStartDate").Text,
+                        Width = "150",
+                    },
+                    new ColumnProperty(nameof(GeneralEventProductSettingsModel.ProductTypeExtension.AvailabilityEndDate))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.GeneralEventProductSettings.Fields.AvailabilityEndDate").Text,
+                        Width = "150",
+                    },
+                    new ColumnProperty(nameof(GeneralEventProductSettingsModel.ProductTypeExtension.AvailabilityDuration))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.GeneralEventProductSettings.Fields.Duration").Text,
+                        Width = "100"
+                    },
+                    new ColumnProperty(nameof(GeneralEventProductSettingsModel.ProductTypeExtension.Quantity))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.GeneralEventProductSettings.Fields.Quantity").Text,
+                        Width = "100"
+                    },
+                    new ColumnProperty(nameof(GeneralEventProductSettingsModel.ProductTypeExtension.Id))
+                    {
+                        Title = T("Admin.Common.Edit").Text,
+                        ClassName = NopColumnClassDefaults.Button,
+                        Width = "60",
+                        Render = new RenderCustom("renderColumnGeneralEventProductSettingsModelEdit")
+                    },
+                    new ColumnProperty(nameof(GeneralEventProductSettingsModel.ProductTypeExtension.Id))
+                    {
+                        Title = T("Admin.Common.Delete").Text,
+                        Width = "60",
+                        Render = new RenderButtonRemove(T("Admin.Common.Delete").Text),
+                        ClassName =  NopColumnClassDefaults.Button
+                    }
+                }
+            })
+        </div>
+        <script>
+            function renderColumnGeneralEventProductSettingsModelEdit(data, type, row, meta) {
+                return '<button onclick=\"javascript:OpenWindow(\'@Url.RouteUrl("Apollo.Reservation.GeneralEventProductSettingsCreateOrUpdate")?Id='
+                    + data + '&btnId=btnRefreshGeneralEventProductSettings\', 850, 420, true); return false;\" class="btn btn-default"><i class="fa fa-pencil"></i>@T("Admin.Common.Edit")</button>';
+            }
+            $(document).ready(function () {
+                $('#btnRefreshGeneralEventProductSettings').click(function () {
+                    //refresh grid
+                    updateTable('#GeneralEventProductSettingsList-Grid');
+
+                    //return false to don't reload a page
+                    return false;
+                });
+            });
+        </script>
+        <div class="card-body">
+            <div class="panel-footer">
+                <input type="submit" id="btnAddNewGeneralEventProductSettings" class="btn btn-primary" value="@T("Plugin.Apollo.Reservation.GeneralEventProductSettings.AddNew")"
+                       onclick="javascript:OpenWindow('@(Url.RouteUrl("Apollo.Reservation.GeneralEventProductSettingsCreateOrUpdate") + "?id=0&btnId=btnRefreshGeneralEventProductSettings")', 850, 420, true); return false;" />
+                <input type="submit" id="btnRefreshGeneralEventProductSettings" style="display: none" />
+            </div>
+        </div>
+    </div>
+</div>

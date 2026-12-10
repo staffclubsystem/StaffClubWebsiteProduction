@@ -1,0 +1,163 @@
+﻿@model AppointmentProductConfigurationModel
+
+@inject IApolloCoreService apolloCoreService
+
+@using Nop.Plugin.Apollo.Reservation.Services
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/Shared/_AdminPopupLayout.cshtml";
+
+    string kendoToStringFormat = await apolloCoreService.GetLocalisedDisplayTimeFormatAsync();
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @(Model.Id > 0 ? T("Plugin.Apollo.Reservation.AppointmentProductConfiguration.AddNew") : T("Plugin.Apollo.Reservation.AppointmentProductConfiguration.Edit"))
+        </h1>
+        <div class="float-right">
+            <button type="submit" name="save" class="btn bg-blue">
+                <i class="fa fa-floppy-o"></i>
+                @T("Admin.Common.Save")
+            </button>
+        </div>
+    </div>
+
+    @Html.ValidationSummary(false)
+    @Html.HiddenFor(model => model.Id)
+
+    if (ViewBag.RefreshPage == true)
+    {
+        <script type="text/javascript">
+            try
+            {
+                $("#@(ViewBag.btnId)", window.opener.document).click();
+            }
+            catch (e)
+            {
+                Console.log(e);
+            }
+            window.close();
+        </script>
+    }
+
+    <div class="content">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                <div class="card card-default">
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="ProductId" />
+                            </div>
+                            <div class="col-sm-6">
+                                <nop-select asp-for="ProductId" asp-items="Model.AvailableProducts" width="300px" />
+                                <span asp-validation-for="ProductId"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="DayId" />
+                            </div>
+                            <div class="col-sm-6">
+                                <nop-select asp-for="DayId" asp-items="Model.AvailableDays" width="300px" />
+                                <span asp-validation-for="DayId"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="AppointmentAvailabilityStartDate" />
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="text" id="AppointmentAvailabilityStartDate" value="@Model.AppointmentAvailabilityStartDate"
+                                       asp-for="AppointmentAvailabilityStartDate" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="AppointmentAvailabilityEndDate" />
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="text" id="AppointmentAvailabilityEndDate" value="@Model.AppointmentAvailabilityEndDate"
+                                       asp-for="AppointmentAvailabilityEndDate" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="AppointmentDuration" />
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="text" id="AppointmentDuration" value="@Model.AppointmentDuration"
+                                       asp-for="AppointmentDuration" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="Available" />
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="text" id="Available" value="@Model.Available"
+                                       asp-for="Available" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="ProductCost" />
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="text" id="ProductCost" value="@Model.ProductCost"
+                                       asp-for="ProductCost" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                                <nop-label asp-for="ColorId" />
+                            </div>
+                            <div class="col-sm-6">
+                                <nop-select asp-for="ColorId" asp-items="Model.AvailableColors" width="300px" />
+                                <span asp-validation-for="ColorId"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    $(document).ready(function () {
+
+        $("#AppointmentAvailabilityStartDate").kendoTimePicker({
+            format: "@kendoToStringFormat",
+            interval: 15
+        });
+
+        $("#AppointmentAvailabilityEndDate").kendoTimePicker({
+            format: "@kendoToStringFormat",
+            interval: 15
+        });
+
+        $("#AppointmentDuration").kendoNumericTextBox({
+            format: "n0",
+            min: 0,
+            step: 5
+        });
+
+        $("#Available").kendoNumericTextBox({
+            format: "n0",
+            min: 0,
+            step: 1
+        });
+
+        $("#ProductCost").kendoNumericTextBox({
+            format: "c",
+            min: 0,
+            decimals: 2,
+            step: 0.01
+        });
+    });
+
+</script>

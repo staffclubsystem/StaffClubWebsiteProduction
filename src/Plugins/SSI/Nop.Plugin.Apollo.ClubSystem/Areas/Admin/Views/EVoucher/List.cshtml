@@ -1,0 +1,235 @@
+@model EVoucherPageModel
+@using Nop.Plugin.Apollo.ClubSystem.Areas.Admin.Models
+@using Nop.Plugin.Apollo.Core.Infrastructure
+@using Nop.Web.Framework.Models.DataTables
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = T("Admin.EVoucher.Title").Text;
+    NopHtml.SetActiveMenuItemSystemName(EVoucherDefaults.MenuSystemName);
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">@T("Admin.EVoucher.Title")</h1>
+    <div class="float-right">
+        <button type="button" id="btn-update-selected" class="btn btn-primary">
+            <i class="fas fa-save"></i>
+            @T("Admin.EVoucher.UpdateSelected")
+        </button>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="cards-group">
+            @if (Model.HasTicketsNeedingLink)
+            {
+                <div class="alert alert-warning">
+                    @T("Admin.EVoucher.NeedsLink.Banner")
+                </div>
+            }
+
+            <div class="card card-default">
+                <div class="card-header">@T("Admin.EVoucher.Import.Title")</div>
+                <div class="card-body">
+                    <form asp-action="ImportFromXls" asp-controller="EVoucher" asp-area="@AreaNames.ADMIN" method="post" enctype="multipart/form-data" autocomplete="off">
+                        <div class="form-group row">
+                            <div class="col-md-6">
+                                <input type="file" name="importexcelfile" accept=".xlsx,.xls" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-upload"></i>
+                                    @T("Admin.EVoucher.Import.Submit")
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @if (!Model.HasTicketsNeedingLink)
+            {
+                <div class="card card-default card-search">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <nop-label asp-for="SearchModel.SearchSku" />
+                                <nop-select asp-for="SearchModel.SearchSku" asp-items="Model.SearchModel.AvailableSkus" />
+                            </div>
+                            <div class="col-md-2">
+                                <nop-label asp-for="SearchModel.SearchStatusId" />
+                                <nop-select asp-for="SearchModel.SearchStatusId" asp-items="Model.SearchModel.AvailableStatuses" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-label asp-for="SearchModel.SearchBarCode" />
+                                <nop-editor asp-for="SearchModel.SearchBarCode" />
+                            </div>
+                            <div class="col-md-2">
+                                <nop-label asp-for="SearchModel.SearchOrderId" />
+                                <nop-editor asp-for="SearchModel.SearchOrderId" />
+                            </div>
+                            <div class="col-md-3">
+                                <button type="button" id="search-evouchers" class="btn btn-primary mt-4">
+                                    <i class="fas fa-search"></i>
+                                    @T("Admin.Common.Search")
+                                </button>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.SkuTotalsText))
+                        {
+                            <p class="text-muted mt-2">@T("Admin.EVoucher.Totals"): @Model.SkuTotalsText</p>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="card card-default">
+                <div class="card-body">
+                    <input type="hidden" asp-for="SearchModel.NeedsLinkMode" />
+                    @await Html.PartialAsync("Table", new DataTablesModel
+                    {
+                        Name = "evouchers-grid",
+                        UrlRead = new DataUrl("List", "EVoucher", new RouteValueDictionary { ["area"] = AreaNames.ADMIN }),
+                        SearchButtonId = Model.HasTicketsNeedingLink ? null : "search-evouchers",
+                        Length = Model.SearchModel.PageSize,
+                        LengthMenu = Model.SearchModel.AvailablePageSizes,
+                        Filters = new List<FilterParameter>
+                        {
+                            new FilterParameter(nameof(EVoucherSearchModel.SearchSku), nameof(Model.SearchModel)),
+                            new FilterParameter(nameof(EVoucherSearchModel.SearchBarCode), nameof(Model.SearchModel)),
+                            new FilterParameter(nameof(EVoucherSearchModel.SearchOrderId), nameof(Model.SearchModel)),
+                            new FilterParameter(nameof(EVoucherSearchModel.SearchStatusId), nameof(Model.SearchModel)),
+                            new FilterParameter(nameof(EVoucherSearchModel.NeedsLinkMode), nameof(Model.SearchModel))
+                        },
+                        ColumnCollection = new List<ColumnProperty>
+                        {
+                            new ColumnProperty(nameof(EVoucherModel.Id))
+                            {
+                                Title = T("Admin.Common.Select").Text,
+                                Width = "50",
+                                ClassName = NopColumnClassDefaults.CenterAll,
+                                Render = new RenderCustom("renderEVoucherSelect")
+                            },
+                            new ColumnProperty(nameof(EVoucherModel.Id))
+                            {
+                                Title = T("Admin.Common.Id").Text,
+                                Width = "60"
+                            },
+                            new ColumnProperty(nameof(EVoucherModel.SupplierOrder))
+                            {
+                                Title = T("Admin.EVoucher.Fields.SupplierOrder").Text,
+                                Width = "120"
+                            },
+                            new ColumnProperty(nameof(EVoucherModel.StatusName))
+                            {
+                                Title = T("Admin.EVoucher.Fields.Status").Text,
+                                Width = "80"
+                            },
+                            new ColumnProperty(nameof(EVoucherModel.Sku))
+                            {
+                                Title = T("Admin.EVoucher.Fields.Sku").Text,
+                                Width = "100"
+                            },
+                            new ColumnProperty(nameof(EVoucherModel.BarCode))
+                            {
+                                Title = T("Admin.EVoucher.Fields.BarCode").Text,
+                                Width = "140",
+                                Render = new RenderCustom("renderEVoucherBarCode")
+                            },
+                            new ColumnProperty(nameof(EVoucherModel.Link))
+                            {
+                                Title = T("Admin.EVoucher.Fields.Link").Text,
+                                Width = "220",
+                                Render = new RenderCustom("renderEVoucherLink")
+                            },
+                            new ColumnProperty(nameof(EVoucherModel.OrderId))
+                            {
+                                Title = T("Admin.EVoucher.Fields.OrderId").Text,
+                                Width = "100",
+                                Render = new RenderCustom("renderEVoucherOrderId")
+                            },
+                            new ColumnProperty(nameof(EVoucherModel.CreatedOn))
+                            {
+                                Title = T("Admin.Common.CreatedOn").Text,
+                                Width = "140",
+                                Render = new RenderDate()
+                            }
+                        }
+                    })
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script asp-location="Footer">
+    function renderEVoucherSelect(data, type, row, meta) {
+        if (row.Selectable) {
+            return '<input type="checkbox" class="checkboxGroups evoucher-select" data-ticketid="' + row.Id + '" />';
+        }
+        return '';
+    }
+
+    function renderEVoucherBarCode(data, type, row, meta) {
+        if (row.Link) {
+            return '<a href="' + row.Link + '" target="_blank" rel="noopener">' + (data || '') + '</a>';
+        }
+        return data || '';
+    }
+
+    function renderEVoucherLink(data, type, row, meta) {
+        if (row.LinkEditable) {
+            return '<input type="text" class="form-control evoucher-link" data-ticketid="' + row.Id + '" value="' + (data || '') + '" />';
+        }
+        return data || '';
+    }
+
+    function renderEVoucherOrderId(data, type, row, meta) {
+        if (row.OrderIdEditable) {
+            return '<input type="number" class="form-control evoucher-orderid" data-ticketid="' + row.Id + '" value="' + (data || 0) + '" min="0" />';
+        }
+        return data || 0;
+    }
+
+    $(function () {
+        $('#btn-update-selected').on('click', function () {
+            var models = [];
+            var table = $('#evouchers-grid').DataTable();
+            table.rows({ page: 'current' }).every(function () {
+                var rowData = this.data();
+                var $node = $(this.node());
+                models.push({
+                    Id: rowData.Id,
+                    Link: $node.find('.evoucher-link').val() || rowData.Link || '',
+                    OrderId: parseInt($node.find('.evoucher-orderid').val() || rowData.OrderId || '0', 10) || 0,
+                    Selected: $node.find('.evoucher-select').is(':checked')
+                });
+            });
+
+            var postData = {};
+            addAntiForgeryToken(postData);
+
+            $.ajax({
+                cache: false,
+                type: 'POST',
+                url: '@Url.Action("UpdateSelected", "EVoucher", new { area = AreaNames.ADMIN })',
+                data: JSON.stringify(models),
+                contentType: 'application/json; charset=utf-8',
+                headers: {
+                    'RequestVerificationToken': postData.__RequestVerificationToken
+                },
+                success: function (data) {
+                    if (data && data.Errors && data.Errors.length) {
+                        display_nop_error(data);
+                        return;
+                    }
+                    location.reload();
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    showAlert('updateFailed', errorThrown);
+                }
+            });
+        });
+    });
+</script>

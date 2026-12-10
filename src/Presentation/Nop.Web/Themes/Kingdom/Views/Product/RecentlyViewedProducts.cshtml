@@ -1,0 +1,43 @@
+﻿@model IList<ProductOverviewModel>
+@{
+    Layout = "_ColumnsTwo";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.RecentlyViewedProducts").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-recently-viewed-products-page");
+}
+
+@section Breadcrumb
+{
+    <div class="breadcrumb">
+        <div class="page-title">
+            <h1>@T("Products.RecentlyViewedProducts")</h1>
+        </div>
+       <ul itemscope="" itemtype="http://schema.org/BreadcrumbList">
+          <li><a href="@Url.RouteUrl("Homepage")" title="Home">@T("Products.Breadcrumb.Top")</a> <span class="delimiter">/</span></li>
+          <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+             <strong class="current-item" itemprop="name">@T("Products.RecentlyViewedProducts")</strong> <span itemprop="item" itemscope="" itemtype="http://schema.org/Thing" id="/software"> </span>
+             <meta itemprop="position" content="2">
+          </li>
+       </ul>
+    </div>
+}
+
+<div class="page recently-viewed-products-page">
+    <div class="page-body">
+        @if (Model.Count > 0)
+        {
+            <div class="product-grid">
+                <div class="item-grid">
+                    @foreach (var product in Model)
+                    {
+                        <div class="item-box">
+                            @await Html.PartialAsync("_ProductBox", product)
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

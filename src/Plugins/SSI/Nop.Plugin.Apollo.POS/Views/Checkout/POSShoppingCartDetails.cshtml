@@ -1,0 +1,310 @@
+@model POSShoppingCartModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Media
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Tax
+
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+@inject MediaSettings mediaSettings
+@inject OrderSettings orderSettings
+
+@{
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/js/public.ajaxcart.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/js/public.common.js");
+}
+
+<style>
+    .input-group-button {
+        padding: 0 0 0 10px;
+        border-color: transparent;
+        background: none;
+    }
+</style>
+<div class="checkout-content">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="form-group row">
+                <div class="col-md-4">
+                    <nop-label asp-for="CategoryId" />
+                </div>
+                <div class="col-md-6">
+                    <nop-select asp-for="CategoryId" asp-items="Model.AvailableCategories" />
+                    <span asp-validation-for="CategoryId"></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="form-group row">
+                <div class="col-md-2">
+                    <nop-label asp-for="ProductId" />
+                </div>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <nop-select asp-for="ProductId" asp-items="Model.AvailableProducts" />
+                        <script>
+                            $(function() {
+                                $("#@Html.IdFor(model => model.ProductId)").select2({})
+                            });
+                        </script>
+                        <div class="input-group-addon input-group-button">
+                            <button type="submit" id="POSfunction" name="POSfunction" value="POSfunction" class="btn btn-success">
+                                @T("Plugin.Apollo.POS.Checkout.Function")
+                            </button>
+                        </div>
+                        <div class="input-group-addon input-group-button">
+                            <button type="submit" id="POSrestart" name="POSrestart" value="POSrestart" class="btn btn-danger">
+                                @T("Plugin.Apollo.POS.Checkout.Restart")
+                            </button>
+                        </div>
+                    </div>
+                    <span asp-validation-for="ProductId"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-5">
+            <div class="form-group row">
+                <div class="col-md-4">
+                    <nop-label asp-for="Quantity" />
+                </div>
+                <div class="col-md-2">
+                    <nop-editor asp-for="Quantity" />
+                    <span asp-validation-for="Quantity"></span>
+                </div>
+                <div class="col-md-1">
+                    <nop-label asp-for="Price" />
+                </div>
+                <div class="col-md-3">
+                    <nop-editor asp-for="Price" />
+                    <span asp-validation-for="Price"></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="form-group row">
+                <div class="col-md-2">
+                    <nop-label asp-for="ProductVariantId" />
+                </div>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <nop-select asp-for="ProductVariantId" asp-items="Model.AvailableProductVariants" />
+                        <div class="input-group-addon input-group-button">
+                            <button type="submit" id="POSaddtocart" name="POSaddtocart" value="POSaddtocart" class="button-1 add-to-cart-button">
+                                @T("Plugin.Apollo.POS.Checkout.AddtoCart")
+                            </button>
+                        </div>
+                        <div class="input-group-addon input-group-button">
+                            <button type="submit" id="POScheckout" name="POScheckout" value="POScheckout" class="button-1 checkout-button">
+                                @T("Plugin.Apollo.POS.Checkout.Checkout")
+                            </button>
+                        </div>
+                    </div>
+                    <span asp-validation-for="ProductVariantId"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-5">
+            <div class="form-group row">
+                <div class="col-md-4">
+                </div>
+                <div class="col-md-3">
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="form-group row">
+                <div class="col-md-3">
+                </div>
+                <div class="col-md-3">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="product-attributes-popup" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" id="product-attributes-popup-container">
+        </div>
+    </div>
+</div>
+
+<script>
+    $('#@Html.IdFor(model => model.CategoryId)').change(function () {
+        var Selecteditem = $(this).val();
+        var ddlProducts = $('#@Html.IdFor(model => model.ProductId)');
+        var ddlProductVariants = $('#@Html.IdFor(model => model.ProductVariantId)');
+        $.ajax({
+            cache: false,
+            type: "GET",
+            url: "@(Url.Action("GetProductsByCategoryId", "Member"))",
+            data: {  customerId: @Model.Customer.Id, categoryId: Selecteditem },
+            success: function (data) {
+                ddlProductVariants.html('');
+                ddlProductVariants.append($('<option></option>').val(0).html("No option to Select"));
+                ddlProducts.html('');
+                if (data != null) {
+                    $.each(data, function (id, option) {
+                        ddlProducts.append($('<option></option>').val(option.id).html(option.name));
+                    });
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                alert('Failed to retrieve Products.');
+            }
+        });
+    });
+    $('#@Html.IdFor(model => model.ProductId)').change(function () {
+        var Selecteditem = $(this).val();
+        var ddlProductVariants = $('#@Html.IdFor(model => model.ProductVariantId)');
+        var productQuantity = $('#@Html.IdFor(model => model.Quantity)');
+        var productPrice = $('#@Html.IdFor(model => model.Price)');
+        $.ajax({
+            cache: false,
+            type: "GET",
+            url: "@(Url.Action("GetProductVariantsByProductId", "Member"))",
+            data: {  customerId: @Model.Customer.Id, productId: Selecteditem },
+            success: function (data) {
+                if (data.frontEndSelectionUrl) {
+                    window.location.assign(data.frontEndSelectionUrl);
+                    return;
+                }
+
+                if (data.productList) {
+                    ddlProductVariants.html('');
+                    if (data != null) {
+                        $.each(data.productList, function (id, option) {
+                            ddlProductVariants.append($('<option></option>').val(option.id).html(option.name));
+                        });
+                    }
+
+                    if (data.productList.length <= 1) {
+                        // if no product variants, show product attributes
+                        $.ajax({
+                            cache: false,
+                            type: "POST",
+                            url: "@Url.Action("GetProductAttributesByProductId", "Member")?customerId=@Model.Customer.Id&productId=" + Selecteditem,
+                            contentType: "application/json",
+                            data: JSON.stringify([]),
+                            success: function (response){
+
+                                $('#product-attributes-popup-container').html(response);
+
+                                if (response) {
+                                    $('#product-attributes-popup').modal('show');
+                                }
+                            }
+                        })
+                    }
+                }
+
+                if (data.orderMinimumQuantity) {
+                    productQuantity.val(data.orderMinimumQuantity);
+                }
+                if (data.price) {
+                    productPrice.val(data.price);
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                alert('Failed to retrieve Product Options.');
+            }
+        });
+    });
+    $('#@Html.IdFor(model => model.ProductVariantId)').change(function () {
+        var Selecteditem = $(this).val();
+        var productQuantity = $('#@Html.IdFor(model => model.Quantity)');
+        var productPrice = $('#@Html.IdFor(model => model.Price)');
+        $.ajax({
+            cache: false,
+            type: "GET",
+            url: "@(Url.Action("SaveProductVariantId", "Member"))",
+            data: { customerId: @Model.Customer.Id, productVariantId: Selecteditem },
+            success: function (data) {
+                if (data.frontEndSelectionUrl) {
+                    window.location.assign(data.frontEndSelectionUrl);
+                    return;
+                }
+
+                if (data.orderMinimumQuantity) {
+                    productQuantity.val(data.orderMinimumQuantity);
+                }
+                if (data.price) {
+                    productPrice.val(data.price);
+                }
+
+                // show product attributes
+                $.ajax({
+                    cache: false,
+                    type: "POST",
+                    url: "@Url.Action("GetProductAttributesByProductId", "Member")?customerId=@Model.Customer.Id&productId=" + Selecteditem,
+                    contentType: "application/json",
+                    data: JSON.stringify([]),
+                    success: function (response){
+                        $('#product-attributes-popup-container').html(response);
+
+                        if (response) {
+                            $('#product-attributes-popup').modal('show');
+                        }
+                    }
+                })
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                alert('Failed to save Product Variant Id.');
+            }
+        });
+    });
+    function displayProductAttributes(productId) {
+        $.ajax({
+            cache: false,
+            url: "@Html.Raw(Url.RouteUrl("DisplayProductAttributes", new { productId = 1 }))",
+            data: $('#shopping-cart-form').serialize(),
+            type: "POST",
+            success: function (data, textStatus, jqXHR) {
+                $(document).trigger({ type: "product_attributes_changed", changedData: data });
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        $('#product-attributes-popup').on('hidden.bs.modal', function (e) {
+            $('#@Html.IdFor(m => m.ProductId)').val('0').trigger('change');
+        });
+        @if (ViewBag.ProductId != null)
+        {
+            <text>
+                $('#product-attributes-popup').modal('show');
+                var warningList = @Html.Raw(Json.Serialize(ViewBag.ProductWarnings));
+                $.ajax({
+                    cache: false,
+                    type: "POST",
+                    url: "@Url.Action("GetProductAttributesByProductId", "Member")?customerId=@Model.Customer.Id&productId=@ViewBag.ProductId",
+                    contentType: "application/json",
+                    data: JSON.stringify(warningList),
+                    success: function (response){
+
+                        $('#product-attributes-popup-container').html(response);
+
+                        if (response) {
+                            $('#product-attributes-popup').modal('show');
+                        }
+                    }
+                });
+            </text>
+        }
+    });
+</script>
+
+@if (ViewBag.OrderId != null)
+{
+    <script>
+        $(document).ready(function () {
+            $('#payment-info-popup').modal('show');
+        });
+    </script>
+}

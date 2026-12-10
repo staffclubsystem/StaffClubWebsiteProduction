@@ -1,0 +1,16 @@
+﻿# Nop.Plugin.Apollo.POS development notes
+
+This plugin targets **nopCommerce 4.90** and **.NET 9.0**. It is designed to build against a nopCommerce source checkout rather than as a standalone binary. In the Staff Club Website System, the nopCommerce source root is `StaffClubWebsiteSystem/src`, which must be supplied as `SolutionDir` when this repository is built outside the parent solution.
+
+```bash
+DOTNET_ROOT=/path/to/dotnet \
+PATH=/path/to/dotnet:$PATH \
+dotnet build Nop.Plugin.Apollo.POS.csproj \
+  -p:SolutionDir=/path/to/nopcommerce/src/
+```
+
+The plugin output directory is `$(SolutionDir)\Presentation\Nop.Web\Plugins\SSI.Apollo.POS`. Build outputs should be deployed from that directory; source-controlled plugin files should never be copied manually into the runtime plugin folder.
+
+Third-party NuGet dependencies must be declared in the project file and `CopyLocalLockFileAssemblies` must remain enabled so runtime assemblies are copied to the plugin output. Do not commit generated binaries, `bin`, `obj`, package caches, or vendor library distributions unless the repository has an explicit and documented reason to do so.
+
+Changes inherited from a nopCommerce upgrade must be committed as `UPSTREAM-SYNC`. Corrections to the plugin’s original behavior must be committed as `LOCAL-FIX`. Keep custom forks of nopCommerce controllers, services, layouts, and views as small as possible, and add regression coverage whenever a fork is unavoidable.

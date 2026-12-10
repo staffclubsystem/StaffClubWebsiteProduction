@@ -1,0 +1,20 @@
+/*
+ * Apollo Booking Form v4.7 for Pacific Theme
+ */
+
+.attributes .option-list input[type="radio"] {
+    position: inherit;
+    z-index: inherit;
+    opacity: inherit;
+}
+
+.attributes .option-list input[type="checkbox"] {
+    position: inherit;
+    z-index: inherit;
+    opacity: inherit;
+}
+
+.attributes dt {
+    padding: 5px 0px 2px 0px;
+    font-weight: bold;
+}

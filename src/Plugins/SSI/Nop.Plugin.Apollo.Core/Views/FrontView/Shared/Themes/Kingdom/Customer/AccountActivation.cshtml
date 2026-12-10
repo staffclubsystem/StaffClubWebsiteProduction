@@ -1,0 +1,57 @@
+@model Nop.Plugin.Apollo.ClubSystem.Models.ClubAccountActivationModel
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AddTitleParts(T("PageTitle.AccountActivation").Text);
+    NopHtml.AppendPageCssClassParts("html-account-activation-page");
+}
+
+<div class="page account-activation-page">
+    <div class="page-title">
+        <h1>@T("Account.AccountActivation")</h1>
+    </div>
+    <div class="page-body">
+        @if (!string.IsNullOrEmpty(Model.Result))
+        {
+            <div class="result">
+                @Model.Result
+            </div>
+            <div class="buttons">
+                <a href="@Model.ReturnUrl" class="button-1">@T("Account.Login")</a>
+            </div>
+        }
+        @if (Model.ShowForm)
+        {
+            <form asp-controller="ClubCustomer" asp-action="AccountActivationVerify" method="post" autocomplete="off">
+                <input type="hidden" asp-for="Token" />
+                <input type="hidden" asp-for="Email" />
+                <input type="hidden" asp-for="Guid" />
+                <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                <section class="fieldset">
+                    <div class="form-fields">
+                        <div class="inputs">
+                            <label asp-for="MemberServiceNumber" asp-postfix=":"></label>
+                            <input asp-for="MemberServiceNumber" />
+                            <nop-required />
+                            <span asp-validation-for="MemberServiceNumber"></span>
+                        </div>
+                        <div class="inputs date-of-birth">
+                            <label>@T("Account.Fields.DateOfBirth"):</label>
+                            <nop-date-picker asp-day-name="@Html.NameFor(x => x.DateOfBirthDay)"
+                                             asp-month-name="@Html.NameFor(x => x.DateOfBirthMonth)"
+                                             asp-year-name="@Html.NameFor(x => x.DateOfBirthYear)"
+                                             asp-begin-year="@(DateTime.Now.AddYears(-110))"
+                                             asp-end-year="@(DateTime.UtcNow)" />
+                            <span asp-validation-for="DateOfBirthDay"></span>
+                            <span asp-validation-for="DateOfBirthMonth"></span>
+                            <span asp-validation-for="DateOfBirthYear"></span>
+                        </div>
+                    </div>
+                </section>
+                <section class="buttons">
+                    <button type="submit" class="button-1">@T("Account.AccountActivation.Verify")</button>
+                </section>
+            </form>
+        }
+    </div>
+</div>

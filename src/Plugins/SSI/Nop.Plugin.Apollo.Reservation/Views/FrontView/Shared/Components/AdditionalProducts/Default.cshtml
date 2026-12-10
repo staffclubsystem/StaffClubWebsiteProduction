@@ -1,0 +1,90 @@
+﻿@model Nop.Web.Models.Catalog.ProductDetailsModel
+
+@using Nop.Core.Domain.Seo
+@inject Nop.Core.IWebHelper webHelper
+@inject SeoSettings seoSettings
+
+@{
+    NopHtml.AppendPageCssClassParts("html-product-details-page");
+}
+
+@if (Model.AssociatedProducts.Count > 0)
+{
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/additionalproducts.css");
+
+    <div class="page product-details-page">
+        <div class="page-body">
+            @await Component.InvokeAsync("Widget", new { widgetZone = PublicWidgetZones.ProductDetailsTop, additionalData = Model })
+            <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form">
+                <div data-productid="@Model.ManageInventoryMethod">
+                    <div class="product-collateral-simple">
+                        <!--associated products-->
+                        <div class="product-variant-list">
+                            @if (!string.IsNullOrWhiteSpace(Model.FullDescription) && Model.AssociatedProducts.Count > 0)
+                            {
+                                <div class="booking-full-description">
+                                    @Html.Raw(Model.FullDescription)
+                                </div>
+                            }
+                            @foreach (var variant in Model.AssociatedProducts)
+                            {
+                                var controlId = $"AdditionalProduct-{@Model.ManageInventoryMethod}-EnteredQuantity_{@Model.Id}_{@variant.Id}";
+
+                                <div class="product-variant-line-simple" data-productid="@variant.Id">
+                                    <div class="variant-overview-simple">
+                                        <div class="container">
+                                            <div class="container_col-1">
+
+                                                @if (!string.IsNullOrWhiteSpace(variant.Name))
+                                                {
+                                                    <div class="variant-name">
+                                                        @variant.Name
+                                                    </div>
+                                                }
+                                                @if (!string.IsNullOrWhiteSpace(variant.ShortDescription))
+                                                {
+                                                    <div class="variant-description">
+                                                        @Html.Raw(variant.ShortDescription)
+                                                    </div>
+                                                }
+                                                <!--availability-->
+                                                @await Html.PartialAsync("_Availability", variant)
+                                            </div>
+                                            <div class="container_col-2">
+                                                <!--price & add to cart-->
+                                                @{
+                                                    var dataDictPrice = new ViewDataDictionary(ViewData);
+                                                    dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{variant.Id}";
+                                                    @await Html.PartialAsync("_ProductPrice", variant.ProductPrice, dataDictPrice)
+                                                }
+                                                <!--price breaks-->
+                                                @await Html.PartialAsync("_ProductTierPrices", variant.TierPrices)
+                                            </div>
+                                            <div class="container_col-3">
+                                                @if (!variant.AddToCart.DisableBuyButton)
+                                                {
+                                                    <div class="add-to-cart-panel">
+                                                        <label asp-for="AddToCart.EnteredQuantity" asp-postfix=":" class="qty-label"></label>
+                                                        @if (variant.AddToCart.AllowedQuantities.Count > 0)
+                                                        {
+                                                            <select asp-for="AddToCart.EnteredQuantity" name="@controlId" asp-items="variant.AddToCart.AllowedQuantities" class="qty-dropdown"></select>
+                                                        }
+                                                        else
+                                                        {
+                                                            <input asp-for="AddToCart.EnteredQuantity" name="@controlId" class="qty-input" type="text" />
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </form>
+            @await Component.InvokeAsync("Widget", new { widgetZone = PublicWidgetZones.ProductDetailsBottom, additionalData = Model })
+        </div>
+    </div>
+}

@@ -1,0 +1,177 @@
+﻿@model ProductDetailsModel.AddToCartModel
+@using Nop.Core.Domain.Orders
+
+@using Nop.Plugin.Apollo.Core.Services
+@using Nop.Plugin.Apollo.Core.Settings
+
+@inject IApolloCoreService apolloCoreService
+@inject ApolloCoreSettings apolloCoreSettings
+
+@{
+    var isAccommodationOption = false;
+    var isReservationSite = false;
+    var isRental = false;
+    var isAppointment = false;
+    var displayQuantity = true;
+
+    if (await apolloCoreService.IsApolloSystemProductAsync(Model.ProductId))
+    {
+
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/addtocart.css");
+
+        isAccommodationOption = await apolloCoreService.IsAccommodationOptionsAsync(Model.ProductId);
+        isReservationSite = await apolloCoreService.IsReservationSiteAsync(Model.ProductId);
+        isRental = await apolloCoreService.IsRentalAsync(Model.ProductId);
+        isAppointment = await apolloCoreService.IsAppointmentAsync(Model.ProductId) || await apolloCoreService.IsAppointmentEventAsync(Model.ProductId);;
+        displayQuantity = !await apolloCoreService.IsApolloSystemProductAsync(Model.ProductId) || apolloCoreSettings.DisplayQuantityEntry;
+    }
+}
+
+@if (Model.UpdatedShoppingCartItemId > 0)
+{
+    <input asp-for="UpdatedShoppingCartItemId" type="hidden" />
+}
+@if (!Model.DisableBuyButton || Model.CustomerEntersPrice)
+{
+    <div class="add-to-cart">
+        @if (Model.CustomerEntersPrice)
+        {
+            <div class="customer-entered-price">
+                <div class="price-input">
+                    <label asp-for="CustomerEnteredPrice" asp-postfix=":" class="enter-price-label"></label>
+                    @*round price*@
+                    <input asp-for="CustomerEnteredPrice" value="@Convert.ToInt32(Math.Ceiling(Model.CustomerEnteredPrice))" class="enter-price-input" />
+                </div>
+                <div class="price-range">
+                    @Model.CustomerEnteredPriceRange
+                </div>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.MinimumQuantityNotification))
+        {
+            <div class="min-qty-notification">@Model.MinimumQuantityNotification</div>
+        }
+        @if (!Model.DisableBuyButton)
+        {
+            <div class="add-to-cart-panel">
+                <label asp-for="EnteredQuantity" asp-postfix=":" class="qty-label"></label>
+                @if (Model.AllowedQuantities.Count > 0)
+                {
+                    <select asp-for="EnteredQuantity" asp-items="Model.AllowedQuantities" id="product_enteredQuantity_@Model.ProductId" class="qty-dropdown" aria-label=@T("Products.Qty.AriaLabel")></select>
+                    <script asp-location="Footer">
+                        $(document).ready(function () {
+                            $("#product_enteredQuantity_@Model.ProductId").on("change", function () {
+                                var data = {
+                                    productId: @Model.ProductId,
+                                    quantity: $('#product_enteredQuantity_@Model.ProductId').find(":selected").text()
+                                };
+                                $(document).trigger({ type: "product_quantity_changed", changedData: data });
+                            });
+                        });
+                    </script>
+                }
+                else
+                {
+                    <div class="add-to-cart-qty-wrapper">
+						<input asp-for="EnteredQuantity" id="product_enteredQuantity_@Model.ProductId" class="qty-input" type="text" aria-label=@T("Products.Qty.AriaLabel")/>
+                        <span class="plus">+</span>
+                        <span class="minus">-</span>
+                    </div>
+                    <script asp-location="Footer">
+                        //when a customer clicks 'Enter' button we submit the "add to cart" button (if visible)
+                        $(document).ready(function() {
+                            $("#@Html.IdFor(model => model.EnteredQuantity)").on("keydown", function(event) {
+                                if (event.keyCode == 13) {
+                                    $("#add-to-cart-button-@Model.ProductId").trigger("click");
+                                    return false;
+                                }
+                            });
+
+                            $("#product_enteredQuantity_@Model.ProductId").on("input propertychange paste", function () {
+                                var data = {
+                                    productId: @Model.ProductId,
+                                    quantity: $('#product_enteredQuantity_@Model.ProductId').val()
+                                };
+                                $(document).trigger({ type: "product_quantity_changed", changedData: data });
+                            });
+                        });
+                    </script>
+                }
+                @{
+                    var addToCartText = "";
+                    if (Model.UpdatedShoppingCartItemId > 0 && Model.UpdateShoppingCartItemType.HasValue && Model.UpdateShoppingCartItemType.Value == ShoppingCartType.ShoppingCart)
+                    {
+                        addToCartText = T("ShoppingCart.AddToCart.Update").Text;
+                    }
+                    else
+                    {
+                        addToCartText = T("ShoppingCart.AddToCart").Text;
+                        if (Model.IsRental)
+                        {
+                            addToCartText = T("ShoppingCart.Rent").Text;
+                        }
+                        else if (isAppointment || isAccommodationOption)
+                        {
+                            addToCartText = T("Plugin.Apollo.Core.Book").Text;
+                        }
+                        if (Model.AvailableForPreOrder)
+                        {
+                            addToCartText = T("ShoppingCart.PreOrder").Text;
+                        }
+                    }
+                    if (isAccommodationOption)
+                    {
+                        <input type="button" id="add-to-cart-button-@Model.ProductId"
+                               class="button-1 add-to-cart-button-apollo" value="@addToCartText"
+                               data-productid="@Model.ProductId"
+                               onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl("AddProductsToCart-AccommodationOption",
+                               new { productId = Model.ProductId, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })',
+                                   '#product-details-form'); return false;" />
+                    }
+                    else if (isRental)
+                    {
+                        <input type="button" id="add-to-cart-button-@Model.ProductId"
+                               class="button-1 add-to-cart-button-apollo" value="@addToCartText"
+                               data-productid="@Model.ProductId"
+                               onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl("AddProductsToCart-Rental",
+                               new { productId = Model.ProductId, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })',
+                                   '#product-details-form'); return false;" />
+
+                    }
+                    else if (isAppointment)
+                    {
+                        <input type="button" id="add-to-cart-button-@Model.ProductId"
+                               class="button-1 add-to-cart-button-apollo" value="@addToCartText"
+                               data-productid="@Model.ProductId"
+                               onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl("AddProductsToCart-Appointment",
+                               new { productId = Model.ProductId, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })',
+                                   '#product-details-form'); return false;" />
+                    }
+                    else
+                    {
+                        <button type="button" id="add-to-cart-button-@Model.ProductId"
+                                class="button-1 add-to-cart-button"
+                                data-productid="@Model.ProductId"
+                                onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl("AddProductToCart-Details",
+                                new {productId = Model.ProductId, shoppingCartTypeId = (int) ShoppingCartType.ShoppingCart})',
+                                    '#product-details-form');return false;">
+                            <span>@addToCartText</span>
+                        </button>
+                    }
+                }
+            </div>
+            if (!string.IsNullOrEmpty(Model.PreOrderAvailabilityStartDateTimeUserTime))
+            {
+                <div class="pre-order-availability-date">
+                    <label>@T("ShoppingCart.PreOrderAvailability"):</label>
+                    <span>@Html.Raw(Model.PreOrderAvailabilityStartDateTimeUserTime)</span>
+                </div>
+            }
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsAddInfo, additionalData = Model })
+    </div>
+}
+else if (await apolloCoreService.IsInformationAsync(Model.ProductId))
+{
+    @await Html.PartialAsync("_DisplayApolloProduct", Model)
+}

@@ -1,0 +1,56 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<Copyright>Copyright © Select Systems International</Copyright>
+		<Company>Select Systems International - www.selectsystems.com.au</Company>
+		<Authors>Select Systems International</Authors>
+		<Description>This plugin allows you to use extended the functionality for import and export of products, categories, customers and orders</Description>
+		<PackageLicenseUrl></PackageLicenseUrl>
+		<PackageProjectUrl>https://www.selectsystems.com.au/import-export-manager</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/SelectSystemsInternational/Nop.Plugin.Misc.ImportExportManager</RepositoryUrl>
+		<RepositoryType>Git</RepositoryType>
+		<!--Set this parameter to true to get the dlls copied from the NuGet cache to the output of your project.
+			You need to set this parameter to true if your plugin has a nuget package 
+			to ensure that the dlls copied from the NuGet cache to the output of your project-->
+		<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+		<Version>4.90.4.12</Version>
+		<AssemblyVersion>4.90.4.12</AssemblyVersion>
+		<FileVersion>4.90.4.12</FileVersion>
+		<OutputPath>..\..\..\Presentation\Nop.Web\Plugins\SSI.Misc.ImportExportManager</OutputPath>
+		<OutDir>$(OutputPath)</OutDir>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Update="plugin.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="logo.jpg">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Include="Views\**">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Include="SampleFiles\**">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(SolutionDir)\Presentation\Nop.Web.Framework\Nop.Web.Framework.csproj">
+      <Private>False</Private>
+    </ProjectReference>
+    <ProjectReference Include="$(SolutionDir)\Presentation\Nop.Web\Nop.Web.csproj">
+      <Private>False</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\Nop.Plugin.Apollo.Core\Nop.Plugin.Apollo.Core.csproj">
+      <Private>False</Private>
+    </ProjectReference>
+    <ClearPluginAssemblies Include="$(SolutionDir)\Build\ClearPluginAssemblies.proj" />
+  </ItemGroup>
+
+	<!-- This target execute after "Build" target -->
+	<Target Name="NopTarget" AfterTargets="Build">
+		<!-- Delete unnecessary libraries from plugins path -->
+		<MSBuild Projects="$(MSBuildProjectDirectory)\..\..\..\Build\ClearPluginAssemblies.proj" Properties="PluginPath=$(MSBuildProjectDirectory)\$(OutDir)" Targets="NopClear" />
+	</Target>
+</Project>

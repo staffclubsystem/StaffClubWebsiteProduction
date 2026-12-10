@@ -1,0 +1,500 @@
+﻿@model Nop.Plugin.Apollo.Reservation.Models.ApolloSalesSearchModel
+
+@using Nop.Core.Domain.Common
+@using Nop.Web.Framework.Models.DataTables
+
+@using Nop.Plugin.Apollo.Core.Services
+
+@inject AdminAreaSettings adminAreaSettings
+@inject IApolloCoreService apolloCoreService;
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/Shared/_AdminLayout.cshtml";
+
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/apollosales.css");
+
+    var defaultGridPageSize = adminAreaSettings.DefaultGridPageSize;
+    var gridPageSizes = adminAreaSettings.GridPageSizes;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Reservation.ApolloSales");
+
+    //Global script variables
+    string momentToYearFormat = "DD-MM-YYYY";
+    string momentToLongYearFormat = "YYYY-MM-DD h:mm A";
+    string momentToShortFormat = await apolloCoreService.GetLocalisedLongDateFormatAsync();
+    string kendoToStringFormat = await apolloCoreService.GetLocalisedDisplayLongDateFormatAsync();
+}
+
+<form asp-controller="ApolloReservation" asp-action="ApolloSales" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugin.Apollo.Reservation.Sales")
+        </h1>
+        <div class="float-right">
+            <div class="btn-group">
+                <button type="button" class="btn btn-info">
+                    <i class="far fa-file-pdf"></i>
+                    @T("Plugin.Apollo.Reservation.Admin.PdfReport")
+                </button>
+                <button type="button" class="btn btn-info dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
+                    <span class="sr-only">&nbsp;</span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li class="dropdown-item">
+                        <button asp-action="PdfReport" type="submit" name="pdf-report-all">
+                            @T("Plugin.Apollo.Reservation.Admin.PdfReport.All")
+                        </button>
+                    </li>
+                    <li class="dropdown-item">
+                        <button type="button" id="pdf-report-selected">
+                            @T("Plugin.Apollo.Reservation.Admin.PdfReport.Selected")
+                        </button>
+                    </li>
+                    <li class="dropdown-item">
+                        <button asp-action="PdfReportParticipantList" type="submit" name="pdf-report-participantlist" model="">
+                            @T("Plugin.Apollo.Reservation.Admin.PdfReport.ParticipantList")
+                        </button>
+                    </li>
+                    <li class="dropdown-item">
+                        <button asp-action="PdfReportAppointmentReport" type="submit" name="pdf-report-appointmentreport" model="">
+                            @T("Plugin.Apollo.Reservation.Admin.PdfReport.AppointmentReport")
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-success">
+                    <i class="fa fa-download"></i>
+                    @T("Admin.Common.Export")
+                </button>
+                <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <span class="sr-only">&nbsp;</span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li class="dropdown-item">
+                        <button asp-action="ExportExcel" type="submit" name="exportexcel-all-summary">
+                            <i class="far fa-file-excel"></i>
+                            @T("Plugin.Apollo.Reservation.Admin.ExportToExcel.All.Summary")
+                        </button>
+                    </li>
+                    <li class="dropdown-item">
+                        <button asp-action="ExportExcel" type="submit" name="exportexcel-all">
+                            <i class="far fa-file-excel"></i>
+                            @T("Admin.Common.ExportToExcel.All")
+                        </button>
+                    </li>
+                    <li class="dropdown-item">
+                        <button type="button" id="exportexcel-selected">
+                            <i class="far fa-file-excel"></i>
+                            @T("Admin.Common.ExportToExcel.Selected")
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myModal">
+                    Set all Selected Orders as Paid
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="content">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                <div class="card card-default panel-search">
+                    <div class="card-body">
+                        <div>
+                            @T("Plugin.Apollo.Reservation.Sales.Details")
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="GroupProductId" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-select asp-for="GroupProductId" asp-items="Model.AvailableGroupProducts" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="AssociatedProductId" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-select asp-for="AssociatedProductId" asp-items="Model.AvailableAssociatedProducts" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="FromDate" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor id="FromDate" asp-for="FromDate" />
+                                        <input type="hidden" name="@Model.FDate" id="FDate" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="ToDate" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor id="ToDate" asp-for="ToDate" />
+                                        <input type="hidden" name="@Model.TDate" id="TDate" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="AccommodationAvailabilityId" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <nop-select asp-for="AccommodationAvailabilityId" asp-items="Model.AvailableAccommodationAvailabilities" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="CustomerName" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="CustomerName" value="@Model.CustomerName" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="PaymentMethod" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-select asp-for="PaymentMethod" asp-items="@Model.AvailablePaymentMethods" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="OrderbyName" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <nop-editor asp-for="OrderbyName" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-4">
+                                        <nop-label asp-for="NotPaid" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <nop-editor asp-for="NotPaid" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="text-center col-12">
+                                <button type="button" id="search-ApolloSales" class="btn btn-primary btn-search" style="margin-top:0px;">
+                                    <i class="fa fa-search"></i>
+                                    @T("Admin.Common.Search")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-default">
+                    <div class="card-body">
+                        @await Html.PartialAsync("Table", new DataTablesModel
+                        {
+                            Name = "AccommodationSale-Grid",
+                            UrlRead = new DataUrl("ApolloSalesList", "ApolloReservation", null),
+                            UrlDelete = new DataUrl("ApolloSalesListDelete", "ApolloReservation", null),
+                            SearchButtonId = "search-ApolloSales",
+                            Length = Model.PageSize,
+                            LengthMenu = Model.AvailablePageSizes,
+                            Filters = new List<FilterParameter>
+                            {
+                                new FilterParameter(nameof(Model.GroupProductId)),
+                                new FilterParameter(nameof(Model.AssociatedProductId)),
+                                new FilterParameter(nameof(Model.FDate)),
+								new FilterParameter(nameof(Model.TDate)),
+                                new FilterParameter(nameof(Model.PaymentMethod)),
+                                new FilterParameter(nameof(Model.OrderbyName), typeof(bool)),
+                                new FilterParameter(nameof(Model.NotPaid), typeof(bool)),
+                                new FilterParameter(nameof(Model.CustomerName)),
+                                new FilterParameter(nameof(Model.AccommodationAvailabilityId))
+                            },
+                            ColumnCollection = new List<ColumnProperty>
+                            {
+                                new ColumnProperty(nameof(AccommodationSaleModel.Id))
+                                {
+                                    IsMasterCheckBox = true,
+                                    Render = new RenderCheckBox("checkbox_Accproducts"),
+                                    ClassName =  NopColumnClassDefaults.CenterAll,
+                                    Width = "30",
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.ParentProduct))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.Name").Text,
+                                    Width = "170",
+                                    Render = new RenderLink(new DataUrl("~/Admin/Product/Edit/", nameof(AccommodationSaleModel.ProductId)))
+
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.AttributeDescription))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.AttributeDescription").Text,
+                                    Width = "350",
+                                    Encode = false
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.CustomerEmail))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.CustomerEmail").Text,
+                                    Width = "200"
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.OrderId))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.OrderId").Text,
+                                    ClassName =  NopColumnClassDefaults.CenterAll,
+                                    Width = "40",
+                                    Render = new RenderLink(new DataUrl("~/Admin/Order/Edit/", nameof(AccommodationSaleModel.OrderId)))
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.PaymentStatus))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.PaymentStatus").Text,
+                                    ClassName =  NopColumnClassDefaults.CenterAll,
+                                    Width = "50"
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.PaymentDate))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.PaymentDate").Text,
+                                    Width = "90"
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.Quantity))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.Quantity").Text,
+                                    ClassName =  NopColumnClassDefaults.CenterAll,
+                                    Width = "60"
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.TotalPrice))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.TotalPrice").Text,
+                                    Width = "70"
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.PaymentMethodSystemName))
+                                {
+                                    Title = T("Plugin.Apollo.Reservation.Sales.Values.Fields.PaymentMethod").Text,
+                                    Width = "130"
+                                },
+                                new ColumnProperty(nameof(AccommodationSaleModel.OrderItemId))
+                                {
+                                Title = T("Admin.Common.Delete").Text,
+                                    Width = "60",
+                                    Render = new RenderButtonRemove(T("Admin.Common.Delete").Text),
+                                    ClassName =  NopColumnClassDefaults.Button
+                                }
+                            }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        $('#@Html.IdFor(model=>model.GroupProductId)').change(function () {
+            var ddlAccommodationAvailability = $('#@Html.IdFor(model=>model.AccommodationAvailabilityId)');
+            var Selecteditem = $(this).val();
+            var ddlAssociatedProducts = $('#@Html.IdFor(model=>model.AssociatedProductId)');
+            var dateFrom = $('#@Html.IdFor(model=>model.FromDate)').val();
+            var dateTo = $('#@Html.IdFor(model=>model.ToDate)').val();
+            $.ajax({
+                cache: false,
+                type: "GET",
+                url: "@(Url.Action("GetAssociatedProductsByGroupId", "ApolloReservation"))",
+                data: { GroupProductId: Selecteditem },
+                success: function (data) {
+                    ddlAssociatedProducts.html('');
+                    if (data != null) {
+                        $.each(data, function (id, option) {
+                            ddlAssociatedProducts.append($('<option></option>').val(option.id).html(option.name));
+                        });
+                    }
+                },
+                error: function(xhr, ajaxOptions, thrownError) {
+                    alert('Failed to retrieve associatedProducts.');
+                }
+            });
+        });
+        $('#@Html.IdFor(model=>model.AssociatedProductId)').change(function () {
+            var ddlAccommodationAvailability = $('#@Html.IdFor(model=>model.AccommodationAvailabilityId)');
+            var Selecteditem = $(this).val();
+            var dateFrom = $('#@Html.IdFor(model=>model.FromDate)').val();
+            var dateTo = $('#@Html.IdFor(model=>model.ToDate)').val();
+            $.ajax({
+                cache: false,
+                type: "GET",
+                url: "@(Url.Action("GetAccommodationAvailabilitiesForSales", "ApolloReservation"))",
+                data: { GroupProductId: 0, AssociatedProductId: Selecteditem, DateFrom: dateFrom, DateTo: dateTo },
+                success: function (data) {
+                    ddlAccommodationAvailability.html('');
+                    if (data != null) {
+                        $.each(data, function (id, option) {
+                            ddlAccommodationAvailability.append($('<option></option>').val(option.id).html(option.name));
+                        });
+                    }
+                },
+                error: function(xhr, ajaxOptions, thrownError) {
+                    alert('Failed to retrieve associatedProducts.');
+                }
+            });
+        });
+        $('#@Html.IdFor(model => model.FromDate)').change(function () {
+            var ddlAccommodationAvailability = $('#@Html.IdFor(model => model.AccommodationAvailabilityId)');
+            var associatedProductId = $('#@Html.IdFor(model => model.AssociatedProductId)').val();
+
+            var dateFrom = $('#@Html.IdFor(model => model.FromDate)').val();
+			var eventStartDateTimeUtc = $('#@Html.IdFor(model => model.FromDate)').val();
+            var startDate = moment(eventStartDateTimeUtc, "@momentToShortFormat");
+			var Sdate = startDate.format("@momentToShortFormat")
+            $("#FDate").val(Sdate);
+
+            var dateTo = $('#@Html.IdFor(model => model.ToDate)').val();
+
+
+            $.ajax({
+                cache: false,
+                type: "GET",
+                url: "@(Url.Action("GetAccommodationAvailabilitiesForSales", "ApolloReservation"))",
+                data: { GroupProductId: 0, AssociatedProductId: associatedProductId, DateFrom: dateFrom, DateTo: dateTo },
+                success: function (data) {
+                    ddlAccommodationAvailability.html('');
+                    if (data != null) {
+                        $.each(data, function (id, option) {
+                            ddlAccommodationAvailability.append($('<option></option>').val(option.id).html(option.name));
+                        });
+                    }
+                },
+                error: function (xhr, ajaxOptions, thrownError) {
+                    alert('Failed to retrieve associatedProducts.');
+                }
+            });
+        });
+        $('#@Html.IdFor(model => model.ToDate)').change(function () {
+            var ddlAccommodationAvailability = $('#@Html.IdFor(model => model.AccommodationAvailabilityId)');
+            var associatedProductId = $('#@Html.IdFor(model => model.AssociatedProductId)').val();
+
+            var dateFrom = $('#@Html.IdFor(model => model.FromDate)').val();
+
+            var dateTo = $('#@Html.IdFor(model => model.ToDate)').val();
+			var eventToDateTimeUtc = $('#@Html.IdFor(model => model.ToDate)').val()
+            var endDate = moment(eventToDateTimeUtc, "@momentToShortFormat");
+			var Edate = endDate.format("@momentToShortFormat")
+            $("#TDate").val(Edate);
+
+            $.ajax({
+                cache: false,
+                type: "GET",
+                url: "@(Url.Action("GetAccommodationAvailabilitiesForSales", "ApolloReservation"))",
+                data: { GroupProductId: 0, AssociatedProductId: associatedProductId, DateFrom: dateFrom, DateTo: dateTo },
+                success: function (data) {
+                    ddlAccommodationAvailability.html('');
+                    if (data != null) {
+                        $.each(data, function (id, option) {
+                            ddlAccommodationAvailability.append($('<option></option>').val(option.id).html(option.name));
+                        });
+                    }
+                },
+                error: function (xhr, ajaxOptions, thrownError) {
+                    alert('Failed to retrieve associatedProducts.');
+                }
+            });
+        });
+    </script>
+</form>
+
+<form asp-controller="Apollo" asp-action="ExportExcelSelected" method="post" id="export-excel-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+
+<script>
+    $(document).ready(function () {
+        $('#exportexcel-selected').click(function (e) {
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            if (!ids) {
+                $('#exportExcelSelected-info').text("@T("Admin.Orders.NoOrders")");
+                $("#exportExcelSelected").trigger("click");
+            }
+            else {
+                $('#export-excel-selected-form #selectedIds').val(ids);
+                $('#export-excel-selected-form').submit();
+                updateTable('#AccommodationSale-Grid');
+            }
+            return false;
+        });
+    });
+</script>
+
+<form asp-controller="Apollo" asp-action="PdfReportSelected" method="post" id="pdf-report-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+
+<form asp-controller="Apollo" asp-action="MarkOrderAsPaid" method="post" id="MarkOrderAsPaid-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+
+<script>
+    $(document).ready(function () {
+        $('#pdf-report-selected').click(function (e) {
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            if (!ids) {
+                $('#pdfReportSelected-info').text("@T("Admin.Orders.NoOrders")");
+                $("#pdfReportSelected").trigger("click");
+            }
+            else {
+                $('#pdf-report-selected-form #selectedIds').val(ids);
+                $('#pdf-report-selected-form').submit();
+                updateTable('#AccommodationSale-Grid');
+            }
+            return false;
+        });
+    });
+    $(document).ready(function () {
+        $('#markorderaspaid').click(function (e) {
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            $('#MarkOrderAsPaid-selected-form #selectedIds').val(ids);
+            $('#MarkOrderAsPaid-selected-form').submit();
+            return false;
+        });
+    });
+</script>
+
+<div id="myModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Are you sure?</h4>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to perform this action?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">No, Cancel</button>
+                <button type="button" class="btn btn-primary" name="markorderaspaid" id="markorderaspaid">Yes</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        $("#FromDate").kendoDateTimePicker({
+            format: "@kendoToStringFormat"
+        });
+        $("#FromDate").val("@Model.FDate");
+
+        $("#ToDate").kendoDateTimePicker({
+            format: "@kendoToStringFormat"
+        });
+        $("#ToDate").val("@Model.TDate");
+    });
+</script>

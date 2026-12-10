@@ -1,0 +1,390 @@
+@model ProductDetailsModel
+@using Nop.Core.Domain.Seo
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Localization
+@using Nop.Core.Domain.Orders
+
+@inject ILocalizationService localizationService
+@inject IPictureService pictureService
+@inject Nop.Services.Html.IHtmlFormatter htmlFormatter
+@inject Nop.Core.IWebHelper webHelper
+@inject SeoSettings seoSettings
+@inject IWidgetPluginManager widgetPluginManager
+@inject ISettingService settingService
+@inject IStoreContext storeContext
+
+@*
+    Family Event product template — Simple product shell with Family Member selector zone.
+    Quantity is fixed at 1 (package price); no qty picker.
+*@
+
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    NopHtml.AppendPageCssClassParts("html-product-details-page");
+    NopHtml.AppendPageCssClassParts("html-family-event-product");
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var productUrl = (await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(productUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    if (seoSettings.OpenGraphMetaTags)
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"og:type\" content=\"product\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image:url\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:url\" content=\"" + webHelper.GetThisPageUrl(false) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:site_name\" content=\"" + Html.Encode(Model.CurrentStoreName) + "\" />");
+    }
+
+    if (seoSettings.TwitterMetaTags)
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:card\" content=\"summary\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:site\" content=\"" + Html.Encode(Model.CurrentStoreName) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:image\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:url\" content=\"" + webHelper.GetThisPageUrl(false) + "\" />");
+    }
+
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+}
+
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var storeName = await localizationService.GetLocalizedAsync(store, s => s.Name);
+
+    var showSupportedCards = false;
+    var supportedCardsImageUrl = "";
+
+    if (await widgetPluginManager.IsPluginActiveAsync("NopStation.Plugin.Theme.Kingdom"))
+    {
+        if (await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.ShowSupportedCardsInProductDetailsPage", storeId: store.Id, loadSharedValueIfNotFound: true))
+        {
+            showSupportedCards = true;
+            var pictureId = await settingService.GetSettingByKeyAsync<int>("KingdomSettings.ProductDetailsPageSupportedCardsPictureId", storeId: store.Id, loadSharedValueIfNotFound: true);
+            supportedCardsImageUrl = await pictureService.GetPictureUrlAsync(pictureId);
+        }
+    }
+}
+
+<style>
+    .html-family-event-product .add-to-cart-panel .qty-label,
+    .html-family-event-product .add-to-cart-panel .qty-wrapper,
+    .html-family-event-product .add-to-cart-panel .qty-dropdown,
+    .html-family-event-product .add-to-cart-panel .qty-input {
+        display: none !important;
+    }
+</style>
+
+@section Breadcrumb
+{
+    @await Html.PartialAsync("_ProductBreadcrumb", Model.Breadcrumb)
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsAfterBreadcrumb, additionalData = Model })
+<div class="page product-details-page">
+    <div class="page-body">
+        <div class="container">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsTop, additionalData = Model })
+            <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form">
+                <div data-productid="@Model.Id">
+                    <div class="product-essential not-qv">
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialTop, additionalData = Model })
+                        @await Html.PartialAsync("_ProductDetailsPictures", Model)
+                        <div class="overview">
+                            <div class="product-overview-wrapper">
+                                <div class="product-overview-left">
+                                    @await Html.PartialAsync("_Discontinued", Model)
+                                    @if (!string.IsNullOrEmpty(Model.ShortDescription))
+                                    {
+                                        <div class="short-description">
+                                            @Html.Raw(Model.ShortDescription)
+                                        </div>
+                                    }
+                                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsOverviewTop, additionalData = Model })
+                                    @await Html.PartialAsync("_ProductReviewOverview", Model.ProductReviewOverview)
+                                    @await Html.PartialAsync("_ProductManufacturers", Model.ProductManufacturers)
+                                    @await Html.PartialAsync("_SKU_Man_GTIN_Ven", Model)
+                                    @await Html.PartialAsync("_DownloadSample", Model)
+                                    @{
+                                        var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                        dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{Model.Id}";
+                                        @await Html.PartialAsync("_ProductAttributes", Model, dataDictAttributes)
+                                    }
+                                    @{
+                                        var dataDictGiftCard = new ViewDataDictionary(ViewData);
+                                        dataDictGiftCard.TemplateInfo.HtmlFieldPrefix = $"giftcard_{Model.Id}";
+                                        @await Html.PartialAsync("_GiftCardInfo", Model.GiftCard, dataDictGiftCard)
+                                    }
+                                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsOverviewBottom, additionalData = Model })
+                                    @await Html.PartialAsync("_ShareButton", Model)
+                                </div>
+                                <div class="product-overview-right">
+                                    <div class="product-cart-wrapper">
+                                        @await Html.PartialAsync("_Availability", Model)
+                                        @{
+                                            var dataDictPrice = new ViewDataDictionary(ViewData);
+                                            dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{Model.Id}";
+                                            @await Html.PartialAsync("_ProductPrice", Model.ProductPrice, dataDictPrice)
+
+                                            @await Html.PartialAsync("_ProductTierPrices", Model.TierPrices)
+
+                                            var dataDictAddToCart = new ViewDataDictionary(ViewData);
+                                            dataDictAddToCart.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                                            @await Html.PartialAsync("_AddToCart", Model.AddToCart, dataDictAddToCart)
+
+                                            var dataDictAddToWishlist = new ViewDataDictionary(ViewData);
+                                            dataDictAddToWishlist.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                                        }
+                                        <div class="overview-buttons">
+                                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsBefore, additionalData = Model })
+                                            @await Html.PartialAsync("_AddToWishlist", Model.AddToCart, dataDictAddToWishlist)
+                                            @await Html.PartialAsync("_CompareProductsButton", Model)
+                                            @await Html.PartialAsync("_ProductEmailAFriendButton", Model)
+                                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsAfter, additionalData = Model })
+                                        </div>
+                                        @await Html.PartialAsync("_DeliveryInfo", Model)
+                                    </div>
+                                    @if (showSupportedCards)
+                                    {
+                                        <div class="trust-mark-block">
+                                            <div class="acceptable-card">
+                                                <div class="label">@T("NopStation.Theme.Kingdom.ProductDetailsSupportedCards.WeAccept")</div>
+                                                <div><img src="@supportedCardsImageUrl" alt="@T("NopStation.Theme.Kingdom.ProductDetailsSupportedCards.AlterText", storeName)" title="@T("NopStation.Theme.Kingdom.ProductDetailsSupportedCards.Title", storeName)" /></div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialBottom, additionalData = Model })
+                    </div>
+                    @await Html.PartialAsync("_ProductDetailsVideos", Model)
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBeforeCollateral, additionalData = Model })
+                    @if (!string.IsNullOrEmpty(Model.FullDescription))
+                    {
+                        <div class="full-description" id="full-description">
+                            @Html.Raw(Model.FullDescription)
+                        </div>
+                    }
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "family_event_attendee_selector", additionalData = Model })
+                </div>
+            </form>
+            @await Component.InvokeAsync(typeof(ProductsAlsoPurchasedViewComponent), new { productId = Model.Id })
+            @await Component.InvokeAsync(typeof(RelatedProductsViewComponent), new { productId = Model.Id })
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBottom, additionalData = Model })
+        </div>
+    </div>
+</div>
+
+<script asp-location="Footer">
+    $(document).ready(function () {
+        var $qty = $("#product_enteredQuantity_@Model.Id");
+        if ($qty.length) {
+            $qty.val(1);
+        }
+
+        $('.family-member-selector').each(function () {
+            var $root = $(this);
+            if ($root.data('family-bound'))
+                return;
+            $root.data('family-bound', true);
+
+            var attributeId = $root.attr('data-attribute-id');
+            var adultFormat = $root.attr('data-adult-format') || 'Adult: {0}';
+            var addChildUrl = $root.attr('data-add-child-url');
+            var addMeUrl = $root.attr('data-add-me-url');
+            var $hidden = attributeId ? $('#' + attributeId) : $();
+            if (!$hidden.length && attributeId)
+                $hidden = $('[name="' + attributeId + '"]');
+            if ($hidden.length) {
+                $hidden.closest('.attributes, .attribute-item, .product-attribute, dd, .form-group, .inputs').hide();
+                $hidden.hide();
+            }
+
+            var $display = $root.find('.family-member-list-display');
+            var nameLabel = $root.attr('data-name-label') || 'Name';
+            var genderLabel = $root.attr('data-gender-label') || 'Gender';
+            var ageLabel = $root.attr('data-age-label') || 'Age';
+            var boyLabel = $root.attr('data-boy-label') || 'Boy';
+            var girlLabel = $root.attr('data-girl-label') || 'Girl';
+
+            function parseAttendee(line) {
+                var child = /^Child:\s*(.+?)\s*\(([MF])\)\s*Age:\s*(\d+)\s*$/i.exec(line);
+                if (child) {
+                    return {
+                        isChild: true,
+                        name: $.trim(child[1]),
+                        gender: child[2].toUpperCase() === 'F' ? girlLabel : boyLabel,
+                        age: child[3]
+                    };
+                }
+                var adult = /^Adult:\s*(.+)\s*$/i.exec(line);
+                return {
+                    isChild: false,
+                    name: adult ? $.trim(adult[1]) : $.trim(line.replace(/^Adult:\s*/i, '').replace(/^Child:\s*/i, '')),
+                    gender: '',
+                    age: ''
+                };
+            }
+
+            function fieldEl(label, value) {
+                return $('<div/>').addClass('family-attendee-field')
+                    .append($('<span/>').addClass('family-attendee-field__label').text(label))
+                    .append($('<span/>').addClass('family-attendee-field__value').text(value));
+            }
+
+            function renderList() {
+                var text = ($display.val() || '').replace(/\r\n/g, '\n');
+                var lines = text.split('\n').map(function (l) { return $.trim(l); }).filter(Boolean);
+                var $ul = $root.find('.family-attendee-items');
+                var $empty = $root.find('.family-attendee-empty');
+                var $count = $root.find('.family-attendee-count');
+                $ul.empty();
+                $empty.toggle(lines.length === 0);
+                $count.text(lines.length ? (lines.length === 1 ? '1 added' : lines.length + ' added') : '');
+                $.each(lines, function (index, line) {
+                    var parsed = parseAttendee(line);
+                    var $fields = $('<div/>').addClass('family-attendee-fields');
+                    $fields.append(fieldEl(nameLabel, parsed.name));
+                    if (parsed.isChild) {
+                        $fields.append(fieldEl(genderLabel, parsed.gender));
+                        $fields.append(fieldEl(ageLabel, parsed.age));
+                    }
+                    $ul.append(
+                        $('<li/>')
+                            .addClass(parsed.isChild ? 'is-child' : 'is-adult')
+                            .append($('<span/>').addClass('family-attendee-badge').text(parsed.isChild ? 'Child' : 'Adult'))
+                            .append($fields)
+                            .append(
+                                $('<button/>', {
+                                    type: 'button',
+                                    'class': 'family-attendee-remove',
+                                    'aria-label': 'Remove',
+                                    title: 'Remove',
+                                    html: '&times;'
+                                }).attr('data-index', index)
+                            )
+                    );
+                });
+            }
+
+            function syncHidden() {
+                var text = ($display.val() || '').replace(/\r\n/g, '\n').trim();
+                if ($hidden.length)
+                    $hidden.val(text);
+                renderList();
+            }
+
+            function appendLine(line) {
+                if (!line) return;
+                var current = ($display.val() || '').replace(/\r\n/g, '\n');
+                if (current && !current.endsWith('\n'))
+                    current += '\n';
+                $display.val(current + line + '\n');
+                syncHidden();
+            }
+
+            function toggleChildFields() {
+                var isChild = $root.find('.family-type-child').is(':checked');
+                $root.find('.family-member-gender, .family-member-dob').toggle(!!isChild);
+            }
+
+            $root.on('change', '.family-type-adult, .family-type-child', toggleChildFields);
+            toggleChildFields();
+
+            $root.on('click', '.family-add-btn', function (e) {
+                e.preventDefault();
+                var name = ($root.find('.family-member-name-input').val() || '').trim();
+                if (!name) {
+                    alert('Full Name:');
+                    return;
+                }
+
+                if ($root.find('.family-type-child').is(':checked')) {
+                    var day = $root.find('.family-dob-day').val();
+                    var month = $root.find('.family-dob-month').val();
+                    var year = $root.find('.family-dob-year').val();
+                    if (!day || !month || !year) {
+                        alert('Date of Birth:');
+                        return;
+                    }
+
+                    var sex = $root.find('input[name^="family-member-gender"]:checked').val() || 'M';
+                    $.ajax({
+                        cache: false,
+                        type: 'POST',
+                        url: addChildUrl,
+                        data: { name: name, sex: sex, day: day, month: month, year: year },
+                        success: function (response) {
+                            if (response && response.line) {
+                                appendLine(response.line);
+                                $root.find('.family-member-name-input').val('');
+                                $root.find('.family-type-adult').prop('checked', true);
+                                toggleChildFields();
+                            } else if (response && response.error) {
+                                alert(response.error);
+                            }
+                        }
+                    });
+                } else {
+                    appendLine(adultFormat.replace('{0}', name));
+                    $root.find('.family-member-name-input').val('');
+                }
+            });
+
+            $root.on('click', '.family-add-me-btn', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    cache: false,
+                    type: 'GET',
+                    url: addMeUrl,
+                    success: function (response) {
+                        if (response && response.name)
+                            appendLine(adultFormat.replace('{0}', response.name));
+                        else if (response && response.error)
+                            alert(response.error);
+                    }
+                });
+            });
+
+            $root.on('click', '.family-attendee-remove', function (e) {
+                e.preventDefault();
+                var index = parseInt($(this).attr('data-index'), 10);
+                var lines = ($display.val() || '').replace(/\r\n/g, '\n').split('\n').map(function (l) {
+                    return $.trim(l);
+                }).filter(Boolean);
+                if (isNaN(index) || index < 0 || index >= lines.length)
+                    return;
+                lines.splice(index, 1);
+                $display.val(lines.length ? lines.join('\n') + '\n' : '');
+                syncHidden();
+            });
+
+            $root.on('click', '.family-reset-btn', function (e) {
+                e.preventDefault();
+                $display.val('');
+                syncHidden();
+            });
+
+            if ($hidden.length && $hidden.val())
+                $display.val($hidden.val());
+            renderList();
+
+            $('#product-details-form').on('submit', syncHidden);
+            $(document).on('click', '[id^="add-to-cart-button-"]', function () {
+                syncHidden();
+                if (!($display.val() || '').trim()) {
+                    alert('Full Name:');
+                    return false;
+                }
+            });
+        });
+    });
+</script>

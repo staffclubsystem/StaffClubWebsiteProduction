@@ -1,0 +1,85 @@
+@using Nop.Plugin.Apollo.Core.Domain
+
+@{
+    var colour10 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Pending);
+    var colour20 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Processing);
+    var colour30 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Complete);
+    var colour40 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Cancelled);
+    var colour200 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Quote);
+    var colour210 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Pick);
+    var colour220 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Pack);
+    var colour230 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.PendingPickup);
+    var colour240 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.PendingDispatch);
+    var colour250 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Dispatch);
+    var colour260 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.OnHold);
+    var colour270 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.NewBackorder);
+    var colour280 = await CustomOrderStatusExtensions.CustomOrderStatusColour((int)CustomOrderStatus.Backorder);
+}
+
+<style>
+
+    span.grid-report-item.colour10 {
+        background-color: @colour10;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour20 {
+        background-color: @colour20;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour30 {
+        background-color: @colour30;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour40 {
+        background-color: @colour40;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour200 {
+        background-color: @colour200;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour210 {
+        background-color: @colour210;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour220 {
+        background-color: @colour220;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour230 {
+        background-color: @colour230;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour240 {
+        background-color: @colour240;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour250 {
+        background-color: @colour250;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour260 {
+        background-color: @colour260;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour270 {
+        background-color: @colour270;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour280 {
+        background-color: @colour280;
+        color: #fff;
+    }
+</style>

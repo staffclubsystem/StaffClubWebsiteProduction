@@ -1,0 +1,56 @@
+﻿@model PurchaseLimitAdminModel
+
+<nop-card asp-name="product-purchase-limits"
+          asp-icon="fas fa-shopping-cart"
+          asp-title="@T("Plugin.Apollo.ClubSystem.PurchaseLimits.Title")"
+          asp-hide-block-attribute-name="ProductPage.HidePurchaseLimitsBlock"
+          asp-hide="false"
+          asp-advanced="false">
+    <div class="card-body">
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="QuantityPurchaseLimit" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="QuantityPurchaseLimit" />
+                <span asp-validation-for="QuantityPurchaseLimit"></span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="DailyPurchaseLimit" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="DailyPurchaseLimit" />
+                <span asp-validation-for="DailyPurchaseLimit"></span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="WeeklyPurchaseLimit" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="WeeklyPurchaseLimit" />
+                <span asp-validation-for="WeeklyPurchaseLimit"></span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="MonthlyPurchaseLimit" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="MonthlyPurchaseLimit" />
+                <span asp-validation-for="MonthlyPurchaseLimit"></span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="YearlyPurchaseLimit" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="YearlyPurchaseLimit" />
+                <span asp-validation-for="YearlyPurchaseLimit"></span>
+            </div>
+        </div>
+    </div>
+</nop-card>

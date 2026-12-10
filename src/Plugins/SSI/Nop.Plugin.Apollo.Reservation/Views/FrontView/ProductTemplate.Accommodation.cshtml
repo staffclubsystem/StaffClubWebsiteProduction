@@ -1,0 +1,413 @@
+﻿@model Nop.Web.Models.Catalog.ProductDetailsModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Html
+@using System.Text.Json
+
+@inject IHtmlFormatter htmlFormatter
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+
+@using Nop.Plugin.Apollo.Core.Domain;
+@using Nop.Plugin.Apollo.Core.Services
+@using Nop.Plugin.Apollo.Reservation.Settings
+
+@inject IApolloCoreService apolloCoreService
+@inject ApolloReservationSettings ApolloReservationSettings
+
+@{
+    Layout = "_ColumnsOne";
+
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/apollocalendar.css");
+    if (await apolloCoreService.IsStoreTheme("Emporium"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/apollocalendar-emporium.css");
+
+    var beforeEndDate = false;
+    if (ApolloReservationSettings.BeforeEndBookings)
+        beforeEndDate = true;
+
+    var useDateSelector = false;
+    if (ApolloReservationSettings.UseDateSelector)
+        useDateSelector = true;
+
+    var handoff = ViewData["ComplexProductSelectionHandoffToken"]?.ToString() ?? string.Empty;
+    var specialSelectionContext = string.IsNullOrWhiteSpace(handoff)
+        ? string.Empty
+        : $"&handoff={Uri.EscapeDataString(handoff)}";
+    var specialSelectionContextJson = JsonSerializer.Serialize(specialSelectionContext);
+
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/lib_npm/moment/min/moment-with-locales.min.js", "", true);
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Core/Content/FullCalendar/fullcalendar-6.1.20/dist/index.global.min.js", "", true);
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Core/Content/FullCalendar/superagent.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Core/Content/FullCalendar/tooltip.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Core/Content/FullCalendar/popper.min.js");
+
+    //title
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    //meta
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-product-details-page");
+
+    //canonical URL
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var productUrl = (await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(productUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    //open graph META tags
+    if (seoSettings.OpenGraphMetaTags)
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"og:type\" content=\"product\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image:url\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:url\" content=\"" + webHelper.GetThisPageUrl(false) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:site_name\" content=\"" + Html.Encode(Model.CurrentStoreName) + "\" />");
+    }
+
+    //Twitter META tags
+    if (seoSettings.TwitterMetaTags)
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:card\" content=\"summary\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:site\" content=\"" + Html.Encode(Model.CurrentStoreName) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:image\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:url\" content=\"" + webHelper.GetThisPageUrl(false) + "\" />");
+    }
+
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+}
+
+<script>
+
+    function LoadCalendar() {
+
+        var specialSelectionContext = @Html.Raw(specialSelectionContextJson);
+        var FirstDay = "";
+        var DefaultDate = "";
+        var Locale = "en";
+
+        var calendarEl = document.getElementById('calendar');
+
+        if ($("#calendar").children().length > 0) {
+            $("#calendar").empty();
+            $("#calendar").removeAttr("class");
+        }
+
+        $.ajax({
+            cache: false,
+            type: "POST",
+            async: false,
+            url: "@Html.Raw(Url.Action("GetCalendarFirstDay"))?productId=" + '@Model.Id',
+            success: function (data) {
+                FirstDay = data;
+            }
+        });
+
+        $.ajax({
+            cache: false,
+            type: "POST",
+            async: false,
+            url: "@Html.Raw(Url.Action("GetCalendarDefaultDate"))?productId=" + '@Model.Id',
+            success: function (data) {
+                DefaultDate = data;
+            }
+        });
+
+        $.ajax({
+            cache: false,
+            type: "POST",
+            async: false,
+            url: "@Html.Raw(Url.Action("GetCalendarLocale"))",
+            success: function (data) {
+                Locale = data;
+            }
+        });
+
+        var calendar = new FullCalendar.Calendar(calendarEl,
+        {
+            timeZone: 'local',
+            locale: Locale,
+            height: 'auto',
+            handleWindowResize: true,
+            aspectRatio: 1.35,
+            defaultAllDay: true,
+            weekNumbers: true,
+            initialView: 'dayGridMonth',
+            slotDuration: '00:15:00',
+            navLinks: true, // can click day/week names to navigate views
+            dayMaxEvents: false, // allow "more" link when too many events
+            firstDay: FirstDay,
+            headerToolbar: {
+                left: 'prevYear,prev,next,nextYear today',
+                center: 'title',
+                right: 'dayGridMonth,listMonth,dayGridWeek,dayGridDay'
+            },
+            selectable: true,
+            droppable: true,
+            editable: false,
+            initialDate: DefaultDate,
+            eventDidMount: function (info) {
+                var fields = info.event.extendedProps;
+                var notes = "";
+                var description = "";
+                if (fields.note != null) {
+                    notes = fields.note;
+                }
+                if (fields.description != null) {
+                    description = fields.description;
+                }
+                var tooltip = new Tooltip(info.el, {
+                    title: description + " : " + notes,
+                    placement: 'top',
+                    trigger: 'hover',
+                    container: 'body'
+                });
+            },
+            events: {
+                url: '@Url.RouteUrl("Nop.Plugin.Apollo.Core.GetAllAccommodationEvents", new { productId = Model.Id })',
+            },
+            eventClick: function (info) {
+
+                var eventObj = info.event;
+                var fields = info.event.extendedProps;
+
+                if (eventObj != null) {
+                    var startdate = eventObj.start != null ? moment(eventObj.start).format('M/D/YYYY') : "";
+                    if ('@beforeEndDate' === '@true') {
+                        var enddate = eventObj.end != null ? moment(eventObj.end).subtract(1, "days").format('M/D/YYYY') : "";
+                        var date = moment(new Date()).format('M/D/YYYY');
+                        if (new Date(enddate) > new Date(date) && fields.remaining > 0 && (fields.statusId == 5 || fields.statusId == 3)) {
+                            if (@useDateSelector.ToString().ToLower() == "True") {
+                                window.location.href = '@Url.Action("AccommodationOrderFormDateSelector", "ApolloReservation")?eventId=' +
+                                info.event.id + '&productId=' + fields.productId + '&endDate=' + startdate + '&initialise=True' + specialSelectionContext;
+                                return true;
+                            }
+                            else {
+                                window.location.href = '@Url.Action("AccommodationOrderForm", "ApolloReservation")?eventId=' +
+                                    info.event.id + '&productId=' + fields.productId + '&span=' + fields.nights + '&initialise=True' + specialSelectionContext;
+                                return true;
+                            }
+                        }
+                    }
+                    else {
+                        var enddate = eventObj.end != null ? moment(eventObj.end).format('M/D/YYYY') : "";
+                        var date = moment(new Date()).format('M/D/YYYY');
+                        if (new Date(startdate) >= new Date(date) && fields.remaining > 0 && (fields.statusId == 5 || fields.statusId == 3)) {
+                            if (@useDateSelector.ToString().ToLower() == "True") {
+                                window.location.href = '@Url.Action("AccommodationOrderFormDateSelector", "ApolloReservation")?eventId=' +
+                                    info.event.id + '&productId=' + fields.productId + '&endDate=' + startdate + '&initialise=True' + specialSelectionContext;
+                                return true;
+                            }
+                            else {
+                                window.location.href = '@Url.Action("AccommodationOrderForm", "ApolloReservation")?eventId=' +
+                                    info.event.id + '&productId=' + fields.productId + '&span=' + fields.nights + '&initialise=True' + specialSelectionContext;
+                                return true;
+                            }
+                        }
+                    }
+                }
+            },
+            select: function (start, end, allDay) {
+            },
+            dateClick: function (info) {
+            },
+        });
+
+        calendar.render();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('calendar');
+        LoadCalendar();
+    });
+
+</script>
+
+<!--product breadcrumb-->
+@section Breadcrumb
+{
+    @await Html.PartialAsync("_ProductBreadcrumb", Model.Breadcrumb)
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsAfterBreadcrumb, additionalData = Model })
+<div class="page product-details-page">
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsTop, additionalData = Model })
+        <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form">
+            <article data-productid="@Model.Id">
+                <div class="product-essential">
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialTop, additionalData = Model })
+                    <div class="gallery">
+                        <!--product pictures-->
+                        @await Html.PartialAsync("_ProductDetailsPictures", Model)
+                        <!--product videos-->
+                        @await Html.PartialAsync("_ProductDetailsVideos", Model)
+                    </div>
+                    <div class="overview">
+                        @await Html.PartialAsync("_Discontinued", Model)
+                        <div class="product-name">
+                            <h1>
+                                @Model.Name
+                            </h1>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.ShortDescription))
+                        {
+                            <div class="short-description">
+                                @Html.Raw(Model.ShortDescription)
+                            </div>
+                        }
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsOverviewTop, additionalData = Model })
+                        <!--product reviews-->
+                        @await Html.PartialAsync("_ProductReviewOverview", Model.ProductReviewOverview)
+                        <!--product manufacturers-->
+                        @await Html.PartialAsync("_ProductManufacturers", Model.ProductManufacturers)
+                        <!--compare, email a friend-->
+                        <div class="overview-buttons">
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsBefore, additionalData = Model })
+                            @await Html.PartialAsync("_CompareProductsButton", Model)
+                            @await Html.PartialAsync("_ProductEmailAFriendButton", Model)
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsAfter, additionalData = Model })
+                        </div>
+                        @await Html.PartialAsync("_ShareButton", Model)
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsOverviewBottom, additionalData = Model })
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.FullDescription))
+                    {
+                        <div class="full-description">
+                            @Html.Raw(Model.FullDescription)
+                        </div>
+                    }
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialBottom, additionalData = Model })
+                </div>
+
+                <div class="calendar-wrap">
+                    <div class="column left">
+                        <div class="product-templates" runat="server" ID="pnlTemplates">
+                            <h4>@T("Plugin.Apollo.Reservation.ProductTemplate.Calendar.Information")</h4>
+                            <p>@T("Plugin.Apollo.Reservation.ProductTemplate.Calendar.Details")</p>
+                            <ul style="list-style-type: none; padding: 0.5em; margin: 1em 0; background-color: #fff;">
+                                <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.Available))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.Available")</li>
+                                <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.LowAvailability))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.LowAvailability")</li>
+                                <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.NotAvailable))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.NotAvailable")</li>
+                                <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.Booked))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.Booked")</li>
+                                <li><span style="display: inline-block; height: 1.5em; width: 2em; background-color: @(await ProductAvailabilityExtensions.AvailabilityColourForStatus((int)ProductAvailabilityStatus.Closed))"></span> - @T("Plugin.Apollo.Reservation.AvailabilityStatus.Closed")</li>
+                            </ul>
+                            @Html.Raw(Model.ShortDescription)
+                            <br />
+                        </div>
+                    </div>
+                    <div class="column right">
+                        <div id="calendar" class="displayCalendar"></div>
+                    </div>
+                </div>
+
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBeforeCollateral, additionalData = Model })
+                <section class="product-collateral">
+                    <!--associated products-->
+                    <div class="product-variant-list">
+                        @foreach (var variant in Model.AssociatedProducts)
+                        {
+                            <article class="product-variant-line" data-productid="@variant.Id">
+                                @if (!string.IsNullOrWhiteSpace(variant.DefaultPictureModel.ImageUrl))
+                                {
+                                    <div class="variant-picture">
+                                        <img alt="@variant.DefaultPictureModel.AlternateText" src="@variant.DefaultPictureModel.ImageUrl"
+                                             title="@variant.DefaultPictureModel.Title" id="main-product-img-@variant.Id" />
+                                    </div>
+                                }
+                                <div class="variant-overview">
+                                    @if (!string.IsNullOrWhiteSpace(variant.Name))
+                                    {
+                                        <h2 class="variant-name">
+                                            @variant.Name
+                                        </h2>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(variant.ShortDescription))
+                                    {
+                                        <div class="variant-description">
+                                            @Html.Raw(variant.ShortDescription)
+                                        </div>
+                                    }
+                                    <!--availability-->
+                                    @await Html.PartialAsync("_Availability", variant)
+                                    <!--SKU, MAN, GTIN, vendor-->
+                                    @await Html.PartialAsync("_SKU_Man_GTIN_Ven", variant)
+                                    <!--delivery-->
+                                    @await Html.PartialAsync("_DeliveryInfo", variant)
+                                    <!--sample download-->
+                                    @await Html.PartialAsync("_DownloadSample", variant)
+                                    <!--attributes-->
+                                    @{
+                                        var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                        dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{variant.Id}";
+                                        @await Html.PartialAsync("_ProductAttributes", variant, dataDictAttributes)
+                                    }
+                                    <!--gift card-->
+                                    @{
+                                        var dataDictGiftCard = new ViewDataDictionary(ViewData);
+                                        dataDictGiftCard.TemplateInfo.HtmlFieldPrefix = $"giftcard_{variant.Id}";
+                                        @await Html.PartialAsync("_GiftCardInfo", variant.GiftCard, dataDictGiftCard)
+                                    }
+                                    <!--rental info-->
+                                    @{
+                                        var dataDictRental = new ViewDataDictionary(ViewData);
+                                        dataDictRental.TemplateInfo.HtmlFieldPrefix = $"rental_{variant.Id}";
+                                        @await Html.PartialAsync("_RentalInfo", variant, dataDictRental)
+                                    }
+                                    <!--price & add to cart-->
+                                    @{
+                                        var dataDictPrice = new ViewDataDictionary(ViewData);
+                                        dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{variant.Id}";
+                                        @await Html.PartialAsync("_ProductPrice", variant.ProductPrice, dataDictPrice)
+                                    }
+                                    <!--price breaks-->
+                                    @await Html.PartialAsync("_ProductTierPrices", variant.TierPrices)
+                                    @{
+                                        var dataDictAddToCart = new ViewDataDictionary(ViewData);
+                                        dataDictAddToCart.TemplateInfo.HtmlFieldPrefix = $"addtocart_{variant.Id}";
+                                        @await Html.PartialAsync("_AddToCart", variant.AddToCart, dataDictAddToCart)
+                                    }
+                                    <!--estimate shipping-->
+                                    @{
+                                        var dataDictEstimateShipping = new ViewDataDictionary(ViewData);
+                                        dataDictEstimateShipping.TemplateInfo.HtmlFieldPrefix = $"estimate_shipping_{variant.Id}";
+                                        @await Html.PartialAsync("_ProductEstimateShipping", variant.ProductEstimateShipping, dataDictEstimateShipping)
+                                    }
+                                    <!--wishlist-->
+                                    @{
+                                        var dataDictAddToWishlist = new ViewDataDictionary(ViewData);
+                                        dataDictAddToWishlist.TemplateInfo.HtmlFieldPrefix = $"addtocart_{variant.Id}";
+                                        @await Html.PartialAsync("_AddToWishlist", variant.AddToCart, dataDictAddToWishlist)
+                                    }
+                                </div>
+                            </article>
+                        }
+                        @if (!Model.AssociatedProducts.Any())
+                        {
+                            <div class="no-associated-products">
+                                @T("Products.NoAssociatedProducts")
+                            </div>
+                        }
+                    </div>
+                    @await Html.PartialAsync("_ProductSpecifications", Model.ProductSpecificationModel)
+                    @await Html.PartialAsync("_ProductTags", Model.ProductTags)
+                </section>
+                @await Component.InvokeAsync(typeof(RelatedProductsViewComponent), new { productId = Model.Id })
+                @await Component.InvokeAsync(typeof(CompatibleWithFilterLevelValuesViewComponent), new { productId = Model.Id })
+            </article>
+        </form>
+        <!--product reviews-->
+        @if (Model.ProductReviewOverview.AllowCustomerReviews)
+        {
+            @await Html.PartialAsync("_ProductReviews", Model.ProductReviews)
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBottom, additionalData = Model })
+    </div>
+</div>

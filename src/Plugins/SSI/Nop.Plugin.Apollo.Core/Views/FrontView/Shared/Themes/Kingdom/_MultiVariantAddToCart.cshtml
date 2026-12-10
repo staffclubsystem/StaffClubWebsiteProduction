@@ -1,0 +1,22 @@
+@model ProductDetailsModel
+
+@using Nop.Core.Domain.Orders
+
+@*
+    Single Add to cart for the Variants in Grid template.
+    Posts the whole product-details form to AddAssociatedProductsToCart
+    so every associated Simple with qty > 0 is added with its attributes.
+    Layout/spacing styles: Kingdom/Content/variants-in-grid.css
+*@
+
+<div class="multi-variant-add-to-cart">
+    <button type="button"
+            id="multi-add-to-cart-button-@Model.Id"
+            class="button-1 add-to-cart-button multi-add-to-cart-button"
+            data-productid="@Model.Id"
+            onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl("AddAssociatedProductsToCart",
+                    new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })',
+                    '#product-details-form');return false;">
+        @T("ShoppingCart.AddToCart")
+    </button>
+</div>

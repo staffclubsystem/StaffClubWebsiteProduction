@@ -1,0 +1,51 @@
+@model Nop.Plugin.Apollo.Core.Areas.Admin.Models.QueuedEmailPreviewModel
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/Shared/_AdminLayout.cshtml";
+
+    //page title
+    ViewBag.PageTitle = $"Display Queued Email - {Model.Id}";
+
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Queued emails");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        Display Queued Email - @Model.Id
+        <small>
+            <i class="fas fa-arrow-circle-left"></i>
+            <a asp-controller="QueuedEmail" asp-action="List">Back to queued emails</a>
+        </small>
+    </h1>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card card-default">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="far fa-eye"></i>
+                    Email Preview
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="form-group row">
+                    <div class="col-md-2"><strong>From</strong></div>
+                    <div class="col-md-10">@Model.From</div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-2"><strong>To</strong></div>
+                    <div class="col-md-10">@Model.To</div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-2"><strong>Subject</strong></div>
+                    <div class="col-md-10">@Model.Subject</div>
+                </div>
+                <iframe src="@Url.RouteUrl("Nop.Plugin.Apollo.Core.QueuedEmail.DisplayContent", new { id = Model.Id })"
+                        title="Queued email preview"
+                        style="width:100%;min-height:900px;border:1px solid #d2d6de;background:#fff;"
+                        sandbox="allow-same-origin allow-popups"></iframe>
+            </div>
+        </div>
+    </div>
+</section>

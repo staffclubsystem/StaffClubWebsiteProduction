@@ -1,0 +1,93 @@
+
+.footer-navigation {
+    width: 100%;
+
+    .footer-menu__title {
+        @media(max-width: $md - 1) {
+            border-left: none;
+            border-right: none;
+            border-bottom: 1px solid var(--grey) !important;
+            margin: 0;
+            padding: 0.5em 0.5em 0.5em 0.7em;
+            font-weight: bold;
+
+            .ui-accordion-header-icon {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: none;
+            }
+
+            a {
+                text-decoration: none;
+                color: var(--black);
+            }
+        }
+    }
+}
+
+.footer-menu {
+  display: grid;
+  grid-template-rows: min-content 0fr;
+  transition: grid-template-rows .3s ease;
+  margin-block-end: 1px;
+}
+
+.footer-menu__list {
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.footer-menu__item {
+  display: block;
+  padding-inline: 30px;
+  padding-block: 10px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.footer-menu__item:last-child {
+  padding-block-end: 20px;
+}
+
+.footer-menu__toggle {
+  display: block;
+  width: 100%;
+  padding: 10px 15px;
+  font-size: 16px;
+  color: var(--black);
+  cursor: pointer;
+  text-align: left;
+  font-weight: 400;
+}
+
+.footer-menu--active {
+  grid-template-rows: min-content 1fr;
+}
+
+@media (max-width: $lg - 1) {
+    .footer-menu__toggle {
+        position: relative;
+        padding-right: 30px;
+
+        &::after {
+            content: "\e943";
+            font-family: "icomoon" !important;
+            font-style: normal;
+            font-weight: 500;
+            font-variant: normal;
+            text-transform: none;
+            line-height: 1;
+            -webkit-font-smoothing: antialiased;
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        &[aria-expanded="true"]::after {
+            content: "\e939";
+        }
+    }
+}

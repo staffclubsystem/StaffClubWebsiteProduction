@@ -1,0 +1,53 @@
+.html-rfq-request-page {
+
+    .review-text {
+        border: 1px solid var(--grey);
+        margin-inline: 0;
+    }
+
+    .common-buttons {
+        button {
+            &::before {
+                display: none;
+            }
+        }
+    }
+}
+
+.html-rfq-requests-page {
+    .section {
+        position: relative;
+
+        > .buttons {
+            .button-2 {
+                background: var(--black);
+                color: var(--white);
+                padding: 8px 15px;
+
+                &:hover {
+                    color: var(--white);
+                    background: var(--black-faded);
+                }
+            }
+        }
+    }
+
+    .request-list-page .buttons {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+    }
+}
+.checkout-buttons {
+    .rfq-button-2 {
+        background: var(--white);
+        color: var(--black-faded);
+
+        &:hover {
+            color: var(--white);
+            background: var(--black-faded);
+        }
+    }
+}
+
+

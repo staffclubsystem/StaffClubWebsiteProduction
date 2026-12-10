@@ -1,0 +1,67 @@
+﻿@{
+	Layout = "_ColumnsOne";
+}
+
+@Html.AntiForgeryToken()
+<link href="~/Plugins/SSI.MultiFactorAuth.MicrosoftAuthenticator/Content/css/styles.css" rel="stylesheet">
+<div id="thankYouModal" class="mfp-hide">
+	<div class="popup-content mfa-popup-content">
+		<button class="mfp-close popup-close" style="position: absolute; top: 10px; right: 10px; font-size: 24px;">×</button>
+		@* <span class="close popup-close" style="float:right;cursor:pointer;">&times;</span> *@
+		<div class="modal-body">
+			<p>
+				Would you like to mark this device as trusted for the next <strong>@ViewBag.TrustedDays</strong> days?
+			</p>
+			<div class="mfa-popup-buttons">
+				<button class="btn btn-primary" onclick="submitTrustChoice(true)">Yes</button>
+				<button class="btn btn-secondary" onclick="submitTrustChoice(false)">No</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<link rel="stylesheet" href="~/lib_npm/magnific-popup/magnific-popup.css" />
+<script src="~/lib_npm/magnific-popup/jquery.magnific-popup.min.js" asp-location="Footer"></script>
+
+<script asp-location="Footer">
+	$(document).ready(function () {
+		$.magnificPopup.open({
+			items: {
+				src: '#thankYouModal',
+				type: 'inline'
+			},
+			closeOnBgClick: false,
+			showCloseBtn: false
+		});
+
+		$(document).on('click', '.popup-close', function (e) {
+			e.preventDefault();
+			$.magnificPopup.close();
+			window.location.href = '@(ViewBag.ReturnUrl ?? "/")';
+		});
+	});
+
+	function submitTrustChoice(trust) {
+		const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        fetch('/Authentication/MicrosoftTrustedDeviceChoice', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'RequestVerificationToken': token
+			},
+			body: JSON.stringify({ isTrusted: trust })
+		})
+		.then(response => {
+			if (response.ok) {
+				window.location.href = '@(ViewBag.ReturnUrl ?? "/")';
+			} else {
+				alert("Something went wrong. Please try again.");
+			}
+		})
+		.catch(error => {
+			console.error("Error:", error);
+			alert("An error occurred.");
+		});
+	}
+</script>

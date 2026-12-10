@@ -1,0 +1,93 @@
+@model Nop.Plugin.Apollo.ClubSystem.Models.MakePaymentModel
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(T("Plugin.Apollo.ClubSystem.MakePayment.Title").Text);
+    NopHtml.AppendPageCssClassParts("html-make-payment-page");
+}
+
+@section Breadcrumb
+{
+    <div class="breadcrumb">
+        <div class="page-title">
+            <h1>@T("Plugin.Apollo.ClubSystem.MakePayment.Title")</h1>
+        </div>
+        <ul itemscope itemtype="http://schema.org/BreadcrumbList">
+            <li>
+                <a href="@Url.RouteUrl("Homepage")">@T("Products.Breadcrumb.Top")</a>
+                <span class="delimiter">/</span>
+            </li>
+            <li>
+                <a href="@Url.RouteUrl("CustomerOrders")">@T("Account.CustomerOrders")</a>
+                <span class="delimiter">/</span>
+            </li>
+            <li>
+                <strong class="current-item">@T("Plugin.Apollo.ClubSystem.MakePayment.Title")</strong>
+            </li>
+        </ul>
+    </div>
+}
+
+<div class="page make-payment-page order-list-page">
+    <div class="page-body">
+        <div class="container">
+            <div class="card my-5 make-payment-card">
+
+                @if (Model.Errors.Any())
+                {
+                    <div class="message-error">
+                        <ul>
+                            @foreach (var error in Model.Errors)
+                            {
+                                <li>@error</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <div class="section order-summary make-payment-order-summary">
+                    <div class="title">
+                        <strong>@T("Plugin.Apollo.ClubSystem.MakePayment.OrderSummary")</strong>
+                    </div>
+                    <ul class="info">
+                        <li>@T("Account.CustomerOrders.OrderNumber"): <strong>@Model.CustomOrderNumber</strong></li>
+                        <li>@T("Account.CustomerOrders.OrderDate"): @Model.CreatedOn.ToString("d")</li>
+                        <li>@T("Account.CustomerOrders.OrderStatus"): <span class="order-status">@Model.OrderStatus</span></li>
+                        <li>@T("Order.Payment.Status"): @Model.PaymentStatus</li>
+                        <li>@T("Account.CustomerOrders.OrderTotal"): <strong>@Model.OrderTotal</strong></li>
+                    </ul>
+                </div>
+
+                <div class="section payment-method">
+                    <div class="title">
+                        <strong>@T("Plugin.Apollo.ClubSystem.MakePayment.SelectMethod")</strong>
+                    </div>
+
+                    @if (!Model.PaymentMethods.Any())
+                    {
+                        <p class="no-data">@T("Plugin.Apollo.ClubSystem.MakePayment.NoMethods")</p>
+                    }
+                    else
+                    {
+                        <form asp-route="Apollo.MakePayment.SelectMethod" asp-route-orderId="@Model.OrderId" method="post">
+                            <div class="payment-method-list method-list">
+                                @for (var i = 0; i < Model.PaymentMethods.Count; i++)
+                                {
+                                    var pm = Model.PaymentMethods[i];
+                                    <div class="payment-method-item method-name">
+                                        <input type="radio" id="pm_@i" name="selectedPaymentMethodSystemName" value="@pm.SystemName" @(i == 0 ? "checked" : string.Empty) />
+                                        <label for="pm_@i">@pm.FriendlyName</label>
+                                    </div>
+                                }
+                            </div>
+                            <div class="buttons make-payment-buttons">
+                                <button type="submit" class="make-payment-action-button make-payment-action-button--primary continue-button">@T("Common.Continue")</button>
+                                <a href="@Url.RouteUrl("CustomerOrders")" class="make-payment-action-button make-payment-action-button--secondary back-button">@T("Common.Cancel")</a>
+                            </div>
+                        </form>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

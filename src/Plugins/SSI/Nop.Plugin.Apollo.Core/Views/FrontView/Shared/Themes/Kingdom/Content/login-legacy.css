@@ -1,0 +1,300 @@
+﻿.html-login-page body {
+  background: #007acc url("./images/ausgrid-staff-background-blue.gif") no-repeat 0 0;
+}
+
+.apollo-login-shell {
+  min-height: 100vh;
+  padding: 0;
+}
+
+.apollo-login-page-frame {
+  margin: 0 auto;
+  width: min(1320px, calc(100% - 48px));
+  padding: 80px 24px 0;
+  background: transparent url("./images/ausgrid-staff-club-background.png") no-repeat center 65px;
+  background-size: min(1320px, calc(100% - 48px)) auto;
+}
+
+.apollo-login-content-card {
+  width: min(1180px, 100%);
+  margin: 75px auto 0;
+  text-align: left;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background: #fff;
+  padding: 30px 30px 0;
+}
+
+.apollo-login-center-1 {
+  width: 100%;
+}
+
+  .apollo-login-center-1 .page-body {
+    z-index: 100;
+    position: relative;
+  }
+
+.apollo-login-content-card .breadcrumb ul {
+  display: none;
+}
+
+.apollo-login-content-card .breadcrumb {
+  text-align: left;
+  padding: 30px 260px 0 22px;
+  box-shadow: none;
+  border: none;
+}
+
+  .apollo-login-content-card .breadcrumb .page-title {
+    text-align: left;
+    margin-bottom: 0;
+    max-width: calc(100% - 270px);
+  }
+
+    .apollo-login-content-card .breadcrumb .page-title h1 {
+      text-align: left;
+      color: #004E7C;
+      text-shadow: 0 2px 0 #FCF9EE, 0 4px 0 rgba(0, 0, 0, 0.15);
+      border-bottom: 1px dotted;
+      font: 24px / 30px Arial, sans-serif;
+    }
+
+.apollo-login-content-card .page.login-page {
+  position: relative;
+  margin-bottom: 15px;
+  padding: 0 260px 0 22px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.apollo-login-content-card .apollo-login-stacked-logo {
+  position: absolute;
+  top: -83px;
+  right: -17px;
+  width: 320px;
+  height: auto;
+  z-index: 0;
+}
+
+.apollo-login-content-card .page.login-page .customer-blocks {
+  max-width: 100%;
+  width: 100%;
+  padding-top: 15px !important;
+}
+
+.apollo-login-content-card .page.login-page .row.justify-content-center {
+  justify-content: flex-start !important;
+}
+
+.apollo-login-content-card .page.login-page .col-xl-10 {
+  width: 100%;
+  max-width: 100%;
+}
+
+.apollo-login-content-card .page.login-page .col-md-6 {
+  width: 50%;
+  margin-bottom: 20px;
+}
+
+.apollo-login-content-card .page.login-page .card {
+  border-radius: 8px;
+  box-shadow: 1px 1px 2px #ccc;
+  background-color: #f3f3f3;
+  border: 1px solid #d3d3d3;
+  height: 100%;
+}
+
+.apollo-login-content-card .page.login-page .title {
+  text-align: center;
+}
+
+.apollo-login-content-card .page.login-page .new-wrapper .text {
+  text-align: left;
+  margin: 10px 0 15px;
+}
+
+.apollo-login-content-card .page.login-page .topic-block {
+  background: #fff;
+  border: none;
+  box-shadow: none;
+}
+
+.apollo-login-footer-lower {
+  width: min(1180px, 100%);
+  margin: auto;
+  padding-bottom: 50px;
+}
+
+.apollo-login-footer-strip {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  color: #efefef;
+  background: url("./images/brownfooter.gif") no-repeat;
+  background-size: 100% 100%;
+  overflow: hidden;
+}
+
+  .apollo-login-footer-strip a {
+    color: #efefef;
+    text-decoration: none;
+  }
+
+.apollo-login-footer-poweredby {
+  float: left;
+}
+
+.apollo-login-footer-disclaimer {
+  float: right;
+  padding-right: 20px;
+}
+
+/* Tablet — logo in flow above cards; side-by-side panels until 991px */
+@media (max-width: 1199px) and (min-width: 992px) {
+  .apollo-login-content-card .breadcrumb {
+    padding: 24px 22px 0;
+  }
+
+  .apollo-login-content-card .breadcrumb .page-title {
+    max-width: 100%;
+  }
+
+  .apollo-login-content-card .page.login-page {
+    padding: 0 22px;
+  }
+
+  .apollo-login-content-card .apollo-login-stacked-logo {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: 200px;
+    height: auto;
+    margin: 0 0 16px auto;
+    z-index: auto;
+  }
+}
+
+/* Tablet portrait / small laptop — stack panels, reposition logo */
+@media (max-width: 991px) {
+  .html-login-page body {
+    background-size: cover;
+  }
+
+  .apollo-login-shell {
+    overflow-x: hidden;
+  }
+
+  .apollo-login-page-frame {
+    width: calc(100% - 32px);
+    padding: 40px 16px 0;
+    background-position: center 24px;
+    background-size: 100% auto;
+  }
+
+  .apollo-login-content-card {
+    margin-top: 40px;
+    padding: 20px 16px 0;
+  }
+
+  .apollo-login-content-card .breadcrumb {
+    padding: 16px 0 0;
+  }
+
+  .apollo-login-content-card .breadcrumb .page-title {
+    max-width: 100%;
+  }
+
+  .apollo-login-content-card .breadcrumb .page-title h1 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .apollo-login-content-card .page.login-page {
+    padding: 0;
+  }
+
+  .apollo-login-content-card .apollo-login-stacked-logo {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: 200px;
+    margin: 0 auto 16px;
+    z-index: auto;
+  }
+
+  .apollo-login-content-card .page.login-page .customer-blocks {
+    padding-top: 0 !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .apollo-login-content-card .page.login-page .col-md-6 {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .apollo-login-footer-lower {
+    width: 100%;
+    padding: 0 16px 32px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 575px) {
+  .apollo-login-page-frame {
+    width: calc(100% - 16px);
+    padding: 24px 8px 0;
+    background-position: center 12px;
+  }
+
+  .apollo-login-content-card {
+    margin-top: 24px;
+    padding: 16px 12px 0;
+    border-radius: 8px;
+  }
+
+  .apollo-login-content-card .breadcrumb .page-title h1 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .apollo-login-content-card .apollo-login-stacked-logo {
+    max-width: 160px;
+    margin-bottom: 12px;
+  }
+
+  .apollo-login-content-card .page.login-page .card {
+    margin-bottom: 12px !important;
+  }
+
+  .apollo-login-content-card .page.login-page .new-wrapper .text {
+    margin: 8px 0 12px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .apollo-login-footer-lower {
+    padding: 0 8px 24px;
+  }
+
+  .apollo-login-footer-strip {
+    min-height: auto;
+    padding: 12px 10px;
+  }
+
+  .apollo-login-footer-poweredby,
+  .apollo-login-footer-disclaimer {
+    float: none;
+    text-align: center;
+    padding: 4px 0;
+  }
+
+  .apollo-login-footer-disclaimer {
+    padding-right: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .apollo-login-footer-poweredby {
+    font-size: 13px;
+  }
+}

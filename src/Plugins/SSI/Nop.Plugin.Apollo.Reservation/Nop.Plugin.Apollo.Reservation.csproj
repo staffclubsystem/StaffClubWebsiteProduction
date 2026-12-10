@@ -1,0 +1,84 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Copyright>Copyright © Select Systems International</Copyright>
+    <Company>Select Systems International - www.selectsystems.com.au</Company>
+    <Authors>Select Systems International</Authors>
+    <Description>This plugin allows you to manage appointments, accommodation, booking event and rental products</Description>
+    <PackageLicenseUrl></PackageLicenseUrl>
+    <PackageProjectUrl>https://www.selectsystems.com.au/accommodation-reservation-booking-system-plugin</PackageProjectUrl>
+    <PackageTags>nopCommerce, Appointment, Accommodation, Booking, Rental</PackageTags>
+    <RepositoryUrl>https://github.com/SelectSystemsInternational/Nop.Plugin.Apollo.Core</RepositoryUrl>
+    <RepositoryType>Git</RepositoryType>
+    <Version>4.90.4.35</Version>
+    <AssemblyVersion>4.90.4.35</AssemblyVersion>
+    <FileVersion>4.90.4.35</FileVersion>
+    <OutputPath>$(SolutionDir)\Presentation\Nop.Web\Plugins\SSI.Apollo.Reservation\</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>    
+    <!--Set this parameter to true to get the dlls copied from the NuGet cache to the output of your project.
+			You need to set this parameter to true if your plugin has a nuget package 
+			to ensure that the dlls copied from the NuGet cache to the output of your project-->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="Content\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Include="Views\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Compile Remove="Views\FrontView\Shared\Components\CustomCustomerNavigation\**" />
+    <Compile Remove="Views\FrontView\Shared\Components\OrderSummary\**" />
+    <Content Remove="Views\FrontView\Shared\Components\CustomCustomerNavigation\**" />
+    <Content Remove="Views\FrontView\Shared\Components\OrderSummary\**" />
+    <EmbeddedResource Remove="Views\FrontView\Shared\Components\CustomCustomerNavigation\**" />
+    <EmbeddedResource Remove="Views\FrontView\Shared\Components\OrderSummary\**" />
+    <None Remove="Views\FrontView\Shared\Components\CustomCustomerNavigation\**" />
+    <None Remove="Views\FrontView\Shared\Components\OrderSummary\**" />
+    <Compile Remove="Data\Migrations\UpgradeTo490.cs" />
+    <None Update="plugin.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="logo.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="SampleTemplate.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Data\Migrations\" />
+    <Folder Include="Tasks\" />
+    <Folder Include="Views\FrontView\Shared\Themes\Brooklyn\" />
+    <Folder Include="Views\FrontView\Shared\Themes\DefaultClean\" />
+    <Folder Include="Views\FrontView\Shared\Themes\Emporium\" />
+    <Folder Include="Views\FrontView\Shared\Themes\Motion\" />
+    <Folder Include="Views\FrontView\Shared\Themes\Pacific\" />
+    <Folder Include="Views\FrontView\Shared\Themes\Prisma\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="iTextSharp.LGPLv2.Core" Version="3.7.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nop.Plugin.Apollo.Core\Nop.Plugin.Apollo.Core.csproj">
+      <Private>False</Private>
+    </ProjectReference>
+    <ClearPluginAssemblies Include="$(SolutionDir)\Build\ClearPluginAssemblies.proj" />
+  </ItemGroup>
+
+  <!-- This target execute after "Build" target -->
+  <Target Name="NopTarget" AfterTargets="Build">
+    <!-- Delete unnecessary libraries from plugins path -->
+    <MSBuild Projects="@(ClearPluginAssemblies)" Properties="PluginPath=$(OutDir)" Targets="NopClear" />
+    <!-- Delete extra folders and files from plugin output directory -->
+    <!-- RemoveDir Directories="$(OutDir)\refs;$(OutDir)\ref" -->
+    <!-- Delete Files="$(OutDir)\$(AssemblyName).deps.json;$(OutDir)\$(AssemblyName).pdb;$(OutDir)\$(AssemblyName).staticwebassets.runtime.json" -->
+  </Target>
+</Project>

@@ -1,0 +1,80 @@
+﻿@model string
+@inject IPermissionService permissionService
+@inject AdminAreaSettings adminAreaSettings
+@using Nop.Core.Domain.Common
+@using Nop.Core
+@using Nop.Services.Security
+@using Nop.Web.Framework.UI
+
+@{
+    //we do not bundle this script file (does not work for some reasons in bundle)
+
+    var allowRoxyFileman = await permissionService.AuthorizeAsync(StandardPermission.System.HTML_EDITOR_MANAGE_PICTURES);
+
+    var random = CommonHelper.GenerateRandomInteger();
+    var contentsCss = ViewData["nop.RichEditor.ContentsCss"]?.ToString() ?? string.Empty;
+
+}
+
+<!script src="/Plugins/SSI.Editor.CKEditor/Scripts/ckeditor/ckeditor.js"></!script>
+
+<textarea asp-for="@Model">@ViewData.TemplateInfo.FormattedModelValue</textarea>
+
+<script>
+    $(document).ready(function () {
+
+        CKEDITOR.editorConfig@(random) = function (config) {
+            var roxyFilemanurl = '/Roxy_Fileman/fileman/index.html?integration=ckeditor';
+            config.filebrowserBrowseUrl = roxyFilemanurl;
+
+            if (roxyFilemanurl.indexOf("?") < 0) {
+                roxyFilemanurl += "?type=image";
+            } else {
+                roxyFilemanurl += "&type=image";
+            }
+
+            config.filebrowserImageBrowseUrl = roxyFilemanurl;
+            config.removeDialogTabs = 'link:upload;image:upload';
+        };
+
+        $.ajax({
+            cache: false,
+            type: "GET",
+            url: "@Url.Action("CreateConfiguration", "RoxyFileman")",
+            success: function (data, textStatus, jqXHR) {
+
+                var roxyFileman = '@Url.Content("~/Plugins/SSI.Editor.CKEditor/Scripts/Roxy_Fileman/index.html")';
+                var url = roxyFileman;
+                if (url.indexOf("?") < 0) {
+                    url += "?type=image";
+                }
+                else {
+                    url += "&type=image";
+                }
+
+                var contentsCss = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(contentsCss));
+                var editorOptions = {
+                    filebrowserBrowseUrl: roxyFileman,
+                    filebrowserImageBrowseUrl: url,
+                    removeDialogTabs: 'link:upload;image:upload',
+                    contentsCss: ['/Plugins/SSI.Editor.CKEditor/Scripts/ckeditor/contents.css']
+                };
+
+                if (contentsCss) {
+                    editorOptions.on = editorOptions.on || {};
+                    editorOptions.on.instanceReady = function (evt) {
+                        var editorDocument = evt.editor.document;
+                        var styleElement = editorDocument.createElement('style');
+                        styleElement.setAttribute('type', 'text/css');
+                        styleElement.setHtml(contentsCss);
+                        editorDocument.getHead().append(styleElement);
+                    };
+                }
+
+                CKEDITOR.replace("@Html.NameFor(model => model)", editorOptions);
+
+                return true;
+            }
+        });
+    });
+</script>

@@ -1,0 +1,301 @@
+/*
+ * Apollo Booking Form v4.9.4
+ */
+
+.k-calendar .k-calendar-table.k-calendar-content,
+.k-calendar .k-calendar-table.k-content,
+.k-calendar table.k-calendar-content,
+.k-calendar table.k-content {
+  color: blue;
+}
+
+.k-calendar .k-other-month {
+  color: blue;
+}
+
+.k-calendar .k-calendar-content .k-state-disabled,
+.k-calendar .k-content .k-state-disabled {
+  color: grey;
+  opacity: .65;
+}
+
+.booking-main {
+  max-width: 1000px;
+  padding: 0 25px 25px 25px;
+  margin: auto;
+}
+
+.booking-details-form {
+  width: 100%;
+  display: inline-table;
+}
+
+.Table {
+  display: table;
+  width: 100%;
+}
+
+.Row {
+  display: table-row;
+}
+
+.Cell {
+  display: table-cell;
+  border: solid 1px #9f9f9f;
+  vertical-align: middle;
+}
+
+.Row, .Cell {
+  padding: 5px 10px 5px 10px;
+}
+
+.more {
+  display: none;
+}
+
+  .more ul {
+    margin: 12px 0;
+    padding: 0 0 0 36px;
+    list-style: disc;
+  }
+
+.fulldetails:hover > .more {
+  display: block;
+}
+
+.showdetails {
+  color: #505050;
+}
+
+.Booking-div-Header {
+  border-top: 1px solid #100b37;
+  border-right: 2px solid #100b37;
+  border-bottom: 2px solid #100b37;
+  border-left: 2px solid #100b37;
+  width: 100%;
+  text-align: center;
+  border-spacing: 3px;
+  border-collapse: collapse;
+  background-color: #160e49;
+  color: #ffff00;
+  margin-bottom: 2px;
+}
+
+input[type=button] {
+  border-radius: 8px;
+  border: 1px solid #160e48;
+}
+
+.booking-main select {
+  min-width: 50px;
+  height: 35px;
+  box-sizing: border-box;
+  border: 1px solid #160e48;
+  border-radius: 8px;
+  background-color: #ffffaa;
+  color: #160e48;
+  resize: none;
+}
+
+.select-date {
+  text-align: right;
+  font-weight: bold;
+  padding: 2px 2px 2px 35px;
+  width: 185px;
+  height: 35px;
+  color: #160e49;
+}
+
+.add-to-cart {
+  text-align: center;
+  font-weight: bold;
+  padding: 2px 2px 2px 30px;
+  min-width: 100px;
+  height: 35px;
+  color: #160e49;
+}
+
+.select-date {
+  background: #ffffaa url(/Plugins/SSI.Apollo.Core/Content/Icons/icon-calendar.png) no-repeat left;
+}
+
+.add-to-cart {
+  background: #ffffaa url(/Plugins/SSI.Apollo.Core/Content/Icons/icon-add-to-cart.png) no-repeat left;
+}
+
+  .select-date:hover,
+  .add-to-cart:hover,
+  .booking-main select:hover {
+    background-color: #ffff00;
+  }
+
+.BookingCart-div {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid #160e48;
+  border-right: 2px solid #160e48;
+  border-bottom: 1px solid #160e48;
+  border-left: 2px solid #160e48;
+  border-collapse: collapse;
+  background-color: #ffffaa;
+  color: #160e49;
+}
+
+.book {
+  width: 30px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.unit-price {
+  width: 120px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.bookquantity {
+  width: 60px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.remaining {
+  width: 40px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.description {
+  max-width: 70%;
+}
+
+span {
+  display: inline-block;
+}
+
+.book input[type="checkbox"] {
+  left: inherit;
+  vertical-align: inherit;
+  position: inherit;
+}
+
+input[type="text"], input[type="password"], input[type="email"], input[type="tel"], textarea, select {
+  height: 34px;
+  border: 1px solid #e7e7e7;
+  border-radius: 3px;
+  vertical-align: middle;
+  font-size: 15px;
+  color: #8c8c8c;
+  font-family: 'Roboto',sans-serif;
+  width: 40px;
+  text-align: center;
+}
+
+label, label + * {
+  vertical-align: text-top;
+}
+
+.customattributes {
+  padding: 5px;
+}
+
+.attributes dd input[type="text"],
+.attributes dd input[type="password"],
+.attributes dd input[type="tel"],
+.attributes dd input[type="email"],
+.attributes dd select:only-child {
+  width: auto;
+  line-height: 20px;
+}
+
+.attributes {
+  padding: 10px;
+  font-size: inherit;
+  text-align: left;
+  margin: 0 auto 20px;
+}
+
+  .attributes dt {
+    white-space: normal;
+    width: auto;
+    font-size: 13px;
+    text-align: left;
+  }
+
+td .attributes {
+  padding: 2px 2px 2px 10px;
+  margin: 0;
+}
+
+.gender label, .option-list li label,
+.inputs.accept-consent label,
+td.remove-from-cart label,
+td.add-to-cart label,
+.terms-of-service label,
+.terms-of-agreement label,
+.selector label,
+.use-reward-points label {
+  display: inline-block;
+  font-size: inherit;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.master-wrapper-content select {
+  height: 32px;
+}
+
+.full-description {
+  clear: both;
+  line-height: 24px;
+  padding: 2px;
+}
+
+.text-description {
+  clear: both;
+  padding: 2px;
+  font-size: 16px;
+  text-align: center;
+}
+
+.attribute-options {
+  text-align: center;
+}
+
+.product-attribute {
+  display: inline-block;
+  width: 100%;
+}
+
+.required-product-instructions {
+  clear: both;
+  margin: 8px 0 8px 0;
+}
+
+@media all and (min-width: 500px) and (max-width: 768px) {
+
+  .select-date {
+    font-size: 0;
+    width: 50px;
+    background: #ffffaa url(/Plugins/SSI.Apollo.Core/Content/Icons/icon-calendar.png) no-repeat center;
+    color: transparent;
+  }
+
+  .add-to-cart {
+    font-size: 0;
+    min-width: 50px;
+    background: #ffffaa url(/Plugins/SSI.Apollo.Core/Content/Icons/icon-add-to-cart.png) no-repeat center;
+    color: transparent;
+  }
+}
+
+@media all and (min-width: 0px) and (max-width: 499px) {
+
+  .book {
+    width: 30px;
+  }
+
+  .unit-price {
+    width: 100px;
+  }
+}

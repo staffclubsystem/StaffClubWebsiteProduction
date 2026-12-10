@@ -1,0 +1,40 @@
+﻿.header-left-menu-dropdown {
+    .mm-navbar.navbar {
+        @media(min-width: $md) {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+    }
+
+    &:hover {
+        .mm-navbar.navbar {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+
+    
+}
+
+.megamenu-wrapper {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    @media (min-width: $md) {
+        position: relative;
+    }
+
+    .ribbon-container {
+        padding: 2px 4px;
+        border-radius: 3px;
+        box-shadow: $shadow-material-1;
+    }
+}
+
+.mm-navbar {
+    a {
+        color: var(--white);
+    }
+}

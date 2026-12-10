@@ -1,0 +1,104 @@
+﻿@model Nop.Plugin.Apollo.Core.Models.ProductTypeExtensionSettingsSearchModel
+
+@using Nop.Web.Framework.Models.DataTables
+
+@using Nop.Plugin.Apollo.Core.Models
+
+<div class="cards-group">
+    <div class="card card-default">
+        <div class="card-body">
+            <p>@T("Plugin.Apollo.Core.ProductTypeExtensionSettings.Note")</p>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchProductName" />
+                        </div>
+                        <div class="col-md-4">
+                            <nop-editor asp-for="SearchProductName" value="@Model.SearchProductName" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" id="Search-ProductTypeExtensionSettings" class="btn btn-primary btn-search" style="margin-top:0px;">
+                                <i class="fa fa-search"></i>
+                                @T("Admin.Common.Search")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="productappointmentaettingslist-grid"></div>
+            @await Html.PartialAsync("Table", new DataTablesModel
+            {
+                Name = "ProductTypeExtensionSettingsList-Grid",
+                UrlRead = new DataUrl("ProductTypeExtensionSettingsList", "ProductTypeExtensionSettings", null),
+                UrlDelete = new DataUrl("ProductTypeExtensionSettingsDelete", "ProductTypeExtensionSettings", null),
+                SearchButtonId = "Search-ProductTypeExtensionSettings",
+                Length = Model.PageSize,
+                LengthMenu = Model.AvailablePageSizes,
+                Filters = new List<FilterParameter>
+                {
+                    new FilterParameter(nameof(Model.SearchProductName)),
+                    new FilterParameter(nameof(Model.ProductId)),
+                    new FilterParameter(nameof(Model.ProductTypeId)),
+                },
+                ColumnCollection = new List<ColumnProperty>
+                {
+                    new ColumnProperty(nameof(ProductTypeExtensionSettingsModel.ProductName))
+                    {
+                        Title = T("Plugin.Apollo.Core.ProductTypeExtensionSettings.Product").Text,
+                        Width = "300"
+                    },
+                    new ColumnProperty(nameof(ProductTypeExtensionSettingsModel.ProductType))
+                    {
+                        Title = T("Plugin.Apollo.Core.ProductTypeExtensionSettings.ProductType").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "150"
+                    },
+                    new ColumnProperty(nameof(ProductTypeExtensionSettingsModel.ProductTypeExtension.ProductId))
+                    {
+                        Title = T("Admin.Common.View").Text,
+                        Width = "60",
+                        ClassName = NopColumnClassDefaults.Button,
+                        Render = new RenderButtonView(new DataUrl("~/Admin/Product/Edit/", nameof(ProductTypeExtensionSettingsModel.ProductTypeExtension.ProductId)))
+                    },
+                    new ColumnProperty(nameof(ProductTypeExtensionSettingsModel.ProductTypeExtension.Id))
+                    {
+                        Title = T("Admin.Common.Edit").Text,
+                        ClassName = NopColumnClassDefaults.Button,
+                        Width = "60",
+                        Render = new RenderCustom("renderColumnProductTypeExtensionEdit")
+                    },
+                    new ColumnProperty(nameof(ProductTypeExtensionSettingsModel.ProductTypeExtension.Id))
+                    {
+                        Title = T("Admin.Common.Delete").Text,
+                        Width = "60",
+                        Render = new RenderButtonRemove(T("Admin.Common.Delete").Text),
+                        ClassName =  NopColumnClassDefaults.Button
+                    }
+                }
+            })
+        </div>
+        <script>
+            function renderColumnProductTypeExtensionEdit(data, type, row, meta) {
+                return '<button onclick=\"javascript:OpenWindow(\'@Url.RouteUrl("Nop.Plugin.Apollo.Core.ProductTypeExtensionSettingsCreateOrUpdate")?Id='
+                    + data + '&btnId=btnRefreshProductTypeExtensionSettings\', 800, 350, true); return false;\" class="btn btn-default"><i class="fa fa-pencil"></i>@T("Admin.Common.Edit")</button>';
+            }
+            $(document).ready(function () {
+                $('#btnRefreshProductTypeExtensionSettings').click(function () {
+                    //refresh grid
+                    updateTable('#ProductTypeExtensionSettingsList-Grid');
+
+                    //return false to don't reload a page
+                    return false;
+                });
+            });
+        </script>
+        <div class="card-body">
+            <div class="panel-footer">
+                <input type="submit" id="btnAddNewProductTypeExtensionSettings" class="btn btn-primary" value="@T("Plugin.Apollo.Core.ProductTypeExtensionSettings.AddNew")"
+                       onclick="javascript:OpenWindow('@(Url.RouteUrl("Nop.Plugin.Apollo.Core.ProductTypeExtensionSettingsCreateOrUpdate") + "?id=0&btnId=btnRefreshProductTypeExtensionSettings")', 800, 350, true); return false;" />
+                <input type="submit" id="btnRefreshProductTypeExtensionSettings" style="display: none" />
+            </div>
+        </div>
+    </div>
+</div>

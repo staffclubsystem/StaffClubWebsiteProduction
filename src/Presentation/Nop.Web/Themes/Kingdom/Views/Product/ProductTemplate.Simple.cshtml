@@ -1,0 +1,385 @@
+﻿@model ProductDetailsModel
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Localization
+@using Nop.Core.Domain.Catalog
+
+@inject ILocalizationService localizationService
+@inject IPictureService pictureService
+@inject Nop.Services.Html.IHtmlFormatter htmlFormatter
+@inject Nop.Core.IWebHelper webHelper
+@inject SeoSettings seoSettings
+@inject IWidgetPluginManager widgetPluginManager
+@inject ISettingService settingService
+@inject IStoreContext storeContext
+
+@{
+    Layout = "_ColumnsOne";
+    //title
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    //meta
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-product-details-page");
+
+    //canonical URL
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var productUrl = (await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(productUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    //open graph META tags
+    if (seoSettings.OpenGraphMetaTags)
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"og:type\" content=\"product\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image:url\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:url\" content=\"" + webHelper.GetThisPageUrl(false) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:site_name\" content=\"" + Html.Encode(Model.CurrentStoreName) + "\" />");
+    }
+
+    //Twitter META tags
+    if (seoSettings.TwitterMetaTags)
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:card\" content=\"summary\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:site\" content=\"" + Html.Encode(Model.CurrentStoreName) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:image\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:url\" content=\"" + webHelper.GetThisPageUrl(false) + "\" />");
+    }
+
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+}
+
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var storeName = await localizationService.GetLocalizedAsync(store, s => s.Name);
+
+    var showSupportedCards = false;
+    var supportedCardsImageUrl = "";
+
+    if (await widgetPluginManager.IsPluginActiveAsync("NopStation.Plugin.Theme.Kingdom"))
+    {
+        if (await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.ShowSupportedCardsInProductDetailsPage", storeId: store.Id, loadSharedValueIfNotFound: true))
+        {
+            showSupportedCards = true;
+            var pictureId = await settingService.GetSettingByKeyAsync<int>("KingdomSettings.ProductDetailsPageSupportedCardsPictureId", storeId: store.Id, loadSharedValueIfNotFound: true);
+            supportedCardsImageUrl = await pictureService.GetPictureUrlAsync(pictureId);
+        }
+    }
+}
+
+<!--product breadcrumb-->
+@section Breadcrumb
+    {
+    @await Html.PartialAsync("_ProductBreadcrumb", Model.Breadcrumb)
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsAfterBreadcrumb, additionalData = Model })
+<div class="page product-details-page">
+    <div class="page-body">
+        <div class="container">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsTop, additionalData = Model })
+            <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form">
+              
+                <div data-productid="@Model.Id">
+                    <div class="product-essential not-qv">
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialTop, additionalData = Model })
+                        <!--product pictures-->
+                        @await Html.PartialAsync("_ProductDetailsPictures", Model)
+                        <!--product videos-->
+                       
+                        <div class="overview">
+                            <div class="product-overview-wrapper">
+                                <div class="product-overview-left">
+                                    @await Html.PartialAsync("_Discontinued", Model)
+                                    @if (!string.IsNullOrEmpty(Model.ShortDescription))
+                                    {
+                                        <div class="short-description">
+                                            @Html.Raw(Model.ShortDescription)
+                                        </div>
+                                    }
+                                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsOverviewTop, additionalData = Model })
+                                    <!--product reviews-->
+                                    @await Html.PartialAsync("_ProductReviewOverview", Model.ProductReviewOverview)
+                                    <!--manufacturers-->
+                                    @await Html.PartialAsync("_ProductManufacturers", Model.ProductManufacturers)
+                                    <!--SKU, MAN, GTIN, vendor-->
+                                    @await Html.PartialAsync("_SKU_Man_GTIN_Ven", Model)
+                                    <!--sample download-->
+                                    @await Html.PartialAsync("_DownloadSample", Model)
+                                    <!--attributes-->
+                                    @{
+                                        var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                        dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{Model.Id}";
+                                        @await Html.PartialAsync("_ProductAttributes", Model, dataDictAttributes)
+                                    }
+                                    <!--gift card-->
+                                    @{
+                                        var dataDictGiftCard = new ViewDataDictionary(ViewData);
+                                        dataDictGiftCard.TemplateInfo.HtmlFieldPrefix = $"giftcard_{Model.Id}";
+                                        @await Html.PartialAsync("_GiftCardInfo", Model.GiftCard, dataDictGiftCard)
+                                    }
+                                    <!--rental info-->
+                                    @{
+                                        var dataDictRental = new ViewDataDictionary(ViewData);
+                                        dataDictRental.TemplateInfo.HtmlFieldPrefix = $"rental_{Model.Id}";
+                                        @await Html.PartialAsync("_RentalInfo", Model, dataDictRental)
+                                    }
+
+                                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsOverviewBottom, additionalData = Model })
+
+                                    @await Html.PartialAsync("_ShareButton", Model)
+                                </div>
+
+                                <div class="product-overview-right">
+                                    <div class="product-cart-wrapper">
+                                        <!--availability-->
+                                        @await Html.PartialAsync("_Availability", Model)
+                                        <!--price & add to cart & estimate shipping-->
+                                        @{
+                                            var dataDictPrice = new ViewDataDictionary(ViewData);
+                                            dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{Model.Id}";
+                                            @await Html.PartialAsync("_ProductPrice", Model.ProductPrice, dataDictPrice)
+
+                                            @await Html.PartialAsync("_ProductTierPrices", Model.TierPrices)
+
+                                            <div>
+                                                @{
+                                                    var dataDictAddToCart = new ViewDataDictionary(ViewData);
+                                                    dataDictAddToCart.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                                                    @await Html.PartialAsync("_AddToCart", Model.AddToCart, dataDictAddToCart)
+
+                                                    var dataDictAddToWishlist = new ViewDataDictionary(ViewData);
+                                                    dataDictAddToWishlist.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                                                }
+                                            </div>
+
+                                            @await Html.PartialAsync("_ProductEstimateShipping", Model.ProductEstimateShipping)
+                                        }
+                                        <!--wishlist, compare, email a friend-->
+                                        <div class="overview-buttons">
+                                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsBefore, additionalData = Model })
+                                            @await Html.PartialAsync("_AddToWishlist", Model.AddToCart, dataDictAddToWishlist)
+                                            @await Html.PartialAsync("_CompareProductsButton", Model)
+                                            @await Html.PartialAsync("_ProductEmailAFriendButton", Model)
+                                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsAfter, additionalData = Model })
+                                        </div>
+                                        <!--delivery-->
+                                        @await Html.PartialAsync("_DeliveryInfo", Model)
+
+                                    </div>
+
+                                    @if (showSupportedCards)
+                                    {
+                                        <div class="trust-mark-block">
+                                            <div class="acceptable-card">
+                                                <div class="label">@T("NopStation.Theme.Kingdom.ProductDetailsSupportedCards.WeAccept")</div>
+                                                <div><img src="@supportedCardsImageUrl" alt="@T("NopStation.Theme.Kingdom.ProductDetailsSupportedCards.AlterText", storeName)" title="@T("NopStation.Theme.Kingdom.ProductDetailsSupportedCards.Title", storeName)" /></div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialBottom, additionalData = Model })
+                    </div>
+                     @await Html.PartialAsync("_ProductDetailsVideos", Model)
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBeforeCollateral, additionalData = Model })
+
+                </div>
+            </form>
+            <div id="product-details-tab">
+                <ul>
+                    @if (!string.IsNullOrEmpty(Model.FullDescription))
+                    {
+                        <li><a href="#full-description">@T("NopStation.Theme.Kingdom.ProductDetails.FullDescription")</a></li>
+                    }
+                    @if (Model.ProductSpecificationModel.Groups.SelectMany(g => g.Attributes).ToList().Count > 0)
+                    {
+                        <li><a href="#product-specification">@T("NopStation.Theme.Kingdom.ProductDetails.SpecificationAttributes")</a></li>
+                    }
+                    @if (Model.ProductTags.Count > 0)
+                    {
+                        <li><a href="#product-tag">@T("NopStation.Theme.Kingdom.ProductDetails.Tags")</a></li>
+                    }
+                    @if (Model.ProductReviewOverview.AllowCustomerReviews)
+                    {
+                        <li><a href="#product-review">@T("NopStation.Theme.Kingdom.ProductDetails.Reviews")</a></li>
+                    }
+
+                </ul>
+
+                @if (!string.IsNullOrEmpty(Model.FullDescription))
+                {
+                    <div class="full-description" id="full-description">
+                        @Html.Raw(Model.FullDescription)
+                    </div>
+                }
+
+                @if (Model.ProductSpecificationModel.Groups.SelectMany(g => g.Attributes).ToList().Count > 0)
+                {
+                    <div id="product-specification">
+                        @await Html.PartialAsync("_ProductSpecifications", Model.ProductSpecificationModel)
+                    </div>
+
+                }
+                @if (Model.ProductTags.Count > 0)
+                {
+                    <div id="product-tag">
+                        @await Html.PartialAsync("_ProductTags", Model.ProductTags)
+                    </div>
+                }
+                 @if (Model.ProductReviewOverview.AllowCustomerReviews)
+                {
+                
+                    <div id="product-review">
+                        @await Html.PartialAsync("_ProductReviews", Model.ProductReviews)
+                    </div>
+                }
+            </div>
+
+            <script asp-location="Footer">
+                $(function () {
+                    var $tabWidget = $("#product-details-tab");
+                    $tabWidget.tabs();
+
+                    function activateReviewsTab() {
+                        var $tabList = $tabWidget.find("ul li");
+                        var $reviewsLi = $tabList.has("a[href='#product-review']");
+                        var tabIndex = $tabList.index($reviewsLi);
+
+                        if (tabIndex >= 0) {
+                            $tabWidget.tabs("option", "active", tabIndex);
+                        }
+
+                        setTimeout(function () {
+                            var top = $tabWidget.offset().top - 50;
+                            $("html, body").animate({ scrollTop: top }, 800);
+                        }, 150);
+                    }
+
+                    $(document).on("click", "a[href='#addreview']", function (e) {
+                        e.preventDefault();
+                        activateReviewsTab();
+                    });
+
+                    $(document).on("click", ".add-review a", function (e) {
+                        if ($(this).attr("href") === "#addreview") {
+                            e.preventDefault();
+                            activateReviewsTab();
+                        }
+                    });
+
+                    // #productreviews link (e.g. "X Reviews"): activate Reviews tab and scroll
+                    $(document).on("click", "a[href='#productreviews']", function (e) {
+                        e.preventDefault();
+                        activateReviewsTab();
+                    });
+
+                    // Page load: activate Reviews tab when URL hash is #addreview or #productreviews
+                    var hash = (window.location.hash || "").toLowerCase();
+                    if (hash === "#addreview" || hash === "#productreviews") {
+                        setTimeout(activateReviewsTab, 200);
+                    }
+                });
+            </script>
+
+            @await Component.InvokeAsync(typeof(ProductsAlsoPurchasedViewComponent), new { productId = Model.Id })
+            @await Component.InvokeAsync(typeof(RelatedProductsViewComponent), new { productId = Model.Id })
+            
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBottom, additionalData = Model })
+        </div>
+    </div>
+</div>
+
+<div class="sticky-add-tocart hide-cart">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="product-name">
+                    <h1>
+                        @Model.Name
+                    </h1>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="price-cart-wrapper">
+                    @{
+                        var dataDictPrice1 = new ViewDataDictionary(ViewData);
+                        dataDictPrice1.TemplateInfo.HtmlFieldPrefix = $"price_{Model.Id}";
+                        @await Html.PartialAsync("_ProductPrice", Model.ProductPrice, dataDictPrice1)
+
+                        @await Html.PartialAsync("_ProductTierPrices", Model.TierPrices)
+                        var dataDictAddToCart1 = new ViewDataDictionary(ViewData);
+                        dataDictAddToCart1.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                        @await Html.PartialAsync("_AddToCart", Model.AddToCart, dataDictAddToCart1)
+
+                        var dataDictAddToWishlist1 = new ViewDataDictionary(ViewData);
+                        dataDictAddToWishlist1.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script asp-location="Footer">
+    $(document).ready(function () {
+
+        function quantityUpdate(thisItem) {
+            var currentValue = parseInt(thisItem.siblings(".qty-input").val());
+            if (thisItem.hasClass("plus")) {
+                currentValue = currentValue + 1;
+            } else {
+                if (currentValue > 1) {
+                    currentValue = currentValue - 1;
+                }
+            }
+            thisItem.siblings(".qty-input").val(currentValue);
+        }
+
+        $(".qty-wrapper .qty-button").on("click", function () {
+            var thisItem = $(this);
+            quantityUpdate(thisItem);
+        })
+
+        $(window).scroll(function () {
+            var windowScrollTop = $(window).scrollTop();
+
+            if($("html").hasClass("sticky-header-added")) {
+                var cartScrollHeight = $(".product-overview-right .product-cart-wrapper").offset().top + $(".product-overview-right .product-cart-wrapper").height() - $(".sticky-header-added .master-header").height();
+            } else {
+                 var cartScrollHeight = $(".product-overview-right .product-cart-wrapper").offset().top + $(".product-overview-right .product-cart-wrapper").height();
+            }
+             
+
+            if (windowScrollTop > cartScrollHeight) {
+                $(".sticky-add-tocart").removeClass("hide-cart")
+            } else {
+                $(".sticky-add-tocart").addClass("hide-cart")
+            }
+        })
+
+        function mobileStickyCartPosition() {
+            if ($(window).width() < 768) {
+                var headerHaight = 0;
+                if ($("html").hasClass("sticky-header-added")) {
+                    var headerHaight = $(".master-header").height() + $(".master-header").position().top;
+                }
+                $(".sticky-add-tocart").css("top", headerHaight);
+            } else {
+                $(".sticky-add-tocart").removeAttr("style");
+            }
+        }
+
+        mobileStickyCartPosition();
+
+        $(window).on("scroll resize", function () {
+            mobileStickyCartPosition();
+        })
+    })
+</script>

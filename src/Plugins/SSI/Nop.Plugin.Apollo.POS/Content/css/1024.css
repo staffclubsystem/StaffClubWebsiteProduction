@@ -1,0 +1,25 @@
+﻿
+@media all and (min-width: 1025px) {
+
+/* SHOPPING CART & CHECKOUT */
+
+.shopping-cart-page .common-buttons {
+	text-align: left;
+}
+
+.shopping-cart-page .common-buttons button {
+	margin: 0 7px 0 0;
+	padding: 0 25px;
+	width: auto;
+}
+
+.shopping-cart-page .continue-shopping-button {
+	margin: 0 !important;
+	float: right;
+}
+
+.address-grid > div {
+	max-width: none;
+}
+
+}

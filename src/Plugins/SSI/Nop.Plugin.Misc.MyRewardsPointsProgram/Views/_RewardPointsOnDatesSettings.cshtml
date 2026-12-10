@@ -1,0 +1,109 @@
+﻿@model Nop.Plugin.Misc.MyRewardsPointsProgram.Models.RewardPointsOnDateSearchModel
+
+@using Nop.Web.Framework.Models.DataTables;
+@using Nop.Plugin.Misc.MyRewardsPointsProgram.Models;
+@using Nop.Plugin.Misc.MyRewardsPointsProgram.Services;
+
+@inject IMyRewardsPointsProgramService myRewardsPointsProgramService
+
+<div class="panel-group">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <p>@T("Plugins.Misc.MyRewardsPointsProgram.RewardPointsOnDate.Hint")</p>
+            <div id="rewardpointsondatessettings-grid"></div>
+            <div class="content">
+                <div class="form-horizontal">
+                    <div class="cards-group">
+                        <div class="card card-default">
+                            <div class="card-body">
+                                @await Html.PartialAsync("Table", new DataTablesModel
+                                {
+                                    Name = "RewardPointsOnDateList-Grid",
+                                    UrlRead = new DataUrl("RewardPointsOnDateList", "MyRewardsPointsProgram", null),
+                                    UrlDelete = new DataUrl("RewardPointsOnDateDelete", "MyRewardsPointsProgram", null),
+                                    Length = Model.PageSize,
+                                    LengthMenu = Model.AvailablePageSizes,
+                                    Filters = new List<FilterParameter>
+                                        {
+                                            new FilterParameter(nameof(Model.AwardingDateUtc)),
+                                            new FilterParameter(nameof(Model.Message)),
+                                            new FilterParameter(nameof(Model.Points)),
+                                            new FilterParameter(nameof(Model.CustomerRole)),
+                                        },
+                                    ColumnCollection = new List<ColumnProperty>
+                                        {
+                                            new ColumnProperty(nameof(RewardPointsOnDateModel.AwardingDateUtc))
+                                            {
+                                                Title = T("Plugins.Misc.MyRewardsPointsProgram.RewardPointsOnDate.Fields.AwardingDate").Text,
+                                                Width = "200",
+                                                Render = new RenderSystemDate(await myRewardsPointsProgramService.GetLocalisedLongDateFormat())
+                                            },
+                                            new ColumnProperty(nameof(RewardPointsOnDateModel.Message))
+                                            {
+                                                Title = T("Plugins.Misc.MyRewardsPointsProgram.Fields.Message").Text,
+                                                Width = "500",
+                                                Encode = false
+                                            },
+                                            new ColumnProperty(nameof(RewardPointsOnDateModel.Points))
+                                            {
+                                                Title = T("Plugins.Misc.MyRewardsPointsProgram.Fields.Points").Text,
+                                                Width = "100"
+                                            },
+                                            new ColumnProperty(nameof(RewardPointsOnDateModel.Store))
+                                            {
+                                                Title = T("Plugins.Misc.MyRewardsPointsProgram.RewardPointsOnDate.Fields.Store").Text,
+                                                ClassName =  NopColumnClassDefaults.CenterAll,
+                                                Width = "200",
+                                            },
+                                            new ColumnProperty(nameof(RewardPointsOnDateModel.CustomerRole))
+                                            {
+                                                Title = T("Plugins.Misc.MyRewardsPointsProgram.RewardPointsOnDate.Fields.CustomerRole").Text,
+                                                ClassName =  NopColumnClassDefaults.CenterAll,
+                                                Width = "200",
+                                            },
+                                            new ColumnProperty(nameof(RewardPointsOnDateModel.Id))
+                                            {
+                                                Title = T("Admin.Common.Edit").Text,
+                                                ClassName = NopColumnClassDefaults.Button,
+                                                Width = "60",
+                                                Render = new RenderCustom("renderColumnEdit")
+                                            },
+                                            new ColumnProperty(nameof(RewardPointsOnDateModel.Id))
+                                            {
+                                                Title = T("Admin.Common.Delete").Text,
+                                                Width = "60",
+                                                Render = new RenderButtonRemove(T("Admin.Common.Delete").Text),
+                                                ClassName =  NopColumnClassDefaults.Button
+                                            }
+                                        }
+                                })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+                function renderColumnEdit(data, type, row, meta) {
+                    return '<button onclick=\"javascript:OpenWindow(\'@Url.RouteUrl("Plugin.Misc.MyRewardsPointsProgram.RewardPointsOnDateCreateOrUpdate")?Id='
+                        + data + '&btnId=btnRefreshRewardPointsOnDateSettings\', 600, 650, true); return false;\" class="btn btn-default"><i class="fa fa-pencil"></i>@T("Admin.Common.Edit")</button>';
+                }
+        </script>
+        <div class="card-footer">
+            <input type="submit" id="btnAddNewRewardPointsOnDateSettings" class="btn btn-primary" value="@T("Plugins.Misc.MyRewardsPointsProgram.RewardPointsOnDate.AddNew")"
+                   onclick="javascript:OpenWindow('@(Url.RouteUrl("Plugin.Misc.MyRewardsPointsProgram.RewardPointsOnDateCreateOrUpdate") + "?id=0&btnId=btnRefreshRewardPointsOnDateSettings")', 600, 650, true); return false;" />
+            <input type="submit" id="btnRefreshRewardPointsOnDateSettings" style="display: none" />
+        </div>
+        <script>
+            $(document).ready(function () {
+                $('#btnRefreshRewardPointsOnDateSettings').click(function () {
+                    //refresh grid
+                    updateTable('#RewardPointsOnDateList-Grid');
+
+                    //return false to don't reload a page
+                    return false;
+                });
+            });
+        </script>
+    </div>
+</div>

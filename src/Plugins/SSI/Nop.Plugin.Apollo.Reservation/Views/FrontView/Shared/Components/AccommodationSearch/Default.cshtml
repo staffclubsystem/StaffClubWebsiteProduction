@@ -1,0 +1,247 @@
+﻿@model Nop.Plugin.Apollo.Reservation.Models.AccommodationSearchModel
+@using System.Globalization
+@using Nop.Core.Domain.Catalog
+@using Nop.Plugin.Apollo.Core.Services
+
+@inject CatalogSettings catalogSettings
+@inject IApolloCoreService apolloCoreService
+
+@{
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/searchform.css");
+    if (await apolloCoreService.IsStoreTheme("Emporium"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/searchform-emporium.css");
+    
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/kendo.bootstrap-v4.min.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/lib_npm/jquery/jquery.min.js");
+
+    var kendoVersion = "2020.1.406";
+    var currentKendoCulture = (await EngineContext.Current.Resolve<IWorkContext>().GetWorkingLanguageAsync()).LanguageCulture;
+    var currentCulture = CultureInfo.CurrentCulture;
+    NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.rtl.min.css");
+    NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.default.min.css");
+    NopHtml.AppendCssFileParts($"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/styles/web/kendo.common.min.css");
+
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/cultures/kendo.culture.{currentKendoCulture}.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/messages/kendo.messages.{currentKendoCulture}.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Plugins/SSI.Apollo.Core/Content/kendo/{kendoVersion}/js/kendo.ui.core.min.js");
+
+    var startDateControlId = $"search_start_date";
+    var endDateControlId = $"search_end_date";
+    var roomTypeControlId = $"search_option_type";
+    var productTypeControlId = $"search_product_type";
+    var searchChangeHandlerFuncName = $"on_search_change";
+    string datePickerFormat1 = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+    string datePickerFormat2 = await apolloCoreService.GetLocalisedDisplayShortDateFormatAsync();
+
+    List<string> disableStartDate = new List<string>();
+    string startDate = string.Empty;
+    string endDate = string.Empty;
+
+}
+
+@await Component.InvokeAsync("Widget", new { widgetZone = PublicWidgetZones.AccountNavigationBefore })
+<form asp-controller="AccommodationSearch" asp-action="AccommodationSearch" method="post" id="search-accommodation-form">
+    <div class="block block-accommodation-search">
+        <div class="accommodation-search-title">
+            <strong>@T("Plugin.Apollo.Reservation.Products.AccommodationSearch.Search")</strong>
+        </div>
+        <div class="attributes">
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Plugin.Apollo.Reservation.Products.AccommodationSearch.GroupProductList"):
+                    </label>
+                    <span class="required">*</span>
+                </div>
+                <div class="attribute-data">
+                    <select name="@(productTypeControlId)" id="@productTypeControlId)" @(Html.Raw($"onchange=\"showHideDropdownQuantity('{productTypeControlId}')\""))>
+                        @foreach (var option in Model.AvailableGroupProducts)
+                        {
+                            <option selected="@option.Selected" value="@option.Value">@option.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        <div class="attributes">
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Plugin.Apollo.Reservation.Products.AccommodationSearch.StartDate"):
+                    </label>
+                    <span class="required">*</span>
+                </div>
+                <div class="attribute-data">
+                    <input id="@(startDateControlId)" name="@(startDateControlId)" type="text" value="@Model.StartDate" />
+                    <script>
+                        $(document).ready(function () {
+
+                            function compareDates(date, dates) {
+                                for (var i = 0; i < dates.length; i++) {
+                                    if (dates[i].getDate() == date.getDate() &&
+                                        dates[i].getMonth() == date.getMonth() &&
+                                        dates[i].getYear() == date.getYear()) {
+                                        return true
+                                    }
+                                }
+                            }
+
+                            var startDate = '@(startDate)';
+                            var arr = startDate.split(',');
+                            var dates = [];
+                            for (var i = 0; i < arr.length; i++) {
+                                var sDate = arr[i].split('-');
+                                var d = new Date(sDate[0], sDate[1]-1, sDate[2]);
+                                if (d && !compareDates(d, dates)) {
+                                    dates.push(d);
+                                } else if (dates.length == 0) {
+                                    dates.push(d);
+                                }
+                            }
+
+                            $("#@(startDateControlId)").kendoDatePicker({
+                                format: "@datePickerFormat1",
+                                dateInput: true,
+                                min: new Date(),
+                                disableDates: dates,
+                                change: @(searchChangeHandlerFuncName),
+                            });
+
+                        });
+                    </script>
+                </div>
+            </div>
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Plugin.Apollo.Reservation.Products.AccommodationSearch.EndDate"):
+                    </label>
+                    <span class="required">*</span>
+                </div>
+                <div class="attribute-data">
+                    <input id="@(endDateControlId)" name="@(endDateControlId)" type="text" value="@Model.EndDate" />
+                    <script>
+                        $(document).ready(function () {
+                            function compareEndDates(date, dates) {
+                                for (var i = 0; i < dates.length; i++) {
+                                    if (dates[i].getDate() == date.getDate() &&
+                                        dates[i].getMonth() == date.getMonth() &&
+                                        dates[i].getYear() == date.getYear()) {
+                                        return true
+                                    }
+                                }
+                            }
+
+                            var endDate = '@(endDate)';
+                            var arr = endDate.split(',');
+                            var endDates = [];
+                            for (var i = 0; i < arr.length; i++) {
+                                var sdate = arr[i].split('-');
+                                var d = new Date(sdate[0], sdate[1]-1, sdate[2]);
+                                if (d && !compareEndDates(d, endDates)) {
+                                    endDates.push(d);
+                                } else if (dates.length == 0) {
+                                    endDates.push(d);
+                                }
+                            }
+
+                            $("#@(endDateControlId)").kendoDatePicker({
+                                format: "@datePickerFormat2",
+                                dateInput: true,
+                                min: new Date(),
+                                disableDates: endDates,
+                                change: @(searchChangeHandlerFuncName),
+                            });
+
+                        });
+                    </script>
+                </div>
+            </div>
+            <div class="attribute-item">
+                <div class="attribute-label">
+                    <label class="text-prompt">
+                        @T("Plugin.Apollo.Reservation.Products.AccommodationSearch.RoomType"):
+                    </label>
+                    <span class="required">*</span>
+                </div>
+                <div class="attribute-data">
+                    <select name="@(roomTypeControlId)" id="@(roomTypeControlId)" @(Html.Raw($"onchange=\"showHideDropdownQuantity('{roomTypeControlId}')\""))>
+                        @foreach (var option in Model.AvailableRoomOptions)
+                        {
+                            <option selected="@option.Selected" value="@option.Value">@option.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="search-button-box">
+                <button type="submit" id="SearchButton" class="search-button">@T("Plugin.Apollo.Reservation.Products.AccommodationSearch.Search.Button")</button>
+                <button type="submit" id="SearchButtonImage" class="search-button-img"></button>
+            </div>
+        </div>
+    </div>
+    </div>
+</form>
+
+@await Component.InvokeAsync("Widget", new { widgetZone = PublicWidgetZones.AccountNavigationAfter })
+
+<script>
+    function @(searchChangeHandlerFuncName)() {
+        @{
+            //almost the same implementation is used in the \Views\Product\_ProductAttributes.cshtml file
+            var productId = Model.ProductId;
+            if (catalogSettings.AjaxProcessAttributeChange)
+            {
+                <text>
+                    $.ajax({
+                        cache: false,
+                        url: "@Html.Raw(Url.Action("CustomProductDetails_AttributeChange_AccommodationSearch",
+                                "AccommodationSearch", new { productId = productId, validateAttributeConditions = false, loadPicture = false }))",
+                        data: $('#search-accommodation-form').serialize(),
+                        type: "POST",
+                        success: function (data, textStatus, jqXHR) {
+                            if (data.sku) {
+                                $('#sku-@productId').text(data.sku);
+                            }
+                            if (data.mpn) {
+                                $('#mpn-@productId').text(data.mpn);
+                            }
+                            if (data.gtin) {
+                                $('#gtin-@productId').text(data.gtin);
+                            }
+                            if (data.price) {
+                                $('.price-value-@productId').text(data.price);
+                            }
+                            if (data.rentalStartDate == null)
+                            {
+                                var datetimepicker = $("#@(startDateControlId)").data("kendoDatePicker");
+                                datetimepicker.value(null);
+                            }
+                            else
+                            {
+                                var datetimepicker = $("#@(startDateControlId)").data("kendoDatePicker");
+                                datetimepicker.value(new Date(data.rentalStartDate));
+                            }
+                            if (data.rentalStartDateSetOptions) {
+                            }
+                            if (data.rentalStartDate == null)
+                            {
+                                var datetimepicker = $("#@(endDateControlId)").data("kendoDatePicker");
+                                datetimepicker.value(null);
+                            }
+                            else
+                            {
+                                var datetimepicker = $("#@(endDateControlId)").data("kendoDatePicker");
+                                datetimepicker.value(new Date(data.rentalEndDate));
+                            }
+                            if (data.rentalEndDateSetOptions) {
+                            }
+                            if (data.message) {
+                                alert(data.message);
+                            }
+                        }
+
+                    });
+                </text>
+            }
+        }
+    }
+</script>

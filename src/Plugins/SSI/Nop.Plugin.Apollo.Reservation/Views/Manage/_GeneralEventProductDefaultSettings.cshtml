@@ -1,0 +1,89 @@
+﻿@model GeneralEventProductDefaultSettingsModel
+
+@inject IApolloCoreService apolloCoreService
+
+@using Nop.Plugin.Apollo.Core.Services
+
+@{
+    string kendoToStringFormat = await apolloCoreService.GetLocalisedDisplayTimeFormatAsync();
+}
+
+<form asp-controller="GeneralEventProductSettings" asp-action="GeneralEventProductDefaultSettings" method="post">
+    <div class="cards-group">
+        <div class="card card-default">
+            <div class="card-body">
+                <p>@T("Plugin.Apollo.Reservation.GeneralEventProductDefaultSettings.Note")</p>
+                <div class="form-group row">
+                    <div class="col-sm-2">
+                        <nop-label asp-for="GeneralEventAvailabilityStartDate" />
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="text" id="GeneralEventAvailabilityStartDate" value="@Model.GeneralEventAvailabilityStartDate"
+                               asp-for="GeneralEventAvailabilityStartDate" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-2">
+                        <nop-label asp-for="GeneralEventAvailabilityEndDate" />
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" id="GeneralEventAvailabilityEndDate" value="@Model.GeneralEventAvailabilityEndDate"
+                               asp-for="GeneralEventAvailabilityEndDate" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-2">
+                        <nop-label asp-for="GeneralEventDuration" />
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" id="GeneralEventDuration" value="@Model.GeneralEventDuration"
+                               asp-for="GeneralEventDuration" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-2">
+                        <nop-label asp-for="GeneralEventQuantity" />
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="text" id="GeneralEventQuantity" value="@Model.GeneralEventQuantity"
+                               asp-for="GeneralEventQuantity" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-9 col-md-offset-3">
+                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    $(document).ready(function () {
+        $("#GeneralEventAvailabilityStartDate").kendoTimePicker({
+            format: "@kendoToStringFormat",
+            interval: 15
+        });
+    });
+    $(document).ready(function () {
+        $("#GeneralEventAvailabilityEndDate").kendoTimePicker({
+            format: "@kendoToStringFormat",
+            interval: 15
+        });
+    });
+    $(document).ready(function () {
+        $("#GeneralEventDuration").kendoNumericTextBox({
+            format: "n0",
+            min: 0,
+            step: 5
+        });
+    });
+    $(document).ready(function () {
+        $("#GeneralEventQuantity").kendoNumericTextBox({
+            format: "n0",
+            min: 0,
+            step: 1
+        });
+    });
+</script>

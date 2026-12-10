@@ -1,0 +1,147 @@
+﻿@model Nop.Plugin.Apollo.Core.Models.CustomerCalendarModel
+@using Nop.Plugin.Apollo.Core.Models;
+
+@using Nop.Plugin.Apollo.Core.Services
+
+@inject IApolloCoreService apolloCoreService
+
+@{
+    Layout = "_ColumnsTwo";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.Account").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-account-page");
+    NopHtml.AppendPageCssClassParts("html-change-password-page");
+
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/apollocalendar.css");
+    if (await apolloCoreService.IsStoreTheme("Emporium"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/apollocalendar-emporium.css");
+
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/lib_npm/moment/min/moment-with-locales.min.js", "", true);
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Core/Content/FullCalendar/fullcalendar-6.1.20/dist/index.global.min.js", "", true);
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Core/Content/FullCalendar/superagent.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Core/Content/FullCalendar/tooltip.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Core/Content/FullCalendar/popper.min.js");
+
+}
+@section left
+{
+    @await Component.InvokeAsync("CustomerNavigation", new { selectedTabId = CustomCustomerNavigationEnum.CustomerCalendar })
+}
+
+<style type="text/css">
+    #calendar {
+        margin-left: 0px;
+        margin-right: 0;
+        width: 100%;
+    }
+
+    .calendar-wrap {
+        margin: 0 auto;
+        width: 100%;
+    }
+</style>
+
+<script>
+
+    function LoadCalendar() {
+
+        var Locale = "en";
+        var FirstDay = "";
+        var calendarEl = document.getElementById('calendar');
+
+        if ($("#calendar").children().length > 0) {
+            $("#calendar").empty();
+            $("#calendar").removeAttr("class");
+        }
+
+    $.ajax({
+        cache: false,
+        type: "POST",
+        async: false,
+        url: "@Html.Raw(Url.Action("GetCalendarFirstDay", "ApolloReservation"))?productId=" + '@Model.EventId',
+        success: function (data) {
+            FirstDay = data;
+        }
+    });
+
+    $.ajax({
+        cache: false,
+        type: "POST",
+        async: false,
+        url: "@Html.Raw(Url.Action("GetCustomerCalendarLocale"))",
+        success: function (data) {
+            Locale = data;
+        }
+    });
+
+    var calendar = new FullCalendar.Calendar(calendarEl,
+    {
+        timeZone: 'local',
+        locale: Locale,
+        height: 660,
+        handleWindowResize: true,
+        aspectRatio: 1.35,
+        displayEventEnd: true,
+        weekNumbers: true,
+        initialView: 'dayGridMonth',
+        slotDuration: '00:15:00',
+        navLinks: true, // can click day/week names to navigate views
+        dayMaxEvents: false, // allow "more" link when too many events
+        firstDay: FirstDay,
+        headerToolbar: {
+            left: 'prevYear,prev,next,nextYear today',
+            center: 'title',
+            right: 'dayGridMonth, dayGridWeek, dayGridDay'
+        },
+        selectable: true,
+        droppable: true,
+        editable: false,
+        eventTimeFormat: {
+            hour: '2-digit',
+            minute: '2-digit',
+            meridiem: 'long'
+        },
+        eventDisplay: 'block',
+        events: {
+            url: '@Url.RouteUrl("Nop.Plugin.Apollo.Core.GetAllCustomerEvents", new { productId = Model.EventId })',
+        },
+        eventClick: function (info) {
+            var eventObj = info.event;
+            var fields = info.event.extendedProps;
+            if (eventObj != null) {
+                $.ajax({
+                cache: false,
+                    type: "POST",
+                    url: "@Html.Raw(Url.Action("GoToCustomerOrder"))" + "/" + fields.orderItemId,
+                    success: function (data) {
+                        window.open(fields.myurl);
+                    }
+                });
+            }
+        },
+        select: function (start, end, allDay) {
+        },
+        dateClick: function (info) {
+        },
+    });
+
+    calendar.render();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('calendar');
+        LoadCalendar();
+    });
+</script>
+
+<div class="page account-page change-password-page">
+    <div class="page-title">
+        <h1>@T("Account.MyAccount") - @T("Plugin.Apollo.Core.Account.Calendar")</h1>
+    </div>
+    <h4>@T("Plugin.Apollo.Core.Account.Calendar.Information")</h4>
+    <p>@T("Plugin.Apollo.Core.Account.Calendar.Details")</p>
+    <br />
+    <div id="calendar" class="displayCalendar"></div>
+</div>

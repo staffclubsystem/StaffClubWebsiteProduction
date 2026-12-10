@@ -1,0 +1,139 @@
+@model MiniShoppingCartModel
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Web.Framework.Mvc.Routing;
+@using Nop.Services.Configuration;
+@inject ISettingService settingService
+@inject IStoreContext storeContext
+@{
+    NopHtml.AppendCssFileParts("~/Plugins/NopStation.Plugin.Widgets.AdvanceCart/Contents/css/styles.css", string.Empty);
+    NopHtml.AddScriptParts(ResourceLocation.Footer, "~/Plugins/NopStation.Plugin.Widgets.AdvanceCart/Themes/Kingdom/Content/js/public.advancecart.js");
+
+    var store = await storeContext.GetCurrentStoreAsync();
+    var showAdditionalButtons = true;
+    var shouldHideGoToCart = false;
+
+    var currentController = Url.ActionContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = Url.ActionContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var isAdvanceFlyoutEnabled = await settingService.GetSettingByKeyAsync<bool>(
+        "AdvanceCartSettings.EnableAdvanceFlyoutCart",
+        storeId: store?.Id ?? 0,
+        loadSharedValueIfNotFound: true
+    );
+
+    showAdditionalButtons = isAdvanceFlyoutEnabled
+        && !currentController.Equals("checkout", StringComparison.InvariantCultureIgnoreCase)
+        && !(currentController.Equals("shoppingcart", StringComparison.InvariantCultureIgnoreCase) &&
+              currentAction.Equals("cart", StringComparison.InvariantCultureIgnoreCase));
+
+    shouldHideGoToCart = currentController.Equals("shoppingcart", StringComparison.InvariantCultureIgnoreCase)
+        && currentAction.Equals("cart", StringComparison.InvariantCultureIgnoreCase);
+}
+
+<div id="flyout-cart" class="flyout-cart">
+    <div class="mini-shopping-cart">
+        <div class="count">
+            <a href="@Url.RouteUrl("ShoppingCart")">
+                <i class="icon icon-shopping-cart-1"></i>
+                @Html.Raw(string.Format(T("ShoppingCart.Mini.Items").Text, $"<span class='total-products'>{Model.TotalProducts}</span>"))
+            </a>
+            <a class="close-flyout-cart" href="#">×</a>
+        </div>
+        @if (Model.TotalProducts > 0)
+        {
+            <div class="items">
+                @for (var i = 0; i < Model.Items.Count; i++)
+                {
+                    var item = Model.Items[i];
+                    <div class="item @(i == 0 ? "first" : null)" id="shoppingCartItem_@item.Id">
+                        @if (Model.ShowProductImages)
+                        {
+                            <div class="picture">
+                                <a href="@Url.RouteUrl("Product", new { SeName = item.ProductSeName })" title="@item.Picture.Title">
+                                    <img alt="@item.Picture.AlternateText" src="@item.Picture.ImageUrl" title="@item.Picture.Title" />
+                                </a>
+                            </div>
+                        }
+                        <div class="product">
+                            <div class="name">
+                                <a href="@Url.RouteUrl("Product", new { SeName = item.ProductSeName })">@item.ProductName</a>
+                            </div>
+                            @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                            {
+                                <div class="attributes">
+                                    @Html.Raw(item.AttributeInfo)
+                                </div>
+                            }
+                            <div class="price-qty-wrapper">
+                                <div class="price">
+                                    <span class="price-text">@T("ShoppingCart.Mini.UnitPrice"): </span>
+                                    <span id="itemunitpriceflyout@(item.Id)">@item.UnitPrice</span>
+                                </div>
+                                <div class="qty-wrapper cart-quantity product-box-input">
+                                    <input name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" value="@item.Quantity" class="qty-input test" type="text" aria-label=@T("Products.Qty.AriaLabel") />
+                                    <button class="btn-increase qty-button plus" onclick="NopAdvanceCart.flyOutCartQuantityChange(@item.Id, true, true)" type="button" role="button" aria-label="product quantity increase" name="increase"><i class="icon icon-plus"></i></button>
+                                    <button class="btn-decrease qty-button minus" onclick="NopAdvanceCart.flyOutCartQuantityChange(@item.Id, false, false)" type="button" role="button" aria-label="product quantity decrease" name="decrease"><i class="icon icon-minus"></i></button>
+                                </div>
+                                <div class="f-s-16 mini-cart--p-buttons">
+                                    <div class="d-inline-flex pt-1 pr-3 delete-item">
+                                        <button class="remove-btn" type="button" onclick="NopAdvanceCart.flyOutCartDeleteItem(@item.Id,false)">
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="quantity ">@T("ShoppingCart.Mini.Quantity"): <span class="itemquantity@(item.Id)">@item.Quantity</span></div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="flyoutcart-footer">
+                <div class="totals">@T("ShoppingCart.Totals.SubTotal"): <strong id="miniCartSubTotal">@Model.SubTotal</strong></div>
+                <div class="buttons">
+                    @if (!shouldHideGoToCart)
+                    {
+                        <button type="button" class="button-1 cart-button" onclick="setLocation('@(Url.RouteUrl("ShoppingCart"))')">@T("ShoppingCart.Mini.ViewCart")</button>
+                    }
+                    @if (!Model.CustomProperties.ContainsKey("HideFlyoutCheckoutForUnpaidOrder"))
+                    {
+                        <button type="button" class="button-1 checkout-button" onclick="setLocation('@Url.RouteUrl("Checkout")')">@T("Checkout.Button")</button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<style>
+    .price-qty-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
+<script asp-location="Footer">
+    $(document).ready(function () {
+        $(".header-links-wrapper #flyout-cart").appendTo("body");
+        $('.close-flyout-cart').on('click', function (e) {
+            e.stopPropagation();
+            $('#flyout-cart').removeClass('active');
+            $('body').removeClass('flyout-cart-open');
+        });
+        if ($(".page").hasClass("spc")) {
+            $(".price-qty-wrapper").hide();
+        }
+    })
+
+    $(document).on('click', '.remove-btn', function (e) {
+        const onclickAttr = $(e.target).attr('onclick');
+        const match = onclickAttr.match(/#removefromcart(\d+)/);
+        const number = match ? match[1] : null;
+        NopAdvanceCart.flyOutCartDeleteItem(number, false)
+    });
+
+    $(document).on('change', '.qty-wrapper.cart-quantity.product-box-input input.qty-input', function(e) {
+        var itemId = $(e.target).attr('id').replace('itemquantity', '');
+        var inputValue = $(this).val();
+        NopAdvanceCart.flyOutCartQuantityUpdate(itemId,inputValue )
+    });
+</script>

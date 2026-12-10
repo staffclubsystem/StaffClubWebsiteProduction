@@ -1,0 +1,57 @@
+@model CustomerRoleModel
+
+@if (Model.Id > 0)
+{
+    <div class="form-horizontal">
+        <div class="cards-group">
+            <div class="card card-default">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-users"></i>
+                        @T("Plugin.Apollo.Core.CustomerRoles.CustomersInRole")
+                    </div>
+                </div>
+                <div class="card-body">
+                    @{
+                        var gridModel = new DataTablesModel
+                        {
+                            Name = "customerrole-customers-grid",
+                            UrlRead = new DataUrl("CustomerList", "ApolloCustomerRole",
+                                new RouteValueDictionary
+                                {
+                                    ["customerRoleId"] = Model.Id
+                                }),
+                            Length = 15,
+                            LengthMenu = "7, 15, 20, 50, 100"
+                        };
+
+                        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.Email))
+                        {
+                            Title = T("Admin.Customers.Customers.Fields.Email").Text
+                        });
+                        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.FullName))
+                        {
+                            Title = T("Admin.Customers.Customers.Fields.FullName").Text
+                        });
+                        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.Active))
+                        {
+                            Title = T("Admin.Customers.Customers.Fields.Active").Text,
+                            Width = "70",
+                            ClassName = NopColumnClassDefaults.CenterAll,
+                            Render = new RenderBoolean()
+                        });
+                        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.Id))
+                        {
+                            Title = T("Admin.Common.Edit").Text,
+                            Width = "80",
+                            ClassName = NopColumnClassDefaults.Button,
+                            Render = new RenderButtonEdit(new DataUrl("~/Admin/Customer/Edit"))
+                        });
+                    }
+
+                    @await Html.PartialAsync("Table", gridModel)
+                </div>
+            </div>
+        </div>
+    </div>
+}

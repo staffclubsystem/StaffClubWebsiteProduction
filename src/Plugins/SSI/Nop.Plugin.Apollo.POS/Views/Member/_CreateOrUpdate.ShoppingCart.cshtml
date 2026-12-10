@@ -1,0 +1,20 @@
+﻿@model CustomerModel
+
+@using Nop.Services.Stores
+
+@inject IStoreService storeService
+
+@await Html.PartialAsync("~/Plugins/SSI.Apollo.POS/Views/Checkout/OrderSummaryHead.cshtml")
+
+<div class="card-body">
+    <div class="page shopping-cart-page">
+        <div class="page-body">
+            @await Component.InvokeAsync(typeof(AdminPOSShoppingCartComponent), new { overriddenModel = Model })
+        </div>
+        <div class="card">
+        </div>
+        <div class="page-body">
+            @await Component.InvokeAsync(typeof(AdminOrderSummaryViewComponent), new { overriddenModel = Model })
+        </div>
+    </div>
+</div>

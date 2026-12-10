@@ -1,0 +1,101 @@
+.popup-content {
+    background-color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    position: relative;
+    max-width: 500px;
+}
+
+.mfa-popup-content .btn-primary {
+    min-width: 140px;
+    border: 0;
+    background-color: #4ab2f1;
+    padding: 10px 30px;
+    text-align: center;
+    font-size: 15px;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+.mfa-popup-content .btn-secondary {
+    border: 0;
+    background-color: #aaa;
+    padding: 10px 20px;
+    font-size: 14px;
+    color: #fff;
+    text-transform: uppercase;
+    min-width: 140px;
+}
+
+.mfa-popup-content .popup-close {
+    position: absolute;
+    top: 3px !important;
+    right: 3px !important;
+    width: 20px;
+    height: 20px;
+    margin: 7px;
+    background: #fff url('../images/close.svg') center no-repeat;
+    cursor: pointer;
+    font-size: 0 !important;
+    transition: all 0.3s ease;
+}
+
+.mfa-popup-buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.mfa-popup-content p {
+    color: #000;
+}
+
+.Microsoft-authenticator-conteiner .instruction {
+    margin-bottom: 5px;
+}
+
+.Microsoft-authenticator-conteiner p {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.Microsoft-authenticator-conteiner .manual-code-setup li {
+    word-break: break-all;
+}
+
+@media (max-width: 575px) {
+    .mfa-popup-content {
+        padding: 30px 20px;
+        margin: 5% auto;
+    }
+
+    .Microsoft-authenticator-conteiner .table-wrapper .ever {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+@media (min-width: 576px) {
+    .mfa-popup-content {
+        padding: 30px;
+        margin: auto;
+    }
+
+        .mfa-popup-content p {
+            font-size: 16px;
+        }
+
+    .Microsoft-authenticator-conteiner .table-wrapper .ever {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+}
+
+@media (min-width: 1001px) {
+    .Microsoft-authenticator-conteiner .table-wrapper .ever {
+        justify-content: flex-start
+    }
+}

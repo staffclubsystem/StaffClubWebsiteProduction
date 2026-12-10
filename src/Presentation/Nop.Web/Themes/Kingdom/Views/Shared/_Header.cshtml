@@ -1,0 +1,42 @@
+﻿<div class="header">
+    @await Component.InvokeAsync(typeof(AdminHeaderLinksViewComponent))
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "admin_headerlinks_after" })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    <div class="header-lower">
+        <button type="button" class="mega-menu-toggle" id="mega-menu-toggle">
+            <i class="icon icon-Hamburger-nav"></i>
+        </button>
+
+        <div class="header-logo">
+            @await Component.InvokeAsync(typeof(LogoViewComponent))
+        </div>
+        <div class="search-box store-search-box">
+            @await Component.InvokeAsync(typeof(SearchBoxViewComponent))
+        </div>
+        <div class="header-lower-right">
+            <div class="header-selectors-wrapper">
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "header_selectors_before" })
+                @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+                @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
+            </div>
+            <div class="header-links-wrapper">
+                @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</div>
+<script asp-location="Footer">
+    $(document).ready(function(){
+        if($(window).width() < 992) {
+            $(".megamenu-wrapper").append("<div class='mobile-topic-link-wrapper'></div>")
+            $(".header-link-top").each(function(){
+                $(this).appendTo(".megamenu-wrapper .mobile-topic-link-wrapper");
+            })
+        }
+    })
+</script>

@@ -1,0 +1,148 @@
+﻿@model CatalogProductsModel
+
+@if (Model.Products.Count <= 0 &&
+     !Model.PriceRangeFilter.Enabled &&
+     !Model.SpecificationFilter.Enabled &&
+     !Model.ManufacturerFilter.Enabled)
+{
+    return;
+}
+
+<div class="product-selectors">
+    @*view mode*@
+    @if (Model.AllowProductViewModeChanging)
+    {
+        <div class="product-viewmode">
+            <span>@T("Catalog.ViewMode")</span>
+            @if (Model.AvailableViewModes.Count > 1)
+            {
+                var gridMode = Model.AvailableViewModes[0];
+                var listMode = Model.AvailableViewModes[1];
+
+                <a class="viewmode-icon grid @if (gridMode.Selected){<text>selected</text>}" data-viewmode="@gridMode.Value" title="@gridMode.Text" tabindex="0" aria-role="button" href="#">@gridMode.Text</a>
+                <a class="viewmode-icon list @if (listMode.Selected){<text>selected</text>}" data-viewmode="@listMode.Value" title="@listMode.Text" tabindex="0" aria-role="button" href="#">@listMode.Text</a>
+            }
+        </div>
+        <script asp-location="Footer">
+            $(document).ready(function () {
+                var $viewModeEls = $('[data-viewmode]');
+                $viewModeEls.on('click', function () {
+                    if (!$(this).hasClass('selected')) {
+                        $viewModeEls.toggleClass('selected');
+                        CatalogProducts.getProducts();
+                    }
+                    return false;
+                });
+
+                $(CatalogProducts).on('before', function (e) {
+                    var $viewModeEl = $('[data-viewmode].selected');
+                    if ($viewModeEl) {
+                        e.payload.urlBuilder
+                            .addParameter('viewmode', $viewModeEl.data('viewmode'));
+                    }
+                });
+            });
+        </script>
+    }
+
+    <div class="product-selector-viewmode-sort">
+        @if (Model.AllowProductSorting)
+        {
+            <label for="products-orderby" class="product-sorting">
+                <span>@T("Catalog.OrderBy")</span>
+                @Html.DropDownList("products-orderby", Model.AvailableSortOptions, new { aria_label = T("Catalog.OrderBy.Label") })
+            </label>
+            <script asp-location="Footer">
+                $(document).ready(function () {
+                    var $orderByEl = $('#products-orderby');
+                    $orderByEl.on('change', function () {
+                        CatalogProducts.getProducts();
+                    });
+
+                    $(CatalogProducts).on('before', function (e) {
+                        e.payload.urlBuilder
+                            .addParameter('orderby', $orderByEl.val());
+                    });
+                    $(".product-sorting select").selectmenu();
+
+                    $(".product-page-size").on("selectmenuchange",function(e){
+                        CatalogProducts.getProducts();
+                        $(".product-page-size select").selectmenu("close");
+                        e.stopPropagation();
+                        $(".side-2").removeAttr("style");
+                        $(".side-2").removeClass("sticky");
+                        $(".side-2").removeClass("stick-bottom");
+                        setTimeout(function(){
+                            stickySideBar();
+                        },1000)
+                    })
+
+                    $(".product-sorting").on("click",function(e){
+                        $(".product-sorting select").selectmenu("open");
+                    })
+                });
+            </script>
+        }
+
+        @if (Model.AllowCustomersToSelectPageSize)
+        {
+            <label for="products-pagesize" class="product-page-size">
+                <span>@T("Catalog.PageSize")</span>
+                @Html.DropDownList("products-pagesize", Model.PageSizeOptions, new { aria_label = T("Catalog.PageSize.Label") })
+                </label>
+            <script asp-location="Footer">
+                $(document).ready(function () {
+                    var $pageSizeEl = $('#products-pagesize');
+                    $pageSizeEl.on('change', function () {
+                        CatalogProducts.getProducts();
+                    });
+
+                    $(CatalogProducts).on('before', function (e) {
+                        e.payload.urlBuilder
+                            .addParameter('pagesize', $pageSizeEl.val());
+                    });
+                    $(".product-page-size select").selectmenu({
+                        appendTo: ".product-page-size"
+                    });
+
+                    $(".product-sorting").on("selectmenuchange",function(e){
+                        CatalogProducts.getProducts();
+                        $(".product-sorting select").selectmenu("close");
+                        e.stopPropagation();
+                    })
+               
+                    $(".product-page-size").on("click",function(e){
+                        $(".product-page-size select").selectmenu("open");
+                    })
+                });
+            </script>
+        }
+    </div>
+</div>
+
+<script asp-location="Footer">
+    function catalogSelectorMObileSticky() {
+        if ($(window).width() < 992) {
+            var headerHeight = 0;
+            if ($(".master-header").hasClass("sticky-header")) {
+                headerHeight = $(".master-header").height() + 0;
+            }
+            var filtersPosition = $(".product-selectors").offset().top - headerHeight;
+            var filtersheight = $(".product-selectors").height();
+            $(window).on("scroll", function () {
+                if ($(window).scrollTop() > filtersPosition) {
+                    console.log("headerHeight", headerHeight);
+                    $(".page-body > .product-selectors").wrap("<div class='product-selector-wrapper'></div>")
+                    $(".product-selector-wrapper").css("height", filtersheight)
+                    $(".product-selectors").css("top", headerHeight)
+                    $(".product-selectors").addClass("sticky-filter")
+                } else {
+                    $(".product-selector-wrapper > .product-selectors").unwrap();
+                }
+            })
+        }
+    }
+    $(document).ready(function () {
+        catalogSelectorMObileSticky()
+    })
+</script>

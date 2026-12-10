@@ -1,0 +1,33 @@
+@model GenericAttributeModel
+
+<div class="card card-default">
+    <div class="card-body">
+        <div class="form-group row">
+            <div class="col-md-3"><nop-label asp-for="EntityId" /></div>
+            <div class="col-md-9"><nop-editor asp-for="EntityId" /><span asp-validation-for="EntityId"></span></div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3"><nop-label asp-for="KeyGroup" /></div>
+            <div class="col-md-9"><nop-editor asp-for="KeyGroup" /><span asp-validation-for="KeyGroup"></span></div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3"><nop-label asp-for="Key" /></div>
+            <div class="col-md-9"><nop-editor asp-for="Key" /><span asp-validation-for="Key"></span></div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3"><nop-label asp-for="Value" /></div>
+            <div class="col-md-9"><nop-textarea asp-for="Value" /><span asp-validation-for="Value"></span></div>
+        </div>
+        <div class="form-group row">
+            <div class="col-md-3"><nop-label asp-for="StoreId" /></div>
+            <div class="col-md-9"><nop-editor asp-for="StoreId" /><span asp-validation-for="StoreId"></span></div>
+        </div>
+        @if (Model.Id > 0)
+        {
+            <div class="form-group row">
+                <div class="col-md-3"><nop-label asp-for="CreatedOrUpdatedDateUTC" /></div>
+                <div class="col-md-9"><div class="form-text-row">@Model.CreatedOrUpdatedDateUTC</div></div>
+            </div>
+        }
+    </div>
+</div>

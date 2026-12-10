@@ -1,0 +1,13 @@
+﻿@using Nop.Plugin.Apollo.POS.Menu
+
+@inject IPOSAdminMenu siteMap;
+
+<ul class="nav nav-pills nav-sidebar flex-column nav-legacy" data-widget="treeview" role="menu">
+	@{
+		//display menu items
+		foreach (var item in (await siteMap.GetRootNodeAsync()).ChildNodes.Where(n => n.Visible))
+		{
+			@await Html.PartialAsync("~/Plugins/SSI.Apollo.POS/Views/Shared/_MenuItem.cshtml", item)
+		}
+	}
+</ul>

@@ -1,0 +1,104 @@
+/*
+ * Apollo Additional Products v4.9.4
+ */
+
+
+.variant-overview-simple {
+  margin-left: 10px;
+  width: auto;
+  padding: 10px 0 10px 0;
+}
+
+  .variant-overview-simple .prices {
+    display: inline-block;
+    vertical-align: middle;
+    position: relative;
+    background: #46c688;
+    height: 45px;
+    padding: 3px 8px 4px;
+    font-size: 0;
+    margin-left: 3px;
+    z-index: 1;
+  }
+
+    .variant-overview-simple .prices:before {
+      content: " ";
+      position: absolute;
+      top: 0;
+      left: -9px;
+      width: 15px;
+      height: 45px;
+      background: #46c688;
+      -webkit-transform: skew( -15deg );
+      -ms-transform: skew(-15deg);
+      transform: skew( -15deg );
+    }
+
+  .variant-overview-simple .product-price {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 19px;
+    color: #fff;
+    text-shadow: 1px 1px rgb(0 0 0 / 10%);
+  }
+
+  .variant-overview-simple .variant-name {
+    margin: 0 0 10px;
+    font-size: 18px;
+  }
+
+  .variant-overview-simple .add-to-cart-panel {
+    display: inline-block;
+    vertical-align: top;
+    padding: 0 0 0 10px;
+  }
+
+  .variant-overview-simple .qty-input {
+    width: 45px;
+    height: 43px;
+    padding: 0 12px;
+    text-align: center;
+    font-size: 15px;
+    color: #444;
+  }
+
+.product-variant-line-simple {
+  max-width: 600px;
+  font-size: 12px;
+}
+
+.variant-overview-simple .add-to-cart-button {
+  border: 0;
+  padding: 14px 20px 15px 34px;
+  height: 45px;
+  background: #dcdcdc url(../img/icon-add-to-cart.png) no-repeat left top;
+  color: #505050;
+  font-size: 13px;
+  -webkit-transition: all .2s ease-in-out;
+  transition: all .2s ease-in-out;
+  float: right;
+}
+
+.booking-full-description {
+  margin: 20px 0 20px;
+  line-height: 20px;
+  font-size: 14px;
+  text-align: justify;
+}
+
+.container {
+  display: flex;
+  flex-direction: row;
+}
+
+.container_col-1 {
+  width: 40%;
+}
+
+.container_col-2 {
+  width: 30%;
+}
+
+.container_col-3 {
+  width: 30%;
+}

@@ -1,0 +1,127 @@
+@model GenericAttributeSearchModel
+@inject AdminAreaSettings adminAreaSettings
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = T("Plugin.Apollo.Core.GenericAttributes").Text;
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Core.Menu.GenericAttributes");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">@T("Plugin.Apollo.Core.GenericAttributes")</h1>
+    <div class="float-right">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus-square"></i>
+            @T("Admin.Common.AddNew")
+        </a>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                <div class="card card-default card-search">
+                    <div class="card-body">
+                        <div class="row search-row opened">
+                            <div class="search-text">@T("Admin.Common.Search")</div>
+                            <div class="icon-search"><i class="fas fa-search" aria-hidden="true"></i></div>
+                        </div>
+                        <div class="search-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group row">
+                                        <div class="col-md-4"><nop-label asp-for="SearchKeyGroup" /></div>
+                                        <div class="col-md-8"><nop-editor asp-for="SearchKeyGroup" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-4"><nop-label asp-for="SearchKey" /></div>
+                                        <div class="col-md-8"><nop-editor asp-for="SearchKey" /></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group row">
+                                        <div class="col-md-4"><nop-label asp-for="SearchEntityId" /></div>
+                                        <div class="col-md-8"><nop-editor asp-for="SearchEntityId" /></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-4"><nop-label asp-for="SearchStoreId" /></div>
+                                        <div class="col-md-8"><nop-editor asp-for="SearchStoreId" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-7 offset-md-5">
+                                    <button type="button" id="search-generic-attributes" class="btn btn-primary btn-search">
+                                        <i class="fa fa-search"></i>
+                                        @T("Admin.Common.Search")
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-body">
+                    @await Html.PartialAsync("Table", new DataTablesModel
+                    {
+                        Name = "generic-attributes-grid",
+                        UrlRead = new DataUrl("List", "GenericAttribute", null),
+                        SearchButtonId = "search-generic-attributes",
+                        Length = adminAreaSettings.DefaultGridPageSize,
+                        LengthMenu = adminAreaSettings.GridPageSizes,
+                        Filters = new List<FilterParameter>
+                        {
+                            new FilterParameter(nameof(Model.SearchKeyGroup)),
+                            new FilterParameter(nameof(Model.SearchKey)),
+                            new FilterParameter(nameof(Model.SearchEntityId)),
+                            new FilterParameter(nameof(Model.SearchStoreId))
+                        },
+                        ColumnCollection = new List<ColumnProperty>
+                        {
+                            new ColumnProperty(nameof(GenericAttributeModel.Id))
+                            {
+                                Title = "ID",
+                                Width = "80"
+                            },
+                            new ColumnProperty(nameof(GenericAttributeModel.KeyGroup))
+                            {
+                                Title = T("Plugin.Apollo.Core.GenericAttributes.Fields.KeyGroup").Text
+                            },
+                            new ColumnProperty(nameof(GenericAttributeModel.EntityId))
+                            {
+                                Title = T("Plugin.Apollo.Core.GenericAttributes.Fields.EntityId").Text,
+                                Width = "100"
+                            },
+                            new ColumnProperty(nameof(GenericAttributeModel.Key))
+                            {
+                                Title = T("Plugin.Apollo.Core.GenericAttributes.Fields.Key").Text
+                            },
+                            new ColumnProperty(nameof(GenericAttributeModel.Value))
+                            {
+                                Title = T("Plugin.Apollo.Core.GenericAttributes.Fields.Value").Text
+                            },
+                            new ColumnProperty(nameof(GenericAttributeModel.StoreId))
+                            {
+                                Title = T("Plugin.Apollo.Core.GenericAttributes.Fields.StoreId").Text,
+                                Width = "90"
+                            },
+                            new ColumnProperty(nameof(GenericAttributeModel.CreatedOrUpdatedDateUTC))
+                            {
+                                Title = T("Plugin.Apollo.Core.GenericAttributes.Fields.CreatedOrUpdatedDateUTC").Text,
+                                Width = "150"
+                            },
+                            new ColumnProperty(nameof(GenericAttributeModel.Id))
+                            {
+                                Title = T("Admin.Common.Edit").Text,
+                                Width = "100",
+                                ClassName = NopColumnClassDefaults.Button,
+                                Render = new RenderButtonEdit(new DataUrl("~/Admin/GenericAttribute/Edit"))
+                            }
+                        }
+                    })
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

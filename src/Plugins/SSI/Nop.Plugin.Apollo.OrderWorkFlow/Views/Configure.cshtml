@@ -1,0 +1,240 @@
+﻿@model Nop.Plugin.Apollo.OrderWorkflow.Models.ConfigureModel
+
+@{
+    Layout = "_ConfigurePlugin";
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.OrderWorkflow.Configure");
+}
+
+@inject Nop.Core.IWebHelper webHelper
+
+@await Component.InvokeAsync("StoreScopeConfiguration")
+
+<nop-tabs id="orderworkflow-configure">
+    <nop-tab asp-name="orderworkflow-settings" asp-title="@T("Plugin.Apollo.OrderWorkflow.Configure.Settings")" asp-default="true">
+        <form asp-controller="OrderWorkflow" asp-action="Configure" method="post">
+            <div class="cards-group">
+                <div class="card card-default">
+                    <div class="card-body">
+                        <div>
+                            <b>@T("Plugin.Apollo.OrderWorkflow.Note.Restart")</b><br />
+                            @T("Plugin.Apollo.OrderWorkflow.Note")
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="Enabled_OverrideForStore"
+                                                             asp-input="Enabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="Enabled" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="Enabled" />
+                                <span asp-validation-for="Enabled"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row" style="display:@Model.OrderWorkflowAccessEnabled">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="OrderWorkflowEnabled_OverrideForStore"
+                                                             asp-input="OrderWorkflowEnabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="OrderWorkflowEnabled" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="OrderWorkflowEnabled" />
+                                <span asp-validation-for="OrderWorkflowEnabled"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="SalesProductExtensionTypeIds_OverrideForStore"
+                                                             asp-input="SalesProductExtensionTypeIds" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="SalesProductExtensionTypeIds" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="SalesProductExtensionTypeIds" asp-items="Model.AvailableProductExtensionTypes" asp-multiple="true" />
+                                <span asp-validation-for="SalesProductExtensionTypeIds"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="ProcessingProductExtensionTypeIds_OverrideForStore"
+                                                             asp-input="ProcessingProductExtensionTypeIds" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="ProcessingProductExtensionTypeIds" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="ProcessingProductExtensionTypeIds" asp-items="Model.AvailableProductExtensionTypes" asp-multiple="true" />
+                                <span asp-validation-for="ProcessingProductExtensionTypeIds"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="DeliveryProductExtensionTypeIds_OverrideForStore"
+                                                             asp-input="DeliveryProductExtensionTypeIds" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="DeliveryProductExtensionTypeIds" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="DeliveryProductExtensionTypeIds" asp-items="Model.AvailableProductExtensionTypes" asp-multiple="true" />
+                                <span asp-validation-for="DeliveryProductExtensionTypeIds"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="FamilyEventsSalesProductExtensionTypeIds_OverrideForStore"
+                                                             asp-input="FamilyEventsSalesProductExtensionTypeIds" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="FamilyEventsSalesProductExtensionTypeIds" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="FamilyEventsSalesProductExtensionTypeIds" asp-items="Model.AvailableProductExtensionTypes" asp-multiple="true" />
+                                <span asp-validation-for="FamilyEventsSalesProductExtensionTypeIds"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="ReservationSalesProductExtensionTypeIds_OverrideForStore"
+                                                             asp-input="ReservationSalesProductExtensionTypeIds" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="ReservationSalesProductExtensionTypeIds" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="ReservationSalesProductExtensionTypeIds" asp-items="Model.AvailableProductExtensionTypes" asp-multiple="true" />
+                                <span asp-validation-for="ReservationSalesProductExtensionTypeIds"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="CheckoutAttributeId_OverrideForStore" asp-input="CheckoutAttributeIds" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="CheckoutAttributeIds" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="CheckoutAttributeIds" asp-items="Model.AvailableCheckoutAttributes" asp-multiple="true" />
+                                <span asp-validation-for="CheckoutAttributeIds"></span>
+                            </div>
+                            <script>
+                                $(document).ready(function() {
+                                    var checkoutAttributeIdsInput = $('#@Html.IdFor(model => model.CheckoutAttributeIds)').data("kendoMultiSelect");
+                                    checkoutAttributeIdsInput.setOptions({
+                                        autoClose: false,
+                                        filter: "contains"
+                                });
+
+                                @if (Model.AvailableCheckoutAttributes.Count == 0)
+                                {
+                                    <text>
+                                        checkoutAttributeIdsInput.setOptions({
+                                            enable: false,
+                                            placeholder: '@T("Plugin.Apollo.OrderWorkflow.CheckoutAttribute.NoCheckoutAttributesAvailable")'
+                                        });
+                                        checkoutAttributeIdsInput._placeholder();
+                                    checkoutAttributeIdsInput._enable();
+                                    </text>
+                                }
+
+                                });
+                            </script>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="ZeroValueCheckoutAttributeId_OverrideForStore" asp-input="ZeroValueCheckoutAttributeIds" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="ZeroValueCheckoutAttributeIds" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="ZeroValueCheckoutAttributeIds" asp-items="Model.AvailableCheckoutAttributes" asp-multiple="true" />
+                                <span asp-validation-for="ZeroValueCheckoutAttributeIds"></span>
+                            </div>
+                            <script>
+                                $(document).ready(function() {
+                                    var zeroValueCheckoutAttributeIdsInput = $('#@Html.IdFor(model => model.ZeroValueCheckoutAttributeIds)').data("kendoMultiSelect");
+                                    zeroValueCheckoutAttributeIdsInput.setOptions({
+                                        autoClose: false,
+                                        filter: "contains"
+                                });
+
+                                @if (Model.AvailableCheckoutAttributes.Count == 0)
+                                {
+                                    <text>
+                                        zeroValueCheckoutAttributeIdsInput.setOptions({
+                                            enable: false,
+                                            placeholder: '@T("Plugin.Apollo.OrderWorkflow.CheckoutAttribute.NoCheckoutAttributesAvailable")'
+                                        });
+                                    zeroValueCheckoutAttributeIdsInput._placeholder();
+                                    zeroValueCheckoutAttributeIdsInput._enable();
+                                    </text>
+                                }
+
+                                });
+                            </script>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="AttachFileLocation_OverrideForStore" asp-input="AttachFileLocation" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="AttachFileLocation" />
+                            </div>
+                            <div class="col-md-6">
+                                <nop-editor asp-for="AttachFileLocation" />
+                                <span asp-validation-for="AttachFileLocation"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="DaysUntilFirstPaymentReminder_OverrideForStore"
+                                                             asp-input="DaysUntilFirstPaymentReminder" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="DaysUntilFirstPaymentReminder" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="DaysUntilFirstPaymentReminder" />
+                                <span asp-validation-for="DaysUntilFirstPaymentReminder"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="DaysBetweenPaymentReminders_OverrideForStore"
+                                                             asp-input="DaysBetweenPaymentReminders" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="DaysBetweenPaymentReminders" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="DaysBetweenPaymentReminders" />
+                                <span asp-validation-for="DaysBetweenPaymentReminders"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="DeleteTablesOnUninstall" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="DeleteTablesOnUninstall" />
+                                <span asp-validation-for="DeleteTablesOnUninstall"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="DeleteConfigurationDataOnUninstall" />
+                            </div>
+                            <div class="col-md-3">
+                                <nop-editor asp-for="DeleteConfigurationDataOnUninstall" />
+                                <span asp-validation-for="DeleteConfigurationDataOnUninstall"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-label asp-for="PublicKey" />
+                            </div>
+                            <div class="col-md-6">
+                                <nop-editor asp-for="PublicKey" />
+                                <span asp-validation-for="PublicKey"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-9 col-md-offset-3">
+                                <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </nop-tab>
+</nop-tabs>
+
+@*save selected tab name*@
+<input type="hidden" id="selected-tab-name" name="selected-tab-name" value="@(Html.GetSelectedTabName())">
+<script>
+    $(document).ready(function () {
+        bindBootstrapTabSelectEvent('orderworkflow-configure');
+    });
+</script>

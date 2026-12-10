@@ -1,0 +1,300 @@
+/*
+ * Apollo Booking Form v4.9.4 for Emporium Theme
+ */
+
+.more {
+    display: none;
+}
+
+.fulldetails:hover > .more {
+    display: block;
+}
+
+.showdetails {
+    color: #505050
+}
+
+input[type="checkbox"], input[type="radio"] {
+  left: inherit;
+}
+
+text {
+  vertical-align: middle;
+}
+
+.customattributes {
+  padding: 5px;
+}
+
+.attributes dd input[type="text"],
+.attributes dd input[type="password"],
+.attributes dd input[type="tel"],
+.attributes dd input[type="email"],
+.attributes dd select:only-child {
+  width: auto;
+  line-height: 20px;
+}
+
+.attributes {
+  padding: 10px;
+  font-size: inherit;
+  text-align: left;
+  margin: 0 auto 20px;
+}
+
+  .attributes dt {
+    white-space: normal;
+    width: auto;
+    font-size: 13px;
+    text-align: left;
+  }
+
+td .attributes {
+  padding: 2px 2px 2px 10px;
+  margin: 0;
+}
+
+.gender label, .option-list li label,
+.inputs.accept-consent label,
+td.remove-from-cart label,
+td.add-to-cart label,
+.terms-of-service label,
+.terms-of-agreement label,
+.selector label,
+.use-reward-points label {
+  display: inline-block;
+  font-size: inherit;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+
+.BookingCart th, .data-table th, .forum-table th {
+  border-width: 1px 1px 0;
+  border-style: solid;
+  border-color: #ddd;
+  background-color: #f6f6f6;
+  padding: 10px;
+  white-space: nowrap;
+  font-weight: normal;
+}
+
+.BookingCart {
+  width: 100%;
+  text-align: center;
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+
+.booking-tbl-header {
+  border-style: solid solid solid solid;
+  border-width: 1px;
+  width: 100%;
+  text-align: center;
+  border-spacing: 0;
+  border-collapse: collapse;
+  background-color: #dcdcdc;
+  margin-bottom: 2px;
+}
+
+.BookingCart > tbody {
+  background-color: khaki;
+}
+
+  .BookingCart > tbody > tr > td {
+    border: 1px solid #000;
+  }
+
+.BookingCart > * > * > td, .BookingCart > * > * > th, .booking-tbl-header > * > * > th {
+  padding: 2px;
+}
+
+.BookingCart remaining {
+  width: 50px
+}
+
+.BookingCart .booking {
+  width: 50px
+}
+
+.BookingCart .booking-quantity {
+  width: 50px
+}
+
+.BookingCart .sites-cell {
+  width: 50px
+}
+
+.BookingCart .bookqty-cell {
+  width: 40px;
+  text-align: center;
+}
+
+.BookingCart .unit-price {
+  width: 100px
+}
+
+.BookingCart .requiredItem {
+  width: 100px
+}
+
+.booking-main {
+  max-width: 1000px;
+  padding: 0 25px 25px 25px;
+  margin: auto;
+}
+
+.BookingCart .product {
+  text-align: left;
+  padding-left: 2px;
+}
+
+.booking-details-form {
+  width: 100%;
+  display: inline-table;
+}
+
+.BookingCart radio, .BookingCart checkbox, .BookingCart input {
+  border: 1px dotted #C0C0C0;
+  border-radius: 8px;
+  box-shadow: 1px 1px 2px #888;
+  color: #333;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 2px 4px 2px 0;
+  outline: 0;
+  padding: 3px 5px 2px 5px;
+}
+
+.BookingCart select {
+  border: 1px dotted #C0C0C0;
+  border-radius: 8px;
+  box-shadow: 1px 1px 2px #888;
+  color: #333;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 2px 4px 2px 0;
+  outline: 0;
+  padding: 3px 3px 2px 3px;
+  height: 30px;
+}
+
+.booking-tbl-header .add-to-cart-button {
+  border: 0;
+  padding: 14px 20px 15px 34px;
+  height: 45px;
+  background: #dcdcdc url(/Plugins/SSI.Apollo.Core/Content/Icons/icon-add-to-cart.png) no-repeat left top;
+  color: #505050;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: normal;
+  -webkit-transition: all .2s ease-in-out;
+  -moz-transition: all .2s ease-in-out;
+  -o-transition: all .2s ease-in-out;
+  transition: all .2s ease-in-out;
+}
+
+  .booking-tbl-header .add-to-cart-button:hover {
+    background-color: #ececec;
+  }
+
+.booking-tbl-header .select-date-button {
+  border: 0;
+  padding: 14px 20px 15px 34px;
+  height: 45px;
+  background: #dcdcdc url(/Plugins/SSI.Apollo.Core/Content/Icons/icon-calendar.png) no-repeat left top;
+  color: #505050;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: normal;
+  -webkit-transition: all .2s ease-in-out;
+  -moz-transition: all .2s ease-in-out;
+  -o-transition: all .2s ease-in-out;
+  transition: all .2s ease-in-out;
+}
+
+  .booking-tbl-header .select-date-button:hover {
+    background-color: #ececec;
+  }
+
+.master-wrapper-content select {
+    height: 32px;
+}
+
+.bookingdecription {
+  font-size: 15px;
+  width: 35%;
+}
+
+.attribute-options {
+  text-align: center;
+}
+
+.product-attribute {
+  display: inline-block;
+  width: 100%;
+}
+
+.required-product-instructions {
+    clear: both;
+    padding: 5px 0px 5px 0px;
+}
+
+@media all and (min-width: 500px) and (max-width: 768px) {
+
+  .BookingCart remaining {
+    width: 35px
+  }
+
+  .BookingCart .booking {
+    width: 35px
+  }
+
+  .BookingCart .booking-quantity {
+    width: 35px
+  }
+
+  .BookingCart .sites-cell {
+    width: 35px
+  }
+
+  .BookingCart .bookqty-cell {
+    width: 35px;
+    text-align: center;
+  }
+
+  .BookingCart .unit-price {
+    width: 100px
+  }
+
+  .BookingCart .requiredItem {
+    width: 100px
+  }
+
+  .booking-tbl-header .add-to-cart-button {
+    border: 0;
+    padding: 5px 5px 5px 5px;
+    height: 45px;
+    width: 60px;
+    background: #dcdcdc url(/Plugins/SSI.Apollo.Core/Content/Icons/icon-add-to-cart.png) no-repeat center top;
+    font-size: 0;
+    -webkit-transition: all .2s ease-in-out;
+    -moz-transition: all .2s ease-in-out;
+    -o-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+    white-space: normal;
+  }
+
+  .booking-tbl-header .select-date-button {
+    border: 0;
+    padding: 5px 5px 5px 5px;
+    height: 45px;
+    width: 60px;
+    background: #dcdcdc url(/Plugins/SSI.Apollo.Core/Content/Icons/icon-calendar.png) no-repeat center top;
+    font-size: 0;
+    -webkit-transition: all .2s ease-in-out;
+    -moz-transition: all .2s ease-in-out;
+    -o-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+  }
+}

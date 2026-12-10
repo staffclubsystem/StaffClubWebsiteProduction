@@ -1,0 +1,89 @@
+﻿@model SpecificationFilterModel
+
+<div class="product-spec-filter-group">
+    @foreach (var attr in Model.Attributes)
+    {
+        <div class="product-filter product-spec-filter">
+            <div class="filter-title">
+                <strong>@attr.Name</strong>
+
+                <span class="filterbox-buttons">
+                    <button class="filter-search-button" id="filter-search-button-@attr.Id">search</button>
+                    <button class="collapse-filter">collapse</button>
+                </span>
+            </div>
+            <div class="filter-content" id="filter-content-@attr.Id">
+                <div class="filter-search">
+                    <input type="text" class="specification-filter-search-text filter-search-text-input" data-name="@attr.Name" data-id="@attr.Id" id="specification-filter-search-text-@attr.Id" />
+                </div>
+                @{
+                    var tableId = $"filter-panel-specification-{attr.Id}";
+                    var searchInputId = $"specification-filter-search-text-{attr.Id}";
+                    var filterSearchButtonId = $"filter-search-button-{attr.Id}";
+                }
+                <table class="filter-panel-specification" id="filter-panel-specification-@attr.Id">
+                    <tbody id="product-spec-group-@attr.Id" data-id="@attr.Id" class="group product-spec-group @(attr.Values.Any(x => !string.IsNullOrEmpty(x.ColorSquaresRgb)) ? "product-spec-color" : null )">
+                        @foreach (var value in attr.Values)
+                        {
+                            <tr>
+                                <td data-filter-item data-filter-originalName="@value.Name" data-filter-name="@value.Name.ToString().ToLower()" class="attribute-option spec-li item @(!string.IsNullOrEmpty(value.ColorSquaresRgb) ? "color-item" : null)">
+                                    <input id="attribute-option-@value.Id" type="checkbox" data-option-id="@value.Id" checked="@value.Selected" />
+                                    @if (string.IsNullOrEmpty(value.ColorSquaresRgb))
+                                    {
+                                        <label for="attribute-option-@value.Id">
+                                            @value.Name
+                                        </label>
+                                    }
+                                    else
+                                    {
+                                        <label for="attribute-option-@value.Id" class="attribute-squares color-squares">
+                                            <span class="attribute-square" style="background-color: @(value.ColorSquaresRgb);"></span>
+                                            @value.Name
+                                        </label>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <script asp-location="Footer">
+                    $('#@searchInputId').keyup(function () {
+                        var searchKey = $(this).val().toLowerCase();
+                        $('#@tableId tr').each(function () {
+                            if ($(this).text().toLowerCase().includes(searchKey))
+                                $(this).show()
+                            else
+                                $(this).hide()
+                        });
+                    });
+                </script>
+            </div>
+        </div>
+    }
+</div>
+<script asp-location="Footer">
+
+    function initializeFilters() {
+        var $optionEls = $('[data-option-id]');
+        $optionEls.on('change', function () {
+            CatalogProducts.getProducts();
+        });
+
+        $(CatalogProducts).on('before', function (e) {
+            var selectedOptions = $.map($optionEls, function (el) {
+                var $optionEl = $(el);
+                if ($optionEl.is(':checked')) return $optionEl.data('option-id');
+                return null;
+            });
+
+            if (selectedOptions && selectedOptions.length > 0) {
+                e.payload.urlBuilder
+                    .addParameter('specs', selectedOptions.join(','));
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        initializeFilters();
+    });
+</script>

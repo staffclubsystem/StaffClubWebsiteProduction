@@ -1,0 +1,7 @@
+/*
+ * Apollo Sales Report v4.9.4
+ */
+
+thead.k-grid-header tr th:nth-child(2) {
+    min-width: 250px !important;
+}

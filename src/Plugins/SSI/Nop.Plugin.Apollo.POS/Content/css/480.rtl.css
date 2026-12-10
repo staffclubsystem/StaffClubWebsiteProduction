@@ -1,0 +1,60 @@
+﻿
+@media all and (min-width: 481px) {
+	
+/* SHOPPING CART & CHECKOUT */
+
+.cart-collaterals > div > .list {
+	padding: 30px;
+}
+
+.order-review-data,
+.order-details-area,
+.shipment-details-area {
+	font-size: 0;
+	margin: 0 0 30px;
+	text-align: center;
+}
+.order-review-data > div,
+.order-details-area > div,
+.shipment-details-area > div {
+	display: inline-block;
+	vertical-align: top;
+	width: calc(50% - 12.5px);
+	margin-right: 25px;
+	max-width: 590px;
+}
+
+.order-review-data > div:nth-child(2n + 1),
+.order-details-area > div:nth-child(2n + 1),
+.shipment-details-area > div:nth-child(2n + 1) {
+	margin-right: 0;
+}
+
+.checkout-page .edit-address {
+	padding: 40px 20px 0;
+}
+
+.payment-logo {
+	display: inline-block;
+	margin: 0 0 0 15px;
+	vertical-align: middle;
+}
+
+.payment-logo + .payment-details {
+	display: inline-block;
+	vertical-align: middle;
+	max-width: calc(100% - 90px);
+}
+
+.shipping-method .method-list li,
+.payment-method .method-list li {
+	padding: 22px 85px 22px 22px;
+}
+.shipping-method .method-list input[type="radio"] + label:before,
+.shipping-method .method-list input[type="checkbox"] + label:before,
+.payment-method .method-list input[type="radio"] + label:before,
+.payment-method .method-list input[type="checkbox"] + label:before {
+	right: 35px;
+}
+
+}

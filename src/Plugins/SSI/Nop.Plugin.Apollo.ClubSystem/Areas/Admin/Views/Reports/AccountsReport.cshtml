@@ -1,0 +1,156 @@
+@model AccountsReportPageModel
+@using Nop.Plugin.Apollo.ClubSystem.Areas.Admin.Models.Reports
+@using Nop.Plugin.Apollo.ClubSystem.Infrastructure
+@using Nop.Web.Framework.Models.DataTables
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = T("Admin.ClubSystem.Reports.Accounts.Title").Text;
+    NopHtml.SetActiveMenuItemSystemName(ClubReportDefaults.AccountsReportMenuSystemName);
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">@T("Admin.ClubSystem.Reports.Accounts.Title")</h1>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="cards-group">
+            <div class="card card-default card-search">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchModel.SearchFromDate" />
+                            <nop-editor asp-for="SearchModel.SearchFromDate" />
+                        </div>
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchModel.SearchToDate" />
+                            <nop-editor asp-for="SearchModel.SearchToDate" />
+                        </div>
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchModel.SearchStoreId" />
+                            <nop-select asp-for="SearchModel.SearchStoreId" asp-items="Model.SearchModel.AvailableStores" />
+                        </div>
+                        <div class="col-md-3">
+                            <nop-label asp-for="SearchModel.SearchProductIds" />
+                            <nop-select asp-for="SearchModel.SearchProductIds" asp-items="Model.SearchModel.AvailableProducts" asp-multiple="true" />
+                            <script asp-location="Footer">
+                                $(function () {
+                                    $('#@Html.IdFor(m => m.SearchModel.SearchProductIds)').select2({
+                                        closeOnSelect: false,
+                                        placeholder: '@T("Admin.Common.All")'
+                                    });
+                                });
+                            </script>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-12">
+                            <button type="button" id="search-accounts-report" class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                                @T("Admin.Common.Search")
+                            </button>
+                            <button type="button" id="export-accounts-report" class="btn btn-success">
+                                <i class="fas fa-file-excel"></i>
+                                @T("Admin.Common.ExportToExcel")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-default">
+                <div class="card-body">
+                    @await Html.PartialAsync("Table", new DataTablesModel
+                    {
+                        Name = "accounts-report-grid",
+                        UrlRead = new DataUrl("List", "AccountsReport", new RouteValueDictionary { ["area"] = AreaNames.ADMIN }),
+                        SearchButtonId = "search-accounts-report",
+                        Length = Model.SearchModel.PageSize,
+                        LengthMenu = Model.SearchModel.AvailablePageSizes,
+                        Filters = new List<FilterParameter>
+                        {
+                            new(nameof(AccountsReportSearchModel.SearchFromDate), nameof(Model.SearchModel)),
+                            new(nameof(AccountsReportSearchModel.SearchToDate), nameof(Model.SearchModel)),
+                            new(nameof(AccountsReportSearchModel.SearchStoreId), nameof(Model.SearchModel)),
+                            new(nameof(AccountsReportSearchModel.SearchProductIds), nameof(Model.SearchModel))
+                        },
+                        ColumnCollection = new List<ColumnProperty>
+                        {
+                            new(nameof(AccountsReportModel.ProductId))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.Accounts.Fields.ProductId").Text,
+                                Width = "90"
+                            },
+                            new(nameof(AccountsReportModel.ProductName))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.Accounts.Fields.ProductName").Text
+                            },
+                            new(nameof(AccountsReportModel.OrdersCount))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.Accounts.Fields.Orders").Text,
+                                Width = "90"
+                            },
+                            new(nameof(AccountsReportModel.Quantity))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.Accounts.Fields.Quantity").Text,
+                                Width = "90"
+                            },
+                            new(nameof(AccountsReportModel.TotalAmount))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.Accounts.Fields.TotalAmount").Text,
+                                Width = "120"
+                            },
+                            new(nameof(AccountsReportModel.AvgUnitAmount))
+                            {
+                                Title = T("Admin.ClubSystem.Reports.Accounts.Fields.AvgUnitAmount").Text,
+                                Width = "120"
+                            }
+                        }
+                    })
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form id="accounts-report-export-form"
+      asp-action="ExportExcel"
+      asp-controller="AccountsReport"
+      asp-area="@AreaNames.ADMIN"
+      method="post"
+      style="display:none;">
+    <input type="hidden" asp-for="SearchModel.SearchFromDate" />
+    <input type="hidden" asp-for="SearchModel.SearchToDate" />
+    <input type="hidden" asp-for="SearchModel.SearchStoreId" />
+</form>
+
+<script asp-location="Footer">
+    function updateAccountsExportFormFields() {
+        $('#accounts-report-export-form input[name="SearchModel.SearchFromDate"]').val($('#@Html.IdFor(m => m.SearchModel.SearchFromDate)').val());
+        $('#accounts-report-export-form input[name="SearchModel.SearchToDate"]').val($('#@Html.IdFor(m => m.SearchModel.SearchToDate)').val());
+        $('#accounts-report-export-form input[name="SearchModel.SearchStoreId"]').val($('#@Html.IdFor(m => m.SearchModel.SearchStoreId)').val());
+
+        var $form = $('#accounts-report-export-form');
+        $form.find('input[name^="SearchModel.SearchProductIds"]').remove();
+
+        var selectedProductIds = $('#@Html.IdFor(m => m.SearchModel.SearchProductIds)').val() || [];
+        if (!Array.isArray(selectedProductIds))
+            selectedProductIds = [selectedProductIds];
+
+        selectedProductIds.forEach(function (productId, index) {
+            $('<input>').attr({
+                type: 'hidden',
+                name: 'SearchModel.SearchProductIds[' + index + ']',
+                value: productId
+            }).appendTo($form);
+        });
+    }
+
+    $(function () {
+        $('#export-accounts-report').on('click', function () {
+            updateAccountsExportFormFields();
+            $('#accounts-report-export-form').submit();
+        });
+    });
+</script>

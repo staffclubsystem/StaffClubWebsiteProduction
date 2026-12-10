@@ -1,0 +1,41 @@
+@model IList<Nop.Plugin.Apollo.ClubSystem.Models.CustomerRecentOrderModel>
+
+@using Nop.Web.Framework.Mvc.Routing
+
+@if (Model?.Count > 0)
+{
+    <div class="container">
+        <div class="customer-recent-orders section account-page order-list-page">
+        <div class="title">
+            <strong>@T("Plugin.Apollo.ClubSystem.Orders.RecentOrders")</strong>
+        </div>
+        <div class="order-list">
+            @foreach (var order in Model)
+            {
+                <div class="section order-item mb-3">
+                    <div class="title">
+                        <strong>@T("Plugin.Apollo.ClubSystem.Orders.OrderNumber"): @order.CustomOrderNumber</strong>
+                    </div>
+                    <ul class="info">
+                        <li>@T("Plugin.Apollo.ClubSystem.Orders.OrderStatus"): <span class="order-status">@order.OrderStatus</span></li>
+                        <li>@T("Plugin.Apollo.ClubSystem.Orders.OrderDate"): <span class="order-date">@order.CreatedOn.ToString()</span></li>
+                        <li>@T("Plugin.Apollo.ClubSystem.Orders.OrderTotal"): <span class="order-total">@order.OrderTotal</span></li>
+                    </ul>
+                    <div class="buttons mb-3 mt-3">
+                        <button type="button" class="button-2 order-details-button" onclick="setLocation('@Url.RouteUrl(NopRouteNames.Standard.ORDER_DETAILS, new { orderId = order.Id })')">@T("Plugin.Apollo.ClubSystem.Orders.OrderDetails")</button>
+                        @if (order.CanMakePayment)
+                        {
+                            <button type="button" class="button-1 make-payment-button" onclick="setLocation('@Url.RouteUrl("Apollo.MakePayment", new { orderId = order.Id })')">@T("Plugin.Apollo.ClubSystem.Orders.MakePayment")</button>
+                        }
+                        @if (order.CanCancelOrder)
+                        {
+                            <a href="@Url.RouteUrl(NopRouteNames.Standard.CANCEL_ORDER, new { orderId = order.Id })" class="button-2 cancel-order-button" onclick="return confirm('@T("Common.AreYouSure")');">@T("Plugin.Apollo.ClubSystem.Orders.Cancel")</a>
+                        }
+                    </div>
+                    <hr />
+                </div>
+            }
+        </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,25 @@
+/*
+ * Apollo Calendar v4.9.4 for Emporium Theme
+ */
+
+/* All and Default */
+
+.fc-icon-chevron-left:before {
+    content: "k";
+}
+
+.fc-icon-chevron-right:before {
+    content: "j";
+}
+
+.fc-icon-chevrons-left:before {
+    content: "V";
+}
+
+.fc-icon-chevrons-right:before {
+    content: "W";
+}
+
+.block-account-navigation .customer-calendar a:after {
+  content: "l"
+}

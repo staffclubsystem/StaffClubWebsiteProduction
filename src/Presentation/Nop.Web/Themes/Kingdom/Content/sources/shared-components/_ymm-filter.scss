@@ -1,0 +1,113 @@
+
+/* === Form Wrapper === */
+form[action="/search-ymm"] {
+    width: 100%;
+    margin: 40px auto;
+    background: var(--white);
+    color: var(--black);
+}
+form[action="/search-ymm"] .form-fields {
+    max-width: 800px;
+    margin-inline: auto;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+    padding: 30px 20px;
+}
+/* === Title === */
+.page-title {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.page-title h1 {
+    font-size: 1.8rem;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* === Input Section === */
+form[action="/search-ymm"] .advanced-search {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.inputs {
+    display: flex;
+    flex-direction: column;
+}
+
+.inputs label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--black-faded);
+}
+
+.filter-level-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--grey);
+    border-radius: 6px;
+    background: var(--off-white);
+    font-size: 1rem;
+    transition: border-color 0.3s, background 0.3s;
+}
+
+.filter-level-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: var(--white);
+}
+
+/* === Loading Indicator === */
+.please-wait {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: var(--secondary-color);
+    font-style: italic;
+}
+
+/* === Buttons === */
+.buttons {
+    text-align: center;
+}
+
+.search-button-flv {
+    background: var(--primary-color);
+    color: var(--white);
+    padding: 12px 30px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+}
+
+.search-button-flv:hover:enabled {
+    background: var(--secondary-color);
+    transform: translateY(-2px);
+}
+
+.search-button-flv:disabled {
+    background: var(--light-grey);
+    color: var(--dark-grey);
+    cursor: not-allowed;
+}
+
+/* === Responsive Adjustments === */
+@media (max-width: 600px) {
+    form[action="/search-ymm"] {
+        padding: 20px 15px;
+    }
+
+    .page-title h1 {
+        font-size: 1.5rem;
+    }
+
+    .search-button-flv {
+        width: 100%;
+    }
+}

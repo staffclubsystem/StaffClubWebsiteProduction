@@ -1,0 +1,22 @@
+@model GenericAttributeModel
+@{
+    Layout = "_AdminLayout";
+
+    //page title
+    ViewBag.PageTitle = T("Plugin.Apollo.Core.GenericAttributes.AddNew").Text;
+
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Core.Menu.GenericAttributes");
+}
+<form asp-controller="GenericAttribute" asp-action="Create" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugin.Apollo.Core.GenericAttributes.AddNew")
+            <small><i class="fas fa-arrow-circle-left"></i> <a asp-action="List">@T("Plugin.Apollo.Core.GenericAttributes.BackToList")</a></small>
+        </h1>
+        <div class="float-right">
+            <button type="submit" class="btn btn-primary"><i class="far fa-save"></i> @T("Admin.Common.Save")</button>
+        </div>
+    </div>
+    <section class="content"><div class="container-fluid">@await Html.PartialAsync("_CreateOrUpdate", Model)</div></section>
+</form>

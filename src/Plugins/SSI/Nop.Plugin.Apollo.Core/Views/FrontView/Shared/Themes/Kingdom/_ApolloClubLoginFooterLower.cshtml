@@ -1,0 +1,13 @@
+@model FooterModel
+
+<div class="apollo-login-footer-strip">
+    @if (!Model.HidePoweredByNopCommerce)
+    {
+        <div class="apollo-login-footer-poweredby">
+            Powered by <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+        </div>
+    }
+    <div class="apollo-login-footer-disclaimer">
+        @T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)
+    </div>
+</div>

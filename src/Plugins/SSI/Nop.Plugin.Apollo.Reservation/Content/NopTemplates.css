@@ -1,0 +1,18 @@
+﻿.header-currencyselector .new_select > span,
+.header-currencyselector .styleSelect_item li span {
+    font-size: 12px;
+}
+
+.new_select {
+    width: 130px !important;
+    color: #c9c9c9;
+    padding: 6px 21px 8px 7px;
+    background: #595959;
+    cursor: pointer;
+    height: 28px;
+    z-index: 1003 !important;
+}
+
+.required {
+    margin: 0;
+}

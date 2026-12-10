@@ -1,0 +1,9 @@
+﻿@model CustomerModel
+
+@using Nop.Services.Stores
+
+@inject IStoreService storeService
+
+<div class="card-body">
+    @await Component.InvokeAsync(typeof(AdminPOSCheckoutComponent), new { overriddenModel = Model })
+</div>

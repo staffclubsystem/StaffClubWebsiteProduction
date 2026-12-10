@@ -1,0 +1,75 @@
+﻿@model TokenModel
+
+@{
+    ViewBag.ShowTrustPopup = true;
+    ViewBag.TrustedDays = authenticatorSettings.TrustedDeviceDays;
+}
+
+<form asp-controller="Authentication" asp-action="VerifyGoogleAuthenticator" method="post">
+    <p id="authenticator-message" style=" text-align:center">
+        @T("Plugins.MultiFactorAuth.GoogleAuthenticator.Message")
+    </p><br />
+    <div class="inputs">
+        <label asp-for="Token" asp-postfix=":"></label>
+        <input asp-for="Token" class="username" autofocus="autofocus" />
+        <span asp-validation-for="Token"></span>
+    </div>
+
+    <p id="backup-code-message" style=" text-align:center">
+        @T("Plugins.MultiFactorAuth.GoogleAuthenticator.NoAccess") <a href="#" id="use-backup-code" style=" color:blue">Use a backup code</a>
+    </p><br />
+
+    <div id="backup-code-input" style="display: none;">
+        <div class="inputs">
+            <label asp-for="BackupCode">Backup Code:</label>
+            <input asp-for="BackupCode" class="username" />
+            <input type="hidden" asp-for="BackupCodeUsed" value="false" id="isBackupCode" />
+        </div>
+    </div>
+
+    <div class="form-group row">    
+        <div class="buttons">
+            <button id="googleAuthSendCode_submit" type="submit" name="save-info-button" class="button-1 save-customer-info-button">@T("Plugins.MultiFactorAuth.GoogleAuthenticator.Customer.SendCode")</button>
+        </div>
+    </div>
+</form>
+
+<script>
+    document.getElementById('use-backup-code').addEventListener('click', function(e) {
+        e.preventDefault();
+
+        // Hide the normal Authenticator token input
+        document.querySelector('[name="Token"]').closest('.inputs').style.display = 'none';
+
+        // Show the backup code input section
+        document.getElementById('backup-code-input').style.display = 'block';
+
+        // Hide the message block
+        document.getElementById('authenticator-message').style.display = 'none';
+        document.getElementById('backup-code-message').style.display = 'none';
+
+        // Set flag to indicate backup code is being used
+        document.getElementById('isBackupCode').value = 'true';
+    });
+</script>
+
+<style>
+    .backup-codes-section {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    .backup-codes-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    #backup-code-input {
+        margin-top: 10px;
+    }
+</style>

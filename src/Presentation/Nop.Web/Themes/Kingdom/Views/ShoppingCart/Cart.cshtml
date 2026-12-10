@@ -1,0 +1,48 @@
+﻿@model ShoppingCartModel
+
+@using Nop.Core.Domain.Common
+@inject CommonSettings commonSettings
+@{
+    var breadcrumbDelimiter = commonSettings.BreadcrumbDelimiter;
+}
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.ShoppingCart").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-shopping-cart-page");
+}
+@if (!Model.OnePageCheckoutEnabled)
+{
+    <div class="page multistep-checkout-page shopping-cart-page">
+        @await Component.InvokeAsync(typeof(CheckoutProgressViewComponent), new {step = CheckoutProgressStep.Cart})
+        <div class="page-body">
+            @await Component.InvokeAsync(typeof(OrderSummaryViewComponent), new { overriddenModel = Model})
+        </div>
+    </div>
+} else
+{
+    @section Breadcrumb
+    {
+        <div class="breadcrumb">
+           <div class="page-title">
+              <h1>@T("ShoppingCart")</h1>
+           </div>
+           <ul itemscope="" itemtype="http://schema.org/BreadcrumbList">
+              <li><a href="@Url.RouteUrl("Homepage")" title="Home">@T("Products.Breadcrumb.Top")</a> <span class="delimiter">/</span></li>
+              <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+                 <strong class="current-item" itemprop="name">@T("ShoppingCart")</strong> <span itemprop="item" itemscope="" itemtype="http://schema.org/Thing" id="/software"> </span>
+                 <meta itemprop="position" content="2">
+              </li>
+           </ul>
+        </div>
+}
+
+    <div class="page shopping-cart-page">
+        <div class="page-body">
+            @await Component.InvokeAsync(typeof(OrderSummaryViewComponent), new { overriddenModel = Model})
+        </div>
+    </div>
+}
+

@@ -1,0 +1,14 @@
+﻿{
+  "Group": "Apollo System",
+  "FriendlyName": "Apollo POS",
+  "SystemName": "Apollo.POS",
+  "Version": "4.90.6.3",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Select Systems International - www.SelectSystems.com.au",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Apollo.POS.dll",
+  "Description": "This plugin allows you to manage a Point of Sale System for members",
+  "DependsOnSystemNames": [
+    "Apollo.Core"
+  ]
+}

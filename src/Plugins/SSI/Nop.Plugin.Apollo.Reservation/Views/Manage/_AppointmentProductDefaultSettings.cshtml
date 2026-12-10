@@ -1,0 +1,89 @@
+﻿@model AppointmentProductDefaultSettingsModel
+
+@inject IApolloCoreService apolloCoreService
+
+@using Nop.Plugin.Apollo.Core.Services
+
+@{
+    string kendoToStringFormat = await apolloCoreService.GetLocalisedDisplayTimeFormatAsync();
+}
+
+<form asp-controller="AppointmentProductSettings" asp-action="AppointmentProductDefaultSettings" method="post">
+    <div class="cards-group">
+        <div class="card card-default">
+            <div class="card-body">
+                <p>@T("Plugin.Apollo.Reservation.AppointmentProductDefaultSettings.Note")</p>
+                <div class="form-group row">
+                    <div class="col-sm-2">
+                        <nop-label asp-for="AppointmentAvailabilityStartDate" />
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="text" id="AppointmentAvailabilityStartDate" value="@Model.AppointmentAvailabilityStartDate"
+                               asp-for="AppointmentAvailabilityStartDate" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-2">
+                        <nop-label asp-for="AppointmentAvailabilityEndDate" />
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" id="AppointmentAvailabilityEndDate" value="@Model.AppointmentAvailabilityEndDate"
+                               asp-for="AppointmentAvailabilityEndDate" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-2">
+                        <nop-label asp-for="AppointmentDuration" />
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" id="AppointmentDuration" value="@Model.AppointmentDuration"
+                               asp-for="AppointmentDuration" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-2">
+                        <nop-label asp-for="AppointmentQuantity" />
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="text" id="AppointmentQuantity" value="@Model.AppointmentQuantity"
+                               asp-for="AppointmentQuantity" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-9 col-md-offset-3">
+                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    $(document).ready(function () {
+        $("#AppointmentAvailabilityStartDate").kendoTimePicker({
+            format: "@kendoToStringFormat",
+            interval: 15
+        });
+    });
+    $(document).ready(function () {
+        $("#AppointmentAvailabilityEndDate").kendoTimePicker({
+            format: "@kendoToStringFormat",
+            interval: 15
+        });
+    });
+    $(document).ready(function () {
+        $("#AppointmentDuration").kendoNumericTextBox({
+            format: "n0",
+            min: 0,
+            step: 5
+        });
+    });
+    $(document).ready(function () {
+        $("#AppointmentQuantity").kendoNumericTextBox({
+            format: "n0",
+            min: 0,
+            step: 1
+        });
+    });
+</script>

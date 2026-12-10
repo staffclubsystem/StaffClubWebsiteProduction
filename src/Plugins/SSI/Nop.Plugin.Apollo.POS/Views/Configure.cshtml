@@ -1,0 +1,175 @@
+﻿@model Nop.Plugin.Apollo.POS.Models.ConfigureModel
+
+@{
+    Layout = "_AdminLayout";
+
+    //page title
+    ViewBag.Title = T("Plugin.Apollo.POS.Configure").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.POS.Configure");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T("Plugin.Apollo.POS.Configure") -  @T("Plugin.Apollo.POS.Menu")
+    </h1>
+</div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            @await Component.InvokeAsync(typeof(StoreScopeConfigurationViewComponent))
+            <div class="card card-default">
+                <div class="card-body">
+                    <form asp-controller="ApolloPOS" asp-action="Configure" method="post">
+                        <nop-tabs id="apollo-configure">
+                            <nop-tab asp-name="apollo-operation-settings" asp-title="@T("Plugin.Apollo.POS.Operations.Settings")" asp-default="true">
+                                <div>
+                                    @T("Plugin.Apollo.POS.Operations.Note")
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="Enabled_OverrideForStore"
+                                                                     asp-input="Enabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="Enabled" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="Enabled" />
+                                        <span asp-validation-for="Enabled"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                            <nop-tab asp-name="apollo-menu-import-settings" asp-title="@T("Plugin.Apollo.POS.MenuImports.Settings")" asp-default="false">
+                                <div class="mb-3">
+                                    @T("Plugin.Apollo.POS.MenuImports.Note")
+                                </div>
+                                @if (!Model.AvailableAdminMenuItems.Any())
+                                {
+                                    <div class="alert alert-info">
+                                        @T("Plugin.Apollo.POS.MenuImports.NoneAvailable")
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="card card-default">
+                                        <div class="card-body">
+                                            @for (var i = 0; i < Model.AvailableAdminMenuItems.Count; i++)
+                                            {
+                                                var item = Model.AvailableAdminMenuItems[i];
+                                                var checkboxId = $"pos-menu-import-{i}";
+                                                <div class="form-check mb-2" style="margin-left:@(item.Depth * 24)px">
+                                                    <input class="form-check-input"
+                                                           type="checkbox"
+                                                           id="@checkboxId"
+                                                           name="SelectedAdminMenuSystemNames"
+                                                           value="@item.SystemName"
+                                                           checked="@(item.Selected ? "checked" : null)" />
+                                                    <label class="form-check-label" for="@checkboxId">
+                                                        @if (!string.IsNullOrWhiteSpace(item.IconClass))
+                                                        {
+                                                            <i class="@item.IconClass mr-1"></i>
+                                                        }
+                                                        <strong>@item.Title</strong>
+                                                        <code class="ml-2">@item.SystemName</code>
+                                                        @if (!item.Available)
+                                                        {
+                                                            <span class="badge badge-warning ml-2">
+                                                                @T("Plugin.Apollo.POS.MenuImports.Unavailable")
+                                                            </span>
+                                                        }
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                            <nop-tab asp-name="apollo-configure-settings" asp-title="@T("Plugin.Apollo.POS.Configure.Settings")" asp-default="false">
+                                <div>
+                                    <b>@T("Plugin.Apollo.POS.Note.Restart")</b><br />
+                                    @T("Plugin.Apollo.POS.Settings.Note")
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="AttachFileLocation_OverrideForStore" asp-input="AttachFileLocation" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="AttachFileLocation" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="AttachFileLocation" />
+                                        <span asp-validation-for="AttachFileLocation"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="PublicKey" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="PublicKey" />
+                                        <span asp-validation-for="PublicKey"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="TestMode" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <nop-editor asp-for="TestMode" />
+                                        <span asp-validation-for="TestMode"></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <b>@T("Plugin.Apollo.Reservation.Settings.Note")</b>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DeleteTablesOnUninstall" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DeleteTablesOnUninstall" />
+                                                <span asp-validation-for="DeleteTablesOnUninstall"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DeleteConfigurationDataOnUninstall" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DeleteConfigurationDataOnUninstall" />
+                                                <span asp-validation-for="DeleteConfigurationDataOnUninstall"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="generate" class="btn bg-primary" value="@T("Plugin.Apollo.POS.Generate.LanguagePack")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                        </nop-tabs>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@*save selected tab name*@
+<input type="hidden" id="selected-tab-name" name="selected-tab-name" value="@(Html.GetSelectedTabName())">
+<script>
+    $(document).ready(function () {
+        bindBootstrapTabSelectEvent('apollo-configure');
+    });
+</script>

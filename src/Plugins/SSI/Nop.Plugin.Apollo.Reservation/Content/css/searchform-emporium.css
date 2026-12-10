@@ -1,0 +1,23 @@
+/*
+ * Apollo Search Form v4.9.4
+ */
+
+.k-i-calendar {
+  padding-top: 30px;
+}
+
+  .k-i-calendar::before {
+    content: "l";
+  }
+
+.k-i-arrow-60-right::before {
+  content: "j";
+}
+
+.k-i-arrow-60-left::before {
+  content: "k";
+}
+
+.header-lower .search-box {
+  display: none;
+}

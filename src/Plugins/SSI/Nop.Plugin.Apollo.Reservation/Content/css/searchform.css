@@ -1,0 +1,90 @@
+/*
+ * Apollo Search Form v4.9.4
+ */
+
+.accommodation-search-title {
+  position: relative;
+  padding: 14px 20px 14px 20px;
+  font-size: 17px;
+  color: #fff;
+  background-color: #46c688;
+  cursor: pointer;
+  text-align: left;
+}
+
+.search-button-box {
+  padding: 20px 0px 20px 0px;
+}
+
+.search-button {
+  float: left;
+  width: 150px;
+  height: 40px;
+  border: none;
+  overflow: hidden;
+  background: #46c688;
+  margin-left: -1px;
+  -webkit-transition: all .2s ease-in-out;
+  transition: all .2s ease-in-out;
+  font-weight: 400;
+  font-size: 18px;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: #fff;
+  padding: 0 0 0 10px;
+}
+
+.search-button-img {
+  float: left;
+  width: 40px;
+  height: 40px;
+  border: none;
+  overflow: hidden;
+  background: #46c688 url(/plugins/SSI.Apollo.Core/content/icons/icon-search.png) center no-repeat;
+  margin-left: -1px;
+  -webkit-transition: all .2s ease-in-out;
+  transition: all .2s ease-in-out;
+}
+
+select {
+  width: auto;
+  border-width: 0;
+  box-sizing: border-box;
+  outline: 0;
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Liberation Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: white;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  vertical-align: middle;
+  position: relative;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.block-accommodation-search .attributes input[type=text] {
+  margin-bottom: 0px;
+}
+
+.block-accommodation-search .attributes dd input[type=text], .attributes .attribute-data input[type=text] {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--grey);
+  color: var(--grey);
+  height: 40px;
+  outline: 0;
+  padding: 5px;
+  font-size: 20px;
+}
+
+.block-accommodation-search .attributes dd select, .attributes .attribute-data select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--dark-grey);
+  color: var(--black-faded);
+  border-radius: 3px;
+  font-size: 20px;
+}

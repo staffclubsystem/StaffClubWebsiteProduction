@@ -1,0 +1,261 @@
+@model BookingOrderFormModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Tax
+
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+
+@using Nop.Plugin.Apollo.Core.Services
+@using Nop.Plugin.Apollo.Reservation.Settings
+
+@inject IApolloCoreService apolloCoreService
+@inject IReservationAvailabilityService reservationAvailabilityService
+@inject ApolloReservationSettings apolloReservationSettings
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/FrontView/Shared/_ColumnsOne.cshtml";
+
+    NopHtml.AppendScriptParts(ResourceLocation.Head, "~/lib_npm/jquery/jquery.min.js");
+
+    if (apolloCoreService.UseBookingAttributesCheck())
+        NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Reservation/Content/Scripts/gettotalbookingattributecheck.js");
+    else
+        NopHtml.AppendScriptParts(ResourceLocation.Head, "~/Plugins/SSI.Apollo.Reservation/Content/Scripts/gettotalbooking.js");
+
+    if (await apolloCoreService.IsStoreTheme("Kingdom"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/bookingform-kingdom.css");
+    else if (await apolloCoreService.IsStoreTheme("Pacific"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/bookingform-pacific.css");
+    else if (await apolloCoreService.IsStoreTheme("Venture"))
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/bookingform-venture.css");
+    else
+        NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Reservation/Content/css/bookingform.css");
+
+    //title
+    NopHtml.AddTitleParts(@Model.Title);
+    // code for attributes display
+    var styleAttribute = "none";
+    if (Model.HasVisibleAttributes)
+    {
+        styleAttribute = "";
+    }
+}
+
+<style>
+@apolloReservationSettings.CustomBookingFormStyles
+</style>
+
+<div>
+    <div class="page-body booking-main">
+        <div>
+            <script>
+                $(document).ready(function () {
+                    $("#lbl_totalBooked").text("0");
+                    $("#lbl_total").text("$0.00");
+                    @if (@Model.UpdatedShoppingCartItemId > 0 && @Model.UpdateShoppingCartItemType.HasValue &&
+                            @Model.UpdateShoppingCartItemType.Value == ShoppingCartType.ShoppingCart)
+                    {
+                        <text>
+                          $("td.item").each(function () {
+                            var id = $(this).attr("id");
+                                $("#AddBooking" + id).prop('checked', true);
+                          });
+                        </text>
+                    }
+                });
+            </script>
+
+            <form asp-route="Product" method="post" id="product-details-form" class="booking-details-form">
+                @if (Model.UpdatedShoppingCartItemId > 0)
+                {
+                    <input asp-for="UpdatedShoppingCartItemId" type="hidden" />
+                }
+                @{
+                    var addToCartText = @T("ShoppingCart.AddToCart").Text;
+                }
+                <div class="page-title"><h1>@Model.Title</h1></div>
+                <div class="full-description">@Html.Raw(T("Plugin.Apollo.Reservation.BookingOrderForm.Instructions"))</div>
+                <div><span class="remainingError" style="display:none; color: red;" />@T("Plugin.Apollo.Reservation.BookingOrderForm.InvalidQty")</div>
+                <div class="Booking-div-Header">
+                    <div class="Table">
+                        <div class="Row">
+                            <div class="Cell">
+                                @T("Plugin.Apollo.Reservation.BookingOrderForm.StartDate"): @Model.AccommodationStartDate
+                            </div>
+                            <div class="Cell">
+                                <input type="button" class="select-date"
+                                        value='@T("Plugin.Apollo.Reservation.BookingOrderForm.SelectNewStartDate").Text'
+                                        onclick="window.location.href='@Url.RouteUrl("Nop.Plugin.Apollo.Front.Booking", new { SeName = Model.SeName })'" />
+                            </div>
+                            <div class="Cell">
+                                <text>@T("Plugin.Apollo.Reservation.BookingOrderForm.Unit") : <label id="lbl_totalBooked"></label></text>
+                            </div>
+                            <div class="Cell">
+                                <text>@T("Plugin.Apollo.Reservation.BookingOrderForm.Total") : <label id="lbl_total"></label></text>
+                            </div>
+                            <div class="Cell">
+                                @if (Model.UpdatedShoppingCartItemId > 0 && Model.UpdateShoppingCartItemType.HasValue &&
+                                    Model.UpdateShoppingCartItemType.Value == ShoppingCartType.ShoppingCart)
+                                {
+                                    addToCartText = @T("ShoppingCart.AddToCart.Update").Text;
+                                }
+                                else
+                                {
+                                    addToCartText = @T("Plugin.Apollo.Reservation.Book").Text;
+                                }
+                                <input type="button" class="add-to-cart" value="@addToCartText"
+                                        onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl("AddProductsToCart-Booking",
+                                        new {eventId=Model.EventId, productId=0, shoppingCartTypeId=(int) ShoppingCartType.ShoppingCart,
+                                        NumberofNightsSpan=Model.NightsSpanId})', '#product-details-form' );return false;" />
+                            </div>
+                        </div><!-- Close Row -->
+                    </div><!-- close Table (header) -->
+                </div><!-- close booking-div-header-->
+                <div class="BookingCart-div">
+                    <div class="Table">
+                        <div class="Row">
+                            <div class="Cell">
+                                <span class="description"><b>@T("Plugin.Apollo.Reservation.BookingOrderForm.Description")</b></span>
+                            </div>
+                            <div class="Cell book">
+                                <span class="book"><b>@T("Plugin.Apollo.Reservation.BookingOrderForm.Book")</b></span>
+                            </div>
+                            <div class="Cell remaining">
+                                <b>@T("Plugin.Apollo.Reservation.BookingOrderForm.Remaining")</b>
+                            </div>
+                            <div class="Cell bookquantity">
+                                <b>@T("Plugin.Apollo.Reservation.BookingOrderForm.BookQty")</b>
+                            </div>
+                            <div class="Cell attribute-options" style="display:@styleAttribute">
+                                <b>@T("Plugin.Apollo.Reservation.BookingOrderForm.SelectOptions")</b>
+                            </div>
+                            <div class="Cell unit-price">
+                                <b>@T("Plugin.Apollo.Reservation.BookingOrderForm.Price")</b>
+                            </div>
+                        </div><!-- Close Row -->
+                        @foreach (var item in Model.BookingProductDetailsModels)
+                        {
+                            <div class="Row">
+                                <div class="Cell">
+                                    <h2>@Html.Raw(item.ProductDetailsModel.Name)</h2>
+                                    @if (!string.IsNullOrEmpty(item.ProductDetailsModel.FullDescription))
+                                    {
+                                        <span class="fulldetails">
+                                            <span class="showdetails">@T("Plugin.Apollo.Reservation.BookingOrderForm.MoreDetails")</span>
+                                            <span class="more">@Html.Raw(item.ProductDetailsModel.FullDescription)</span>
+                                        </span>
+                                    }
+                                </div>
+                                <div class="Cell book">
+                                    <ul class="option-list">
+                                        <li>
+                                            <input id="AddBooking@(item.ProductDetailsModel.Id)" type="checkbox" onchange="getTotalCart();" name="AddBooking" value="@(item.ProductDetailsModel.Id)">
+                                            <label for="AddBooking@(item.ProductDetailsModel.Id)"></label>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="Cell remaining">
+                                    <span id="Remaining@(item.ProductDetailsModel.Id)">@item.Remaining</span>
+                                </div>
+                                <div class="Cell bookquantity">
+                                    <input type="text" name="BookQty" disabled class="bookqty-cell"
+                                            onchange="getTotalCart();" id="BookQty@(item.ProductDetailsModel.Id)" value="0" />
+                                </div>
+                                <div class="Cell product" style="display:@styleAttribute">
+                                    <!--attributes-->
+                                    @{
+                                        var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                        dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{item.ProductDetailsModel.Id}";
+                                        ViewBag.Eventid = Model.EventId;
+                                        ViewBag.Span = Model.NightsSpanId;
+                                        ViewBag.IsBookingForm = true;
+                                        @await Html.PartialAsync("_ProductAttributes", item.ProductDetailsModel, dataDictAttributes)
+                                    }
+                                </div>
+                                <div class="Cell unit-price">
+                                    <span class="item" id="@item.ProductDetailsModel.Id" onchange="getTotalCart();">
+                                        @{
+                                            var dataDictPrice = new ViewDataDictionary(ViewData);
+                                            dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{item.ProductDetailsModel.Id}";
+                                            @await Html.PartialAsync("_ProductPrice", item.ProductDetailsModel.ProductPrice, dataDictPrice)
+                                        }
+                                    </span>
+                                </div>
+                            </div><!-- Close Row -->
+                        }
+                    </div><!-- close table -->
+                </div><!-- close BookingCart -->
+                @if (Model.RequiredProductDetailsModels.Count() > 0)
+                {
+                    <div class="required-product-instructions">
+                        <strong>@Html.Raw(T("Plugin.Apollo.Reservation.BookingOrderForm.RequiredInstructions"))</strong>
+                    </div>
+                    <div class="BookingCart-div">
+                        <div class="Table">
+                            <div class="Row">
+                                <div class="Cell">
+                                    <span class="description"><b>@T("Plugin.Apollo.Reservation.BookingOrderForm.Description")</b></span>
+                                </div>
+                                <div class="Cell book">
+                                    <span class="book"><b>@T("Plugin.Apollo.Reservation.BookingOrderForm.Book")</b></span>
+                                </div>
+                                <div class="Cell attribute-options" style="display:@styleAttribute">
+                                    <b>@T("Plugin.Apollo.Reservation.BookingOrderForm.SelectOptions")</b>
+                                </div>
+                                <div class="Cell unit-price">
+                                    <b>@T("Plugin.Apollo.Reservation.BookingOrderForm.Price")</b>
+                                </div>
+                            </div><!-- Close Row -->
+                            @foreach (var item in Model.RequiredProductDetailsModels)
+                            {
+                                <div class="Row">
+                                    <div class="Cell">
+                                        <h2>@Html.Raw(item.Name)</h2>
+                                        @if (!string.IsNullOrEmpty(item.FullDescription))
+                                        {
+                                            <span class="fulldetails">
+                                                <span class="showdetails">@T("Plugin.Apollo.Reservation.BookingOrderForm.MoreDetails")</span>
+                                                <span class="more">@Html.Raw(item.FullDescription)</span>
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="Cell book">
+                                        <ul class="option-list">
+                                            <li>
+                                                <input id="AddRequiredBooking@(item.Id)" type="checkbox" onchange="getTotalCart();" name="AddRequiredBooking" value="@(item.Id)">
+                                                <label for="AddRequiredBooking@(item.Id)"></label>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="Cell product" style="display:@styleAttribute">
+                                        <!--attributes-->
+                                        @{
+                                            var dataDictAttributes = new ViewDataDictionary(ViewData);
+                                            dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{item.Id}";
+                                            ViewBag.Eventid = Model.EventId;
+                                            ViewBag.Span = Model.NightsSpanId;
+                                            ViewBag.IsBookingForm = true;
+                                            @await Html.PartialAsync("_ProductAttributes", item, dataDictAttributes)
+                                        }
+                                    </div>
+                                    <div class="Cell unit-price">
+                                        <span class="requiredItem" id="@item.Id">
+                                            @{
+                                                var dataDictPrice = new ViewDataDictionary(ViewData);
+                                                dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{item.Id}";
+                                                @await Html.PartialAsync("_ProductPrice", item.ProductPrice, dataDictPrice)
+                                            }
+                                        </span>
+                                    </div>
+                                </div><!-- Close Row -->
+                            }
+                        </div><!-- close table -->
+                    </div><!-- close BookingCart -->
+                }
+
+            </form>
+        </div>
+    </div>
+</div>

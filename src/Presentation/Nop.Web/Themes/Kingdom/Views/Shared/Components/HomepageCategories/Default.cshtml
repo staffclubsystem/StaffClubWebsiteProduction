@@ -1,0 +1,94 @@
+﻿@model IList<CategoryModel>
+@using Nop.Services.Cms;
+@using Nop.Core
+@using Nop.Services.Configuration
+@using Nop.Core.Domain.Catalog
+
+@inject IWidgetPluginManager widgetPluginManager
+@inject ISettingService settingService
+@inject IStoreContext storeContext
+
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var entityCarouselsEnabled = false;
+    if (await widgetPluginManager.IsPluginActiveAsync("NopStation.Plugin.Theme.Kingdom"))
+    {
+        entityCarouselsEnabled = await settingService.GetSettingByKeyAsync<bool>("KingdomSettings.EnableCarouselsForDefaultEntityLists", storeId: store.Id, loadSharedValueIfNotFound: true);
+    }
+}
+
+@if (Model.Count() > 0)
+{
+    <div class="category-grid home-page-category-grid">
+        <h2 class="title">
+            @T("NopStation.Theme.Kingdom.HomePage.FeaturedCategories")
+        </h2>
+
+        @if (entityCarouselsEnabled)
+        {
+            if (Model.Count % 2 == 1)
+                Model.Add(Model[0]);
+
+            <div class="swiper home-page-categories">
+                <div class="swiper-wrapper">
+                    @for (int i = 0; i < Model.Count; i += 2)
+                    {
+                        <div class="swiper-slide col-7 col-xs-6 col-md-4 col-xl-3">
+                            <div class="item-box">
+                                <div class="category-item">
+                                    <h2 class="title">
+                                        <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model[i].SeName }))" title="@Model[i].PictureModel.Title">
+                                            @Model[i].Name
+                                        </a>
+                                    </h2>
+                                    <div class="picture">
+                                        <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model[i].SeName }))" title="@Model[i].PictureModel.Title">
+                                            <img alt="@Model[i].PictureModel.AlternateText" src="@Model[i].PictureModel.ImageUrl" title="@Model[i].PictureModel.Title" height="450" width="380" />
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="category-item">
+                                    <h2 class="title">
+                                        <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model[i + 1].SeName }))" title="@Model[i + 1].PictureModel.Title">
+                                            @Model[i + 1].Name
+                                        </a>
+                                    </h2>
+                                    <div class="picture">
+                                        <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model[i + 1].SeName }))" title="@Model[i + 1].PictureModel.Title">
+                                            <img alt="@Model[i + 1].PictureModel.AlternateText" src="@Model[i + 1].PictureModel.ImageUrl" title="@Model[i + 1].PictureModel.Title" height="450" width="380" />
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+        }
+        else
+        {
+            <div class="home-page-categories row">
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    <div class="col-4 col-xs-3 col-sm-4  col-lg-3">
+                        <div class="item-box">
+                            <div class="category-item">
+                                <h2 class="title">
+                                    <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model[i].SeName }))" title="@Model[i].PictureModel.Title">
+                                        @Model[i].Name
+                                    </a>
+                                </h2>
+                                <div class="picture">
+                                    <a href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model[i].SeName }))" title="@Model[i].PictureModel.Title">
+                                        <img alt="@Model[i].PictureModel.AlternateText" src="@Model[i].PictureModel.ImageUrl" title="@Model[i].PictureModel.Title" height="450" width="380" />
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

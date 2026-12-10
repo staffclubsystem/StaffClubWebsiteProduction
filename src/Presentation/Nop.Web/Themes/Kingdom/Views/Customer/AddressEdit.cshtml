@@ -1,0 +1,45 @@
+﻿@model CustomerAddressEditModel
+@{
+    Layout = "_ColumnsTwo";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.Account").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-account-page");
+    NopHtml.AppendPageCssClassParts("html-address-edit-page");
+}
+@section left
+{
+    @await Component.InvokeAsync(typeof(CustomerNavigationViewComponent), new { selectedTabId = CustomerNavigationEnum.Addresses })
+}
+
+@section Breadcrumb
+{
+    <div class="breadcrumb">
+       <div class="page-title">
+        <h1>@T("Account.MyAccount") - @T("Account.CustomerAddresses.Edit")</h1>
+       </div>
+       <ul itemscope="" itemtype="http://schema.org/BreadcrumbList">
+          <li><a href="@Url.RouteUrl("Homepage")" title="Home">@T("Products.Breadcrumb.Top")</a> <span class="delimiter">/</span></li>
+          <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+             <strong class="current-item" itemprop="name">@T("Account.MyAccount")</strong> <span itemprop="item" itemscope="" itemtype="http://schema.org/Thing" id="/software"> </span>
+             <meta itemprop="position" content="2">
+          </li>
+       </ul>
+    </div>
+}
+<form asp-route="@NopRouteNames.Standard.CUSTOMER_ADDRESS_EDIT" method="post">
+    <div class="page account-page address-edit-page">
+        <div class="page-body">
+            <div asp-validation-summary="ModelOnly" class="message-error"></div>
+            @{
+                var dataDictAddress = new ViewDataDictionary(ViewData);
+                dataDictAddress.TemplateInfo.HtmlFieldPrefix = "Address";
+                @await Html.PartialAsync("_CreateOrUpdateAddress", Model.Address, dataDictAddress)
+            }
+            <div class="buttons">
+                <button type="submit" class="button-1 save-address-button">@T("Common.Save")</button>
+            </div>
+        </div>
+    </div>
+</form>

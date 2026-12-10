@@ -1,0 +1,32 @@
+@{
+    Layout = "_Root.Head";
+}
+@using Nop.Core
+@using Nop.Web.Factories
+@inject ICommonModelFactory commonModelFactory
+
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+
+<div class="apollo-login-shell">
+    <div class="apollo-login-page-frame">
+        <div class="apollo-login-content-card">
+            @if (IsSectionDefined("Breadcrumb"))
+            {
+                @RenderSection("Breadcrumb")
+            }
+            @RenderBody()
+
+        </div>
+        <div class="apollo-login-footer-lower">
+            @{
+                var footerModel = await commonModelFactory.PrepareFooterModelAsync();
+            }
+            @await Html.PartialAsync("~/Plugins/SSI.Apollo.Core/Views/FrontView/Shared/Themes/Kingdom/_ApolloClubLoginFooterLower.cshtml", footerModel)
+        </div>
+    </div>
+</div>
+
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

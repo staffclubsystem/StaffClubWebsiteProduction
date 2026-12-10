@@ -1,0 +1,11 @@
+﻿{
+  "Group": "Reward points",
+  "FriendlyName": "My Rewards Points Program",
+  "SystemName": "Misc.MyRewardsPointsProgram",
+  "Version": "4.90.4.7",
+  "SupportedVersions": [ "4.90" ],
+  "Author": "Select Systems International - www.SelectSystems.com.au",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.MyRewardsPointsProgram.dll",
+  "Description": "This plugin allows you to extend the rewards points functionality in nopCommerce."
+}

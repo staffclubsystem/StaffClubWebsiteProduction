@@ -1,0 +1,35 @@
+﻿@model ProductDetailsModel.AddToCartModel
+@using Nop.Core.Domain.Orders
+
+@using Nop.Services.Catalog;
+@using Nop.Plugin.Apollo.Core.Services
+
+@inject IApolloCoreService apolloCoreService
+@inject IProductService productService
+
+@{
+    NopHtml.AppendCssFileParts("~/Plugins/SSI.Apollo.Core/Content/css/addtocart.css");
+
+    var product = await productService.GetProductByIdAsync(Model.ProductId);
+    if (product != null)
+    {
+        if (!string.IsNullOrEmpty(product.RequiredProductIds))
+        {
+            var buttonId = int.Parse(product.RequiredProductIds);
+            var addtocartlink = Url.RouteUrl("AddProductToCart-Catalog", new { productId = buttonId, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart, quantity = 1 });
+
+            if (await apolloCoreService.IsApolloProductAsync(buttonId))
+            {
+                var addProductText = T("Plugin.Apollo.Reservation.MakeBooking").Text;
+
+                <div class="overview-buttons">
+                    <div class="apollo-display-product">
+                        <button type="button" class="button-2 apollo-display-product-button" 
+                            onclick="AjaxCart.addproducttocart_catalog('@addtocartlink');return false;">@(addProductText)
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    }
+}

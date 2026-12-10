@@ -1,0 +1,47 @@
+﻿
+@media all and (min-width: 1281px) {
+
+/* SHOPPING CART & CHECKOUT */
+
+.order-progress a {
+	width: 180px;
+}
+
+.cart-collaterals > div {
+	float: none;
+	width: 100%;
+	margin: 0 0 10px;
+}
+
+.shopping-cart-page form {
+	overflow: hidden;
+}
+
+.shopping-cart-page form:after {
+	content: "";
+	display: block;
+	clear: both;
+}
+
+.shopping-cart-page .product-grid {
+	clear: both;
+}
+.shopping-cart-page .table-wrapper {
+	float: left;
+	clear: left;
+	width: 70%;
+}
+
+.shopping-cart-page .cart-footer  {
+	float: right;
+	clear: right;
+	width: calc(30% - 30px);
+}
+
+.cart-footer > div,
+.cart-footer > div > div {
+	display: block;
+	width: 100%;
+}
+
+}

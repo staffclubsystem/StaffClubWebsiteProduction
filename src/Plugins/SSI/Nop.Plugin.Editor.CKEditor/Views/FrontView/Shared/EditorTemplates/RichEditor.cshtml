@@ -1,0 +1,97 @@
+﻿@model string
+
+@inject IPermissionService permissionService
+@inject AdminAreaSettings adminAreaSettings
+
+@using Nop.Core.Domain.Common
+@using Nop.Core
+@using Nop.Services.Security
+@using Nop.Web.Framework.UI
+
+@{
+    //we do not bundle this script file (does not work for some reasons in bundle)
+
+    var allowRoxyFileman = await permissionService.AuthorizeAsync(StandardPermission.System.HTML_EDITOR_MANAGE_PICTURES);
+
+    var random = CommonHelper.GenerateRandomInteger();
+
+    //extend editor with additional settings
+    //Sample setting value (below):
+    //settings.plugins.push('print'); settings.toolbar += ' | print';
+    var additionalEditorSettings = adminAreaSettings.RichEditorAdditionalSettings;
+
+    //allow HTML body? Full page? - http://www.tinymce.com/wiki.php/Plugin:fullpage
+    //false by default
+    var enableFullPage = Convert.ToBoolean(ViewData["nop.RichEditor.EnableFullPage"] ?? false);
+    var contentsCss = ViewData["nop.RichEditor.ContentsCss"]?.ToString() ?? string.Empty;
+
+    var extended_valid_elements = new List<string>();
+    var valid_children = new List<string>();
+
+    extended_valid_elements.Add("script[charset|defer|language|src|type]");
+    valid_children.Add("+body[script]");
+
+    extended_valid_elements.Add("style[dir<ltr?rtl|lang|media|title|type]");
+    extended_valid_elements.Add("link[dir<ltr?rtl|href|hreflang|lang|media|rel|rev|title|target|type]");
+
+    valid_children.Add("+body[style]");
+    valid_children.Add("+body[link]");
+
+}
+
+<!script src="/Plugins/SSI.Editor.CKEditor/Scripts/ckeditor/ckeditor.js"></!script>
+
+<textarea asp-for="@Model">@ViewData.TemplateInfo.FormattedModelValue</textarea>
+
+<script type="text/javascript">
+
+    var allow = '@allowRoxyFileman';
+    var contentsCss = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(contentsCss));
+    var editorOptions = {};
+
+    editorOptions.contentsCss = ['/Plugins/SSI.Editor.CKEditor/Scripts/ckeditor/contents.css'];
+
+    if (contentsCss) {
+        editorOptions.on = editorOptions.on || {};
+        editorOptions.on.instanceReady = function (evt) {
+            var editorDocument = evt.editor.document;
+            var styleElement = editorDocument.createElement('style');
+            styleElement.setAttribute('type', 'text/css');
+            styleElement.setHtml(contentsCss);
+            editorDocument.getHead().append(styleElement);
+        };
+    }
+    if (allow == "True") {
+        CKEDITOR.editorConfig = function (config) {
+            var roxyFilemanurl = '/Roxy_Fileman/fileman/index.html?integration=ckeditor';
+            config.filebrowserBrowseUrl = roxyFilemanurl;
+
+            if (roxyFilemanurl.indexOf("?") < 0) {
+                roxyFilemanurl += "?type=image";
+            } else {
+                roxyFilemanurl += "&type=image";
+            }
+
+            config.filebrowserImageBrowseUrl = roxyFilemanurl;
+            config.removeDialogTabs = 'link:upload;image:upload';
+        };
+
+        var roxyFileman = '@Url.Content("~/Plugins/SSI.Editor.CKEditor/Scripts/Roxy_Fileman/index.html")';
+        var url = roxyFileman;
+        if (url.indexOf("?") < 0) {
+            url += "?type=image";
+        }
+        else {
+            url += "&type=image";
+        }
+
+        editorOptions.filebrowserBrowseUrl = roxyFileman;
+        editorOptions.filebrowserImageBrowseUrl = url;
+        editorOptions.removeDialogTabs = 'link:upload;image:upload';
+
+        CKEDITOR.replace("@Html.NameFor(model => model)", editorOptions);
+    }
+    else {
+        CKEDITOR.replace('@Html.NameFor(model => model)', editorOptions);
+    }
+</script>

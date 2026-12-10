@@ -1,0 +1,486 @@
+﻿@model Nop.Plugin.Apollo.Reservation.Models.ConfigureModel
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/Shared/_AdminLayout.cshtml";
+
+    //page title
+    ViewBag.Title = T("Plugin.Apollo.Reservation.Configure").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Reservation.Configure");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T("Plugin.Apollo.Reservation.Configure") -  @T("Plugin.Apollo.Reservation.Menu")
+    </h1>
+</div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            @await Component.InvokeAsync(typeof(StoreScopeConfigurationViewComponent))
+            <div class="card card-default">
+                <div class="card-body">
+                    <form asp-controller="ApolloReservation" asp-action="Configure" method="post">
+                        <nop-tabs id="apollo-configure">
+                            <nop-tab asp-name="apollo-operation-settings" asp-title="@T("Plugin.Apollo.Reservation.Operations.Settings")" asp-default="true">
+                                <div>
+                                    <b>@T("Plugin.Apollo.Reservation.Note.Restart")</b><br />
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="DisplayCustomerCalendar_OverrideForStore" asp-input="DisplayCustomerCalendar" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="DisplayCustomerCalendar" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DisplayCustomerCalendar" />
+                                                <span asp-validation-for="DisplayCustomerCalendar"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="DisplayQuantityEntry_OverrideForStore"
+                                                                             asp-input="DisplayQuantityEntry" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="DisplayQuantityEntry" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DisplayQuantityEntry" />
+                                                <span asp-validation-for="DisplayQuantityEntry"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="SeparateProductBookings_OverrideForStore"
+                                                                             asp-input="SeparateProductBookings" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="SeparateProductBookings" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="SeparateProductBookings" />
+                                                <span asp-validation-for="SeparateProductBookings"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="OnlyBookOneProductType_OverrideForStore"
+                                                                             asp-input="OnlyBookOneProductType" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="OnlyBookOneProductType" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="OnlyBookOneProductType" />
+                                                <span asp-validation-for="OnlyBookOneProductType"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="SendOrderReminders_OverrideForStore"
+                                                                             asp-input="SendOrderReminders" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="SendOrderReminders" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="SendOrderReminders" />
+                                                <span asp-validation-for="SendOrderReminders"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="BeforeEndBookings_OverrideForStore"
+                                                                             asp-input="BeforeEndBookings" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="BeforeEndBookings" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="BeforeEndBookings" />
+                                                <span asp-validation-for="BeforeEndBookings"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="UseDateSelector_OverrideForStore" asp-input="UseDateSelector" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="UseDateSelector" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <nop-editor asp-for="UseDateSelector" />
+                                                <span asp-validation-for="UseDateSelector"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="DefaultStartLeadtime_OverrideForStore" asp-input="DefaultStartLeadtime" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="DefaultStartLeadtime" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <nop-editor asp-for="DefaultStartLeadtime" />
+                                                <span asp-validation-for="DefaultStartLeadtime"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="DefaultLookaheadDays" asp-input="DefaultLookaheadDays" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="DefaultLookaheadDays" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <nop-editor asp-for="DefaultLookaheadDays" />
+                                                <span asp-validation-for="DefaultLookaheadDays"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="DisplayCartAfterAddingProduct_OverrideForStore"
+                                                                             asp-input="DisplayCartAfterAddingProduct" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="DisplayCartAfterAddingProduct" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DisplayCartAfterAddingProduct" />
+                                                <span asp-validation-for="DisplayCartAfterAddingProduct"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="BookingsAllowMultipleAttributes_OverrideForStore" asp-input="BookingsAllowMultipleAttributes" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="BookingsAllowMultipleAttributes" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="BookingsAllowMultipleAttributes" />
+                                                <span asp-validation-for="BookingsAllowMultipleAttributes"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="GroupPriceDoNotDisplayZero_OverrideForStore"
+                                                                             asp-input="GroupPriceDoNotDisplayZero" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="GroupPriceDoNotDisplayZero" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="GroupPriceDoNotDisplayZero" />
+                                                <span asp-validation-for="GroupPriceDoNotDisplayZero"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="AutomaticallyCancelOrders_OverrideForStore"
+                                                                             asp-input="AutomaticallyCancelOrders" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="AutomaticallyCancelOrders" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="AutomaticallyCancelOrders" />
+                                                <span asp-validation-for="AutomaticallyCancelOrders"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="OrderReminderDays_OverrideForStore"
+                                                                             asp-input="OrderReminderDays" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="OrderReminderDays" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <nop-editor asp-for="OrderReminderDays" />
+                                                <span asp-validation-for="OrderReminderDays"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="ReminderCheckTime_OverrideForStore"
+                                                                             asp-input="ReminderCheckTime" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="ReminderCheckTime" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="ReminderCheckTime" />
+                                                <span asp-validation-for="ReminderCheckTime"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="UseDateSelector_OverrideForStore" asp-input="UseDateSelector" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="UseDateSelector" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <nop-editor asp-for="UseDateSelector" />
+                                                <span asp-validation-for="UseDateSelector"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="DefaultEndLeadtime_OverrideForStore" asp-input="DefaultEndLeadtime" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="DefaultEndLeadtime" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <nop-editor asp-for="DefaultEndLeadtime" />
+                                                <span asp-validation-for="DefaultEndLeadtime"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-override-store-checkbox asp-for="MaximumNumberOfNights_OverrideForStore" asp-input="MaximumNumberOfNights" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                                <nop-label asp-for="MaximumNumberOfNights" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <nop-editor asp-for="MaximumNumberOfNights" />
+                                                <span asp-validation-for="MaximumNumberOfNights"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                            <nop-tab asp-name="apollo-configure-settings" asp-title="@T("Plugin.Apollo.Reservation.Configure.Settings")" asp-default="false">
+                                <div>
+                                    @T("Plugin.Apollo.Reservation.Operations.Note")
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="Enabled_OverrideForStore"
+                                                                     asp-input="Enabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="Enabled" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="Enabled" />
+                                        <span asp-validation-for="Enabled"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row" style="display:@Model.AccommodationAccessEnabled">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="AccommodationEnabled_OverrideForStore"
+                                                                     asp-input="AccommodationEnabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="AccommodationEnabled" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="AccommodationEnabled" />
+                                        <span asp-validation-for="AccommodationEnabled"></span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="AccommodationURLPattern" />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <nop-editor asp-for="AccommodationURLPattern" />
+                                        <span asp-validation-for="AccommodationURLPattern"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row" style="display:@Model.BookingAccessEnabled">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="BookingEnabled_OverrideForStore"
+                                                                     asp-input="BookingEnabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="BookingEnabled" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="BookingEnabled" />
+                                        <span asp-validation-for="BookingEnabled"></span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="BookingURLPattern" />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <nop-editor asp-for="BookingURLPattern" />
+                                        <span asp-validation-for="BookingURLPattern"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row" style="display:@Model.AppointmentAccessEnabled">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="AppointmentEnabled_OverrideForStore"
+                                                                     asp-input="AppointmentEnabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="AppointmentEnabled" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="AppointmentEnabled" />
+                                        <span asp-validation-for="AppointmentEnabled"></span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="AppointmentURLPattern" />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <nop-editor asp-for="AppointmentURLPattern" />
+                                        <span asp-validation-for="AppointmentURLPattern"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row" style="display:@Model.RentalAccessEnabled">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="RentalEnabled_OverrideForStore"
+                                                                     asp-input="RentalEnabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="RentalEnabled" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="RentalEnabled" />
+                                        <span asp-validation-for="RentalEnabled"></span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div>
+                                            <nop-label asp-for="RentalURLPattern" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <nop-editor asp-for="RentalURLPattern" />
+                                        <span asp-validation-for="RentalURLPattern"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="ProductAttributeId_OverrideForStore" asp-input="ProductAttributeIds" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="ProductAttributeIds" />
+                                    </div>
+                                    <div class="col-md-7">
+                                        <nop-select asp-for="ProductAttributeIds" asp-items="Model.AvailableProductAttributes" asp-multiple="true" />
+                                        <script>
+                                            $(function() {
+                                                var rolesIdsInput =
+                                                    $('#@Html.IdFor(model => model.ProductAttributeIds)').select2({
+                                                        closeOnSelect: false,
+                                                        @if (!Model.AvailableProductAttributes.Any())
+                                                        {
+                                                            <text>
+                                                                disabled: true,
+                                                                placeholder: 'No product attributes available',
+                                                            </text>
+                                                        }
+                                                    });
+                                                });
+                                        </script>
+                                        <span asp-validation-for="ProductAttributeIds"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row" tyle="display:@Model.AccommodationAccessEnabled">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="RoomTypeId_OverrideForStore" asp-input="RoomTypeIds" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="RoomTypeIds" />
+                                    </div>
+                                    <div class="col-md-7">
+                                        <nop-select asp-for="RoomTypeIds" asp-items="Model.AvailableRoomTypes" asp-multiple="true" />
+                                        <script>
+                                            $(function() {
+                                                var rolesIdsInput =
+                                                    $('#@Html.IdFor(model => model.RoomTypeIds)').select2({
+                                                        closeOnSelect: false,
+                                                        @if (!Model.AvailableProductAttributes.Any())
+                                                        {
+                                                            <text>
+                                                                disabled: true,
+                                                                placeholder: 'No product attributes available',
+                                                            </text>
+                                                        }
+                                                    });
+                                                });
+                                        </script>
+                                        <span asp-validation-for="RoomTypeIds"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="CustomBookingFormStyles_OverrideForStore" asp-input="CustomBookingFormStyles" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="CustomBookingFormStyles" />
+                                    </div>
+                                    <div class="col-md-7">
+                                        <nop-textarea asp-for="CustomBookingFormStyles" />
+                                        <span asp-validation-for="RentalEnabled"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="ReportFirstNameProductAttributeId" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <nop-select asp-for="ReportFirstNameProductAttributeId" asp-items="Model.AvailableProductAttributes" />
+                                        <span asp-validation-for="ReportFirstNameProductAttributeId"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="ReportLastNameProductAttributeId" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <nop-select asp-for="ReportLastNameProductAttributeId" asp-items="Model.AvailableProductAttributes" />
+                                        <span asp-validation-for="ReportLastNameProductAttributeId"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="UseCustomTemplatesAjaxCart" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <nop-editor asp-for="UseCustomTemplatesAjaxCart" />
+                                        <span asp-validation-for="UseCustomTemplatesAjaxCart"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="AttachFileLocation_OverrideForStore" asp-input="AttachFileLocation" asp-store-scope="Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="AttachFileLocation" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="AttachFileLocation" />
+                                        <span asp-validation-for="AttachFileLocation"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="PublicKey" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="PublicKey" />
+                                        <span asp-validation-for="PublicKey"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="TestMode" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <nop-editor asp-for="TestMode" />
+                                        <span asp-validation-for="TestMode"></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <b>@T("Plugin.Apollo.Reservation.Settings.Note")</b>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DeleteTablesOnUninstall" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DeleteTablesOnUninstall" />
+                                                <span asp-validation-for="DeleteTablesOnUninstall"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DeleteConfigurationDataOnUninstall" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DeleteConfigurationDataOnUninstall" />
+                                                <span asp-validation-for="DeleteConfigurationDataOnUninstall"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="generate" class="btn bg-primary" value="@T("Plugin.Apollo.Reservation.Generate.LanguagePack")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                        </nop-tabs>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@*save selected tab name*@
+<input type="hidden" id="selected-tab-name" name="selected-tab-name" value="@(Html.GetSelectedTabName())">
+<script>
+    $(document).ready(function () {
+        bindBootstrapTabSelectEvent('apollo-configure');
+    });
+</script>

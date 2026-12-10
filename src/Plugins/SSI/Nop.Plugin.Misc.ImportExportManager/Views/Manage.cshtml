@@ -1,0 +1,156 @@
+﻿@model Nop.Plugin.Misc.ImportExportManager.Models.ManagementModel
+
+@{
+    Layout = "_AdminLayout";
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Misc.ImportExportManager.Manage");
+}
+
+@inject Nop.Core.IWebHelper webHelper
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T("Plugins.Misc.ImportExportManager.Manage")
+    </h1>
+    <div class="float-right">
+        &nbsp;
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <div class="card card-default">
+                <div class="card-body">
+                    <nop-tabs id="apollo-configure">
+                        <nop-tab asp-name="apollo-settings" asp-title="@T("Plugins.Misc.ImportExportManager.Manage")" asp-default="true">
+                            <form asp-controller="ImportExportManager" asp-action="Manage" method="post">
+                                <div class="content-header clearfix">
+                                    <div class="float-right">
+                                        <button type="button" name="importexcel" class="btn btn-success" data-toggle="modal" data-target="#importexcel-window">
+                                            <i class="fas fa-upload"></i>
+                                            @T("Admin.Common.Import")
+                                        </button>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-success">
+                                                <i class="fas fa-download"></i>
+                                                @T("Admin.Common.Export")
+                                            </button>
+                                            <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                                                <span class="caret"></span>
+                                                <span class="sr-only">&nbsp;</span>
+                                            </button>
+                                            <ul class="dropdown-menu" role="menu">
+                                                <li>
+                                                    <button type="submit" name="ExportCustomersToExcel">
+                                                        <i class="fas fa-file-excel-o"></i>
+                                                        @T("Plugins.Misc.ImportExportManager.ExportCustomers")
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button type="submit" name="ExportOrdersToExcel">
+                                                        <i class="fas fa-file-excel-o"></i>
+                                                        @T("Plugins.Misc.ImportExportManager.ExportOrders")
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button type="submit" name="ExportProductsToExcel">
+                                                        <i class="fas fa-file-excel-o"></i>
+                                                        @T("Plugins.Misc.ImportExportManager.ExportProducts")
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button type="submit" name="ExportCategoriesToExcel">
+                                                        <i class="fas fa-file-excel-o"></i>
+                                                        @T("Plugins.Misc.ImportExportManager.ExportCategories")
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="cards-group">
+                                    <div class="card card-default">
+                                        <div class="card-body">
+                                            <div>
+                                                @T("Plugins.Misc.ImportExportManager.Note.Restart")<br />
+                                                @T("Plugins.Misc.ImportExportManager.Note")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </nop-tab>
+                    </nop-tabs>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@*save selected tab name*@
+<input type="hidden" id="selected-tab-name" name="selected-tab-name" value="@(Html.GetSelectedTabName())">
+
+<div id="importexcel-window" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="importexcel-window-title">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="importexcel-window-title">@T("Admin.Common.ImportFromExcel")</h4>
+            </div>
+            <form asp-controller="ImportExportManager" asp-action="ImportEntitiesFromExcel" method="post" enctype="multipart/form-data">
+                <div class="form-horizontal">
+                    <div class="modal-body">
+                        <ul class="common-list">
+                            <li>
+                                <em>@T("Plugins.Misc.ImportExportManager.ImportFromExcelTip")</em>
+                            </li>
+                            <li>
+                                <em>@T("Admin.Common.ImportFromExcel.ManyRecordsWarning")</em>
+                            </li>
+                            <li style="color:#3c8dbc">@T("Plugins.Misc.ImportExportManager.ExcelFileUploadTip")</li>
+                            <li>
+                                <a href="~/Plugins/SSI.Misc.ImportExportManager/SampleFiles/SampleCustomersTemplate.xlsx">
+                                    <i class="fa fa-download" aria-hidden="true">
+                                    </i>@T("Plugins.Misc.ImportExportManager.ImportCustomers.SampleExcel")
+                                </a><br />
+                                <a href="~/Plugins/SSI.Misc.ImportExportManager/SampleFiles/SampleOrdersTemplate.xlsx">
+                                    <i class="fa fa-download" aria-hidden="true">
+                                    </i>@T("Plugins.Misc.ImportExportManager.ImportOrders.SampleExcel")
+                                </a><br />
+                                <a href="~/Plugins/SSI.Misc.ImportExportManager/SampleFiles/SampleOrdersFlatFileTemplate.xlsx">
+                                    <i class="fa fa-download" aria-hidden="true">
+                                    </i>@T("Plugins.Misc.ImportExportManager.ImportOrdersFlatFile.SampleExcel")
+                                </a><br />
+                                <a href="~/Plugins/SSI.Misc.ImportExportManager/SampleFiles/SampleProductTemplate.xlsx">
+                                    <i class="fa fa-download" aria-hidden="true">
+                                    </i>@T("Plugins.Misc.ImportExportManager.ImportProducts.SampleExcel")
+                                </a><br />
+                                <a href="~/Plugins/SSI.Misc.ImportExportManager/SampleFiles/SampleCategoryTemplate.xlsx">
+                                    <i class="fa fa-download" aria-hidden="true">
+                                    </i>@T("Plugins.Misc.ImportExportManager.ImportCategories.SampleExcel")
+                                </a><br />
+                            </li>
+                        </ul>
+                        <div class="form-group row">
+                            <div class="col-md-2">
+                                <div class="label-wrapper">
+                                    <label class="control-label">
+                                        @T("Admin.Common.ExcelFile")
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-10">
+                                <input type="file" id="importexcelfile" name="importexcelfile" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">
+                            @T("Admin.Common.ImportFromExcel")
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

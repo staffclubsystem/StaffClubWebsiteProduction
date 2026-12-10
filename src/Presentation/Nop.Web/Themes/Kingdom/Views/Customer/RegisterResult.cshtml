@@ -1,0 +1,48 @@
+﻿@model RegisterResultModel
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.Register").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-registration-result-page");
+}
+
+@section Breadcrumb
+{
+    <div class="breadcrumb">
+
+        <div class="page-title">
+            <h1>@T("Account.Register")</h1>
+        </div>
+        <ul itemscope itemtype="http://schema.org/BreadcrumbList">
+            <li>
+                <a href="@Url.RouteUrl("Homepage")" title="@T("Categories.Breadcrumb.Top")">@T("Categories.Breadcrumb.Top")</a>
+                <span class="delimiter">/</span>
+            </li>
+            <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+                <strong class="current-item" itemprop="name">@T("Account.Register")</strong>
+            </li>
+        </ul>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsAfterBreadcrumb, additionalData = Model })
+}
+
+<div class="page registration-result-page">
+    <div class="page-body">
+        <div class="customer-blocks py-5">
+            <div class="row justify-content-center">
+                <div class="col-xl-4 col-xs-8 col-12">
+                    <div class="card mb-3">
+                        <div class="result">
+                             @Model.Result
+                        </div>
+                        <div class="buttons">
+                            <a href="@Model.ReturnUrl" class="button-1 register-continue-button">@T("Common.Continue")</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

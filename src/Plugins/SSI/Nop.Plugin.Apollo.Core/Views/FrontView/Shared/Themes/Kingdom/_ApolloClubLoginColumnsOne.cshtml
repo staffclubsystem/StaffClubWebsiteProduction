@@ -1,0 +1,11 @@
+@{
+    Layout = "~/Plugins/SSI.Apollo.Core/Views/FrontView/Shared/Themes/Kingdom/_ApolloClubLoginRoot.cshtml";
+}
+
+@await RenderSectionAsync("Breadcrumb", false)
+
+<div class="apollo-login-center-1">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.MainColumnBefore })
+    @RenderBody()
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.MainColumnAfter })
+</div>

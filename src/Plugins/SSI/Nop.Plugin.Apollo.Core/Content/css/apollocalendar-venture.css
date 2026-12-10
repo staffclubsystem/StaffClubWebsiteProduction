@@ -1,0 +1,9 @@
+/*
+ * Apollo Calendar v4.9.4 for Venture Theme
+ */
+
+/* All and Default */
+
+.customer-pages-body .block .list .customer-calendar a:before {
+  content: "F";
+}

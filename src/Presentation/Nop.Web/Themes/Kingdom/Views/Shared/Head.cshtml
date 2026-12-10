@@ -1,0 +1,23 @@
+﻿@using Nop.Core
+@using Nop.Core.Infrastructure
+@inject IStoreContext storeContext
+@inject INopFileProvider nopFileProvider
+
+@{
+    Layout = "";
+    var supportRtl = await Html.ShouldUseRtlThemeAsync();
+}
+
+@{
+    var storeId = storeContext.GetCurrentStore().Id;
+    var customCssPath = $"~/Themes/Kingdom/Content/css/styles.default-{storeId}.css";
+
+    if (nopFileProvider.FileExists(nopFileProvider.MapPath(customCssPath)))
+        NopHtml.AppendCssFileParts(customCssPath, excludeFromBundle: true);
+
+    //add main CSS file
+    NopHtml.AppendCssFileParts($"~/Themes/Kingdom/Content/css/kingdom{(supportRtl ? ".rtl" : "")}.css");
+    NopHtml.AppendCssFileParts($"~/Themes/Kingdom/Content/css/swiper-bundle.min.css");
+    NopHtml.AppendCssFileParts($"~/Themes/Kingdom/Content/css/magnific-popup.css");
+    NopHtml.AppendCssFileParts("~/lib_npm/jquery-ui-dist/jquery-ui.min.css");
+}

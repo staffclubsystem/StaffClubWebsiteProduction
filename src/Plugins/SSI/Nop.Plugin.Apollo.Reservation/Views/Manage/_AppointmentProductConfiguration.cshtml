@@ -1,0 +1,174 @@
+﻿@model AppointmentProductConfigurationSearchModel
+
+@using Nop.Web.Framework.Models.DataTables
+
+<div class="cards-group">
+    <div class="card card-default card-search">
+        <div class="card-body">
+            <p>@T("Plugin.Apollo.Reservation.AppointmentProductConfiguration.Note")</p>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group row">
+                        <div class="col-md-4">
+                            <nop-label asp-for="GroupProductId" />
+                        </div>
+                        <div class="col-md-8">
+                            <nop-select asp-for="GroupProductId" asp-items="Model.AvailableGroupProducts" />
+                        </div>
+                        <div class="col-md-4">
+                            <nop-label asp-for="AssociatedProductId" />
+                        </div>
+                        <div class="col-md-8">
+                            <nop-select asp-for="AssociatedProductId" asp-items="Model.AvailableAssociatedProducts" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group row">
+                        <div class="col-md-6">
+                            </<div>
+                                <button type="button" id="search-Configuration" class="btn btn-primary btn-search" style="margin-top:0px;">
+                                    <i class="fa fa-search"></i>
+                                    @T("Admin.Common.Search")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @await Html.PartialAsync("Table", new DataTablesModel
+            {
+                Name = "AppointmentProductConfigurationList-Grid",
+                UrlRead = new DataUrl("AppointmentProductConfigurationList", "AppointmentProductConfiguration", null),
+                UrlDelete = new DataUrl("AppointmentProductConfigurationDelete", "AppointmentProductConfiguration", null),
+                SearchButtonId = "search-Configuration",
+                Length = Model.PageSize,
+                LengthMenu = Model.AvailablePageSizes,
+                Filters = new List<FilterParameter>
+                {
+                    new FilterParameter(nameof(Model.GroupProductId)),
+                    new FilterParameter(nameof(Model.AssociatedProductId)),
+                },
+                ColumnCollection = new List<ColumnProperty>
+                {
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.ProductName))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.Fields.ProductName").Text,
+                        Width = "200"
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.DayName))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.Fields.Day").Text,
+                        Width = "50"
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.AppointmentAvailabilityStartDate))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.Fields.AppointmentAvailabilityStartDate").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "60",
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.AppointmentAvailabilityEndDate))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.Fields.AppointmentAvailabilityEndDate").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "60",
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.AppointmentDuration))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.Fields.AppointmentDuration").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "50",
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.Available))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.Fields.Available").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "50"
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.ProductCost))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.Fields.ProductCost").Text,
+                        ClassName =  NopColumnClassDefaults.CenterAll,
+                        Width = "50"
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.ColorName))
+                    {
+                        Title = T("Plugin.Apollo.Reservation.Fields.Color").Text,
+                        Width = "80"
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.Id))
+                    {
+                        Title = T("Admin.Common.Edit").Text,
+                        ClassName = NopColumnClassDefaults.Button,
+                        Width = "60",
+                        Render = new RenderCustom("renderColumnAppointmentProductConfigurationModelEdit")
+                    },
+                    new ColumnProperty(nameof(AppointmentProductConfigurationModel.Id))
+                    {
+                        Title = T("Admin.Common.Delete").Text,
+                        Width = "60",
+                        Render = new RenderButtonRemove(T("Admin.Common.Delete").Text),
+                        ClassName =  NopColumnClassDefaults.Button
+                    }
+                }
+            })
+            <script>
+                function renderColumnAppointmentProductConfigurationModelEdit(data, type, row, meta) {
+                    return '<button onclick=\"javascript:OpenWindow(\'@Url.RouteUrl("Apollo.Reservation.ProductAppointmentConfigurationCreateOrUpdate")?Id='
+                        + data + '&function=Update&btnId=btnRefreshAppointmentProductConfiguration\', 650, 560, true); return false;\" class="btn btn-default"><i class="fa fa-pencil"></i>@T("Admin.Common.Edit")</button>';
+                }
+                $(document).ready(function () {
+                    $('#btnRefreshAppointmentProductConfiguration').click(function () {
+                        //refresh grid
+                        updateTable('#AppointmentProductConfigurationList-Grid');
+
+                        //return false to don't reload a page
+                        return false;
+                    });
+                });
+            </script>
+            <div class="card-body">
+                <div class="panel-footer">
+                    <button type="button" id="appointmentProductConfigurationAddNew" class="btn btn-primary" >
+                        @T("Plugin.Apollo.Reservation.AppointmentProductConfiguration.AddNew")
+                    </button>
+                    <input type="submit" id="btnRefreshAppointmentProductConfiguration" style="display: none" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        $('#appointmentProductConfigurationAddNew').click(function (e) {
+            e.preventDefault();
+            var associatedProductId = $('#@Html.IdFor(model => model.AssociatedProductId)').val()
+            var url = '@Url.RouteUrl("Apollo.Reservation.ProductAppointmentConfigurationCreateOrUpdate")?Id=' +
+                associatedProductId + '&function=New&btnId=btnRefreshAppointmentProductConfiguration';
+            const windowFeatures = "left=500,top=500,width=750,height=500";
+            window.open(url, null, windowFeatures);
+            return false;
+        });
+    });
+    $('#@Html.IdFor(model=>model.GroupProductId)').change(function () {
+        var selecteditem = $(this).val();
+        var ddlAssociatedProducts = $('#@Html.IdFor(model=>model.AssociatedProductId)');
+        $.ajax({
+            cache: false,
+            type: "GET",
+            url: "@(Url.Action("GetAssociatedProductsByGroupId", "ApolloReservation"))",
+            data: { GroupProductId: selecteditem },
+            success: function (data) {
+                ddlAssociatedProducts.html('');
+                if (data != null) {
+                    $.each(data, function (id, option) {
+                        ddlAssociatedProducts.append($('<option></option>').val(option.id).html(option.name));
+                    });
+                }
+            },
+            error: function(xhr, ajaxOptions, thrownError) {
+                alert('Failed to retrieve associatedProducts.');
+            }
+        });
+    });
+</script>

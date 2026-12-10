@@ -1,0 +1,137 @@
+@model OrderModel
+
+@using Microsoft.AspNetCore.Http
+@using Nop.Plugin.Apollo.Core.Domain
+@using Nop.Plugin.Apollo.Core.Services
+
+@inject IHttpContextAccessor httpContextAccessor
+@inject IWebHelper webHelper
+@inject IApolloCoreService apolloCoreService
+
+@{
+    Layout = "_AdminLayout";
+
+    //page title
+    ViewBag.PageTitle = T("Admin.Orders.EditOrderDetails").Text;
+    
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Orders");
+
+    var referrerUrl = string.Empty;
+    try
+    {
+        var referrer = httpContextAccessor.HttpContext.Request.GetTypedHeaders().Referer.ToString();
+        if (referrer != null && referrer.Contains("Admin/Order/Edit"))
+            referrerUrl = webHelper.GetStoreLocation() + "Admin/Order/List";
+        else
+            referrerUrl = referrer;
+    }
+    catch
+    {
+
+    }
+
+    var pdfText = @T("Admin.Orders.PdfInvoice");
+    if (Model.OrderStatusId == (int)CustomOrderStatus.Quote)
+        pdfText = @T("Plugins.Apollo.Core.Orders.PDFQuote");
+    else if (Model.OrderStatusId == (int)CustomOrderStatus.Pending)
+        pdfText = @T("Plugins.Apollo.Core.Orders.PDFOrder");
+
+    var canApproved = true;
+    var approveText = @T("Plugins.Apollo.Core.Orders.Approve");
+    var unApproveText = @T("Plugins.Apollo.Core.Orders.UnApprove");
+    if (await apolloCoreService.IsOrderApprovedAsync(Model.Id))
+        canApproved = false;
+}
+
+@{
+    const string hideInfoBlockAttributeName = "OrderPage.HideInfoBlock";
+    var hideInfoBlock = await genericAttributeService.GetAttributeAsync<bool>(await workContext.GetCurrentCustomerAsync(), hideInfoBlockAttributeName);
+
+    const string hideBillingAndShippingBlockAttributeName = "OrderPage.HideBillingAndShippingBlock";
+    var hideBillingAndShippingBlock = await genericAttributeService.GetAttributeAsync<bool>(await workContext.GetCurrentCustomerAsync(), hideBillingAndShippingBlockAttributeName);
+
+    const string hideProductsBlockAttributeName = "OrderPage.HideProductsBlock";
+    var hideProductsBlock = await genericAttributeService.GetAttributeAsync<bool>(await workContext.GetCurrentCustomerAsync(), hideProductsBlockAttributeName);
+
+    const string hideNotesBlockAttributeName = "OrderPage.HideNotesBlock";
+    var hideNotesBlock = await genericAttributeService.GetAttributeAsync<bool>(await workContext.GetCurrentCustomerAsync(), hideNotesBlockAttributeName);
+}
+
+<form asp-controller="Order" asp-action="Edit" method="post" id="order-form">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Admin.Orders.EditOrderDetails") - @Model.CustomOrderNumber
+            <small>
+                <i class="fas fa-arrow-circle-left"></i>
+                @if (!string.IsNullOrWhiteSpace(referrerUrl))
+                {
+                    <a href="@referrerUrl">@T("Admin.Orders.BackToList")</a>
+                }
+            </small>
+        </h1>
+        <div class="float-right">
+            <button type="submit" formaction="@Url.Action("PreviousStatus", "CustomOrder", new { orderId = Model.Id })" formmethod="post" class="btn btn-success">
+                <i class="fa fa-arrow-circle-left"></i>@T("Plugins.Apollo.Core.Orders.PrevStatus")
+            </button>
+            <button type="submit" formaction="@Url.Action("NextStatus", "CustomOrder", new { orderId = Model.Id })" formmethod="post" class="btn btn-success">
+                <i class="fa fa-arrow-circle-right"></i>@T("Plugins.Apollo.Core.Orders.NextStatus")
+            </button>
+            @if (canApproved)
+            {
+                <button type="submit" formaction="@Url.Action("ApproveOrder", "Account", new { orderId = Model.Id })" formmethod="post" class="btn btn-success">
+                    <i class="far fa-check-square"></i>@approveText
+                </button>
+            }
+            else
+            {
+                <button type="submit" formaction="@Url.Action("UnApproveOrder", "Account", new { orderId = Model.Id })" formmethod="post" class="btn btn-primary">
+                    <i class="far fa-check-square"></i>@unApproveText
+                </button>
+            }
+            <a asp-action="PdfInvoice" asp-route-orderId="@Model.Id" class="btn btn-info">
+                <i class="far fa-file-pdf"></i>@pdfText
+            </a>
+            @if (!Model.IsLoggedInAsVendor)
+            {
+                <span id="order-delete" class="btn btn-danger">
+                    <i class="far fa-trash-can"></i>
+                    @T("Admin.Common.Delete")
+                </span>
+            }
+            <button type="submit" id="btnRefreshPage" style="display:none"></button>
+            <script>
+                $(document).ready(function () {
+                    $('#btnRefreshPage').click(function () {
+                        //refresh pageed
+                        location.reload();
+                    });
+                });
+            </script>
+            @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = AdminWidgetZones.OrderDetailsButtons, additionalData = Model })
+        </div>
+    </div>
+
+    <div asp-validation-summary="All"></div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="form-horizontal">
+
+                <nop-cards id="order-cards">
+                    <nop-card asp-name="order-info" asp-icon="fas fa-info" asp-title="@T("Admin.Orders.Info")" asp-hide-block-attribute-name="@hideInfoBlockAttributeName" asp-hide="@hideInfoBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Core/Areas/Admin/Views/Order/_OrderDetails.Info.cshtml", Model)</nop-card>
+                    <nop-card asp-name="order-billing-shipping" asp-icon="fas fa-truck" asp-title="@T("Admin.Orders.BillingShippingInfo")" asp-hide-block-attribute-name="@hideBillingAndShippingBlockAttributeName" asp-hide="@hideBillingAndShippingBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Core/Areas/Admin/Views/Order/_OrderDetails.BillingShipping.cshtml", Model)</nop-card>
+                    <nop-card asp-name="order-products" asp-icon="fas fa-th-list" asp-title="@T("Admin.Orders.Products")" asp-hide-block-attribute-name="@hideProductsBlockAttributeName" asp-hide="@hideProductsBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Core/Areas/Admin/Views/Order/_OrderDetails.Products.cshtml", Model)</nop-card>
+
+                    @if (!Model.IsLoggedInAsVendor)
+                    {
+                        <nop-card asp-name="order-notes" asp-icon="far fa-sticky-note" asp-title="@T("Admin.Orders.OrderNotes")" asp-hide-block-attribute-name="@hideNotesBlockAttributeName" asp-hide="@hideNotesBlock" asp-advanced="true">@await Html.PartialAsync("~/Areas/Admin/Views/Order/_OrderDetails.Notes.cshtml", Model)</nop-card>
+                    }
+
+                    @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = AdminWidgetZones.OrderDetailsBlock, additionalData = Model })
+                </nop-cards>
+            </div>
+        </div>
+    </section>
+</form>
+<nop-delete-confirmation asp-model-id="@Model.Id" asp-button-id="order-delete" />

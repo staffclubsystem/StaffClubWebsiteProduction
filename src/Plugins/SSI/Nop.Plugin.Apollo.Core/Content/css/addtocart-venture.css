@@ -1,0 +1,14 @@
+/*
+ * Apollo Add to Cart v4.9.4 for Venture Theme
+ */
+
+/* All and Default */
+
+.item-box button.apollo-product-box-add-to-cart-button {
+  height: 50px !important;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  margin: 0;
+  background-image: url(/Plugins/SSI.Apollo.Core/Content/img/product-shopping-cart.svg);
+}

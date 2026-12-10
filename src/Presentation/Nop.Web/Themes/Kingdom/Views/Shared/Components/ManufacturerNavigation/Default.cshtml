@@ -1,0 +1,35 @@
+﻿@model ManufacturerNavigationModel
+@using Nop.Core.Domain.Catalog
+
+@if (Model.Manufacturers.Count > 0)
+{
+    <div class="block block-manufacturer-navigation">
+        <div class="title">
+            <strong>@T("Manufacturers")</strong>
+            
+            <span class="filterbox-buttons">
+                <button class="collapse-filter">collapse</button>
+            </span>
+        </div>
+        <div class="listbox">
+            
+            <div class="filter-search">
+                <input type="text" />
+            </div>
+
+            <ul class="list">
+                @foreach (var manufacturer in Model.Manufacturers)
+                {
+                    <li data-filter-item data-filter-name="@manufacturer.Name.ToString().ToLower()" class="@(manufacturer.IsActive ? "active" : "inactive")"><a href="@(await NopUrl.RouteGenericUrlAsync<Manufacturer>(new { SeName = manufacturer.SeName }))">@manufacturer.Name</a>
+                    </li>
+                }
+            </ul>
+            @if (Model.TotalManufacturers > Model.Manufacturers.Count)
+            {
+                <div class="view-all">
+                    <a href="@Url.RouteUrl(NopRouteNames.General.MANUFACTURERS)">@T("Manufacturers.ViewAll")</a>
+                </div>
+            }
+        </div>
+    </div>
+}

@@ -1,0 +1,184 @@
+/*
+ * Variants in Grid — Kingdom theme extensions (Apollo Core)
+ * Uses Kingdom CSS variables for default theme colors.
+ * Do not edit Themes/Kingdom/kingdom.css; plugin owns this CSS.
+ *
+ * Row columns: picture | product info | attribute selection | shipping/price/qty
+ */
+
+/* Row: stretch so picture can fill column height */
+.multi-variant-select .product-variant-line {
+  align-items: stretch;
+}
+
+.multi-variant-select .product-variant-line .variant-picture {
+  display: flex;
+  align-self: stretch;
+  align-items: flex-start; /* image top-aligned in column */
+  justify-content: center;
+  overflow: hidden;
+}
+
+.multi-variant-select .product-variant-line .variant-picture img {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain; /* without cropping */
+  display: block;
+}
+
+/* Three content columns inside overview */
+@media (min-width: 992px) {
+  .multi-variant-select .product-variant-line .variant-overview .varient-info,
+  .multi-variant-select .product-variant-line .variant-overview .variant-attribute-selection,
+  .multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart {
+    width: 33.33%;
+    padding: 0 10px;
+    box-sizing: border-box;
+  }
+}
+
+.multi-variant-select .product-variant-line .variant-overview .variant-attribute-selection {
+  font-size: 1rem;
+}
+
+/* Focused product name above availability (in product-info column) */
+.multi-variant-select .product-variant-line .variant-overview .varient-info .variant-name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 12px;
+  color: var(--title-color, #333);
+}
+
+.multi-variant-select .product-variant-line .variant-overview .varient-info .variant-description {
+  margin-bottom: 12px;
+}
+
+/* Dropdown / multi-select attributes — not full width */
+.multi-variant-select .product-variant-line .variant-overview .variant-attribute-selection .attributes dd select,
+.multi-variant-select .product-variant-line .variant-overview .variant-attribute-selection .attributes dd select[multiple] {
+  width: 70%;
+  max-width: 70%;
+}
+
+.multi-variant-select .product-variant-line .variant-overview .variant-attribute-selection .attributes dd .attribute-squares,
+.multi-variant-select .product-variant-line .variant-overview .variant-attribute-selection .attributes dd .attribute-list {
+  width: 70%;
+  max-width: 70%;
+}
+
+/* Shipping block: reserved min height when estimate is present (2-line value) */
+.multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart .product-estimate-shipping {
+  min-height: 52px;
+  margin-bottom: 8px;
+}
+
+.multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart .product-estimate-shipping .open-estimate-shipping-popup {
+  display: block;
+  min-height: 52px;
+  line-height: 1.35;
+  font-size: 14px;
+}
+
+.multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart .product-estimate-shipping .shipping-title {
+  display: block;
+}
+
+/* Qty panel fills the variant column (no sibling ATC button); keep left align like Grouped */
+.multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart .add-to-cart .add-to-cart-panel {
+  width: auto;
+  justify-content: flex-start;
+}
+
+/* Price + quantity on one line */
+.multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart .variant-price-qty-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart .variant-price-qty-row .prices {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart .variant-price-qty-row .add-to-cart {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  vertical-align: middle;
+}
+
+/* Global Add to cart under the list */
+.multi-variant-add-to-cart {
+  text-align: center;
+  margin: 28px 0 48px;
+  clear: both;
+}
+
+.multi-variant-add-to-cart .multi-add-to-cart-button {
+  display: inline-block;
+  width: auto !important;
+  min-width: 220px;
+  max-width: 100%;
+  height: 45px;
+  padding: 8px 28px;
+  vertical-align: middle;
+  background: var(--primary-color);
+  color: #fff;
+  border: none;
+}
+
+.multi-variant-add-to-cart .multi-add-to-cart-button:hover {
+  opacity: 0.9;
+}
+
+/* Mobile: stack variant columns */
+@media (max-width: 991px) {
+  .multi-variant-select .product-variant-line {
+    flex-direction: column;
+  }
+
+  .multi-variant-select .product-variant-line .variant-picture,
+  .multi-variant-select .product-variant-line .variant-overview {
+    width: 100%;
+  }
+
+  .multi-variant-select .product-variant-line .variant-picture {
+    min-height: 180px;
+    max-height: 240px;
+  }
+
+  .multi-variant-select .product-variant-line .variant-overview .varient-info,
+  .multi-variant-select .product-variant-line .variant-overview .variant-attribute-selection,
+  .multi-variant-select .product-variant-line .variant-overview .variant-add-to-cart {
+    width: 100%;
+    padding: 10px 0;
+  }
+
+  .multi-variant-add-to-cart {
+    margin: 20px 0 72px;
+    padding: 0 12px;
+  }
+
+  .multi-variant-add-to-cart .multi-add-to-cart-button {
+    width: 100% !important;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .multi-variant-select .product-variant-line {
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .multi-variant-select .product-variant-line .variant-picture {
+    width: 100%;
+    min-height: 160px;
+    max-height: 200px;
+    margin-bottom: 12px;
+  }
+}
