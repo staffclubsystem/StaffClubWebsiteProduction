@@ -269,6 +269,43 @@ public class ClubCustomerController : CustomCustomerController
         return View(nameof(AccountActivation), model);
     }
 
+    /// <summary>
+    /// Validates the member service number against the customer record before the standard
+    /// password recovery email is sent.
+    /// </summary>
+    public override async Task<IActionResult> PasswordRecoverySend(PasswordRecoveryModel model, bool captchaValid)
+    {
+        var memberServiceNumber = Request.Form["MemberServiceNumber"].ToString().Trim();
+
+        if (string.IsNullOrEmpty(memberServiceNumber))
+        {
+            ModelState.AddModelError("MemberServiceNumber",
+                await _localizationService.GetResourceAsync("Account.PasswordRecovery.MemberServiceNumber.Required", 0,
+                    defaultValue: "Member service number is required."));
+        }
+        else if (!string.IsNullOrWhiteSpace(model.Email))
+        {
+            var customer = await _customerService.GetCustomerByEmailAsync(model.Email.Trim());
+
+            // Only compare against active customers. Unknown, inactive or deleted accounts
+            // are reported by the base action using its standard "email not found" message.
+            if (customer is { Active: true, Deleted: false })
+            {
+                var storedMemberServiceNumber = await _clubMembershipService.GetMemberServiceNumberAsync(customer.Id);
+
+                if (string.IsNullOrEmpty(storedMemberServiceNumber)
+                    || !string.Equals(storedMemberServiceNumber.Trim(), memberServiceNumber, StringComparison.OrdinalIgnoreCase))
+                {
+                    ModelState.AddModelError("MemberServiceNumber",
+                        await _localizationService.GetResourceAsync("Account.PasswordRecovery.MemberServiceNumber.Mismatch", 0,
+                            defaultValue: "The email address and member service number do not match our records."));
+                }
+            }
+        }
+
+        return await base.PasswordRecoverySend(model, captchaValid);
+    }
+
     public override async Task<IActionResult> Info()
     {
         var customer = await _workContext.GetCurrentCustomerAsync();
